@@ -2,14 +2,39 @@
 
 LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite, CSS responsif, Supabase, dan Vercel.
 
-## Struktur pembelajaran terbaru
+## Struktur pembelajaran
 
-- **Beranda:** sapaan personal, streak, XP, pencapaian, progres bab, kuis terakhir, dan ulasan ringkas delapan materi Nahwu.
-- **Learning Atlas:** delapan bab Nahwu aktif, masing-masing 20 soal unik (160 soal), empat opsi jawaban, analisis setiap opsi, dan penguncian jawaban setelah dipilih.
-- **Bab IX dan Bab X:** kartu disiapkan tetapi dikunci sampai cakupan materi diberikan.
-- **Mini Games:** sepuluh permainan edukatif: Ular Tangga Arab, Explorer Map, Word Match, Stickman Dash, Block Blast, Block World, Obby Quest, Memory Cards, Word Hunt, dan Sentence Builder.
+- **Beranda:** sapaan personal, streak, XP, pencapaian, progres bab, kuis terakhir, dan ulasan ringkas materi Nahwu.
+- **Learning Atlas:** tepat delapan bab Nahwu aktif, masing-masing 20 soal unik (160 soal), empat opsi jawaban, analisis setiap opsi, dan penguncian jawaban setelah dipilih.
+- **Mini Games:** sepuluh permainan dengan 20 level independen per game (total 200 level). Level dibuka bertahap dari Easy sampai Expert dan progres setiap game tersimpan terpisah.
 - **Maharah Istima dan Kalam:** menu yang sudah ada dipertahankan untuk pengembangan dialog dan paket latihan tematik pada tahap berikutnya.
 - **Akun murid/guru:** Supabase untuk autentikasi dan sinkronisasi progres jika dikonfigurasi; mode demo lokal tersedia untuk pratinjau.
+
+## Delapan bab Learning Atlas
+
+1. Jumlah Ismiyyah
+2. Jumlah Fi'liyyah
+3. Kana wa Akhawatuha
+4. Inna wa Akhawatuha
+5. Zharaf Zaman dan Makan
+6. Na't dan Man'ut
+7. Mudhaf dan Mudhaf Ilaih
+8. Tawaabi
+
+## Sepuluh Mini Games
+
+1. Ular Tangga Arab — papan 8×8/10×10, dadu, tangga, ular, kuis 12 detik, mode sendiri/berdua.
+2. Explorer Map — node petualangan, peti harta, tiga hati, teka-teki, dan petunjuk.
+3. Word Match — pasangan mufradat/kaidah, combo multiplier, dan countdown.
+4. Stickman Dash — endless runner, lompatan, rintangan, dan checkpoint berkuis.
+5. Block Blast — grid 8×8, tetromino/polomino, line clear, dan blok misi Arab.
+6. Block World — pulau voxel, gerak penjelajah, kristal kosakata, dan portal.
+7. Obby Quest — platformer, jurang, moving block, jump pad, dan gerbang jawaban.
+8. Memory Cards — kartu flip 3D, pasangan kosakata/kaidah, batas langkah, dan timer.
+9. Word Hunt — pencarian kata Arab mendatar, tegak, dan diagonal berdasarkan petunjuk.
+10. Sentence Builder — tile RTL yang diacak, drag/reorder, beberapa ronde, dan analisis jabatan kata.
+
+Setiap game memiliki level 1–20. Level 1–5 Easy, 6–10 Normal, 11–15 Hard, dan 16–20 Expert. Level berikutnya terbuka setelah level aktif diselesaikan. +20 XP diberikan ketika setiap level selesai untuk pertama kali; mengulang level yang sudah selesai tidak memberi XP ganda.
 
 ## Jalankan di komputer
 
@@ -36,7 +61,7 @@ Akun demo hanya untuk pratinjau lokal. Data demo tidak dibagikan antarpengguna/p
 
 1. Buat project di Supabase.
 2. Buka SQL Editor dan jalankan seluruh isi `supabase/schema.sql`.
-3. Salin `.env.example` menjadi `.env`.
+3. Buat file `.env`.
 4. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
 5. Jalankan ulang `npm run dev`.
 6. Buat akun murid dari halaman daftar.
@@ -44,10 +69,9 @@ Akun demo hanya untuk pratinjau lokal. Data demo tidak dibagikan antarpengguna/p
 
 Jangan pernah menaruh `service_role` key di frontend. Gunakan hanya anon/publishable key.
 
-## Catatan materi
+## Catatan kaidah
 
-Peta Bab I–VIII disusun mengikuti cakupan yang diberikan pengguna. Bab III dan Bab IV menggunakan kaidah Nahwu yang benar:
 - Kana wa Akhawatuha: isim Kana marfu' dan khabar Kana manshub.
 - Inna wa Akhawatuha: isim Inna manshub dan khabar Inna marfu'.
 
-Silakan cocokkan kembali materi dan istilah dengan PDF An-Nahwu Al-Wadhih sebelum publikasi akademik. Bab IX dan Bab X belum diisi karena topiknya belum diberikan.
+Materi tetap perlu dicocokkan dengan PDF An-Nahwu Al-Wadhih sebelum publikasi akademik.

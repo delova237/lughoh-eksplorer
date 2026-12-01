@@ -12,10 +12,6 @@ export const themes:Theme[] = [
  {id:7,title:"Mudhaf dan Mudhaf Ilaih",arabic:"الْمُضَافُ وَالْمُضَافُ إِلَيْهِ",subtitle:"Frasa penyandaran dan kepemilikan",description:"Mengenali hubungan dua isim dalam susunan idhafah.",icon:"🧩",color:"purple",lesson:"Idhafah adalah susunan dua isim atau lebih yang menunjukkan hubungan penyandaran, kekhususan, atau kepemilikan. Isim pertama disebut mudhaf; isim kedua disebut mudhaf ilaih dan berstatus majrur. Mudhaf tidak menerima tanwin dan biasanya tidak memakai ال ketika menjadi bagian susunan idhafah.",summary:"Idhafah menghubungkan dua isim. Mudhaf berada di depan, sedangkan mudhaf ilaih berada setelahnya dan majrur.",example:"كِتَابُ الطَّالِبِ"},
  {id:8,title:"Tawaabi",arabic:"التَّوَابِعُ",subtitle:"Na't, Athaf, Taukid, dan Badal",description:"Mengenali unsur pengikut yang mengikuti i'rab kata sebelumnya.",icon:"🪄",color:"yellow",lesson:"Tawaabi adalah unsur-unsur yang mengikuti kata sebelumnya dalam i'rab. Cakupannya dalam bab ini ialah na't (sifat), athaf (penghubung), taukid (penegasan), dan badal (pengganti atau penjelas). Perhatikan fungsi setiap unsur untuk membedakan jenis tabi' yang digunakan.",summary:"Tawaabi mencakup na't, athaf, taukid, dan badal. Keempatnya mengikuti i'rab kata yang diikutinya.",example:"جَاءَ الْمُعَلِّمُ وَالطَّالِبُ"},
 ]
-export const reservedChapters = [
- {id:9,title:"Bab IX",subtitle:"Menunggu cakupan materi",description:"Bab ini disiapkan untuk materi kesembilan sesuai susunan yang akan kamu tentukan."},
- {id:10,title:"Bab X",subtitle:"Menunggu cakupan materi",description:"Bab ini disiapkan untuk materi kesepuluh sesuai susunan yang akan kamu tentukan."}
-]
 export type Question={id:number;type:"grammar"|"application";prompt:string;arabic:string;options:string[];answer:number;explanation:string;optionAnalysis:string[];focus:string}
 type Row=[string,string,string[],number,string,string]
 const rows:Record<number,Row[]> = {

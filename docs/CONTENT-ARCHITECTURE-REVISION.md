@@ -1,35 +1,19 @@
-# Content Architecture Revision
+# Content Architecture
 
 ## Beranda
-- Time-based greeting.
-- Student streak, XP, completed chapter count, correct answers.
-- Resume last quiz.
-- Eight concise Nahwu review cards with Arabic example sentences.
+- Sapaan berdasarkan waktu.
+- Streak, XP, jumlah bab selesai, jawaban benar.
+- Tombol melanjutkan kuis terakhir.
+- Delapan kartu ulasan Nahwu ringkas dengan contoh Arab.
 
 ## Learning Atlas
-- Eight active chapters with 20 unique multiple-choice questions each (160 questions total).
-- Four options per question.
-- Each option receives an explanation after the learner submits an answer.
-- The selected answer is locked; it cannot be changed.
-- Correct answers reveal the correct option and analysis.
-- Restart resets that chapter's current answers while retaining previously earned XP.
-- Bab IX and Bab X are reserved/locked because their content scope has not yet been supplied.
+- Tepat delapan bab aktif: Jumlah Ismiyyah, Jumlah Fi'liyyah, Kana wa Akhawatuha, Inna wa Akhawatuha, Zharaf Zaman dan Makan, Na't dan Man'ut, Mudhaf dan Mudhaf Ilaih, Tawaabi.
+- Setiap bab mempunyai 20 soal pilihan ganda (160 soal keseluruhan).
+- Empat opsi per soal, analisis setiap opsi, dan jawaban terkunci setelah dipilih.
+- Bab IX dan X tidak ditampilkan dan tidak disediakan sebagai placeholder.
 
-## Mini Games
-Ten playable game concepts:
-1. Ular Tangga Arab
-2. Explorer Map
-3. Word Match
-4. Stickman Dash
-5. Block Blast
-6. Block World
-7. Obby Quest
-8. Memory Cards
-9. Word Hunt
-10. Sentence Builder
+## Kaidah penting
+- Kana wa Akhawatuha: isim Kana marfu'; khabar Kana manshub.
+- Inna wa Akhawatuha: isim Inna manshub; khabar Inna marfu'.
 
-## Nahwu terminology correction
-- Bab III Kana wa Akhawatuha: Isim Kana remains marfu'; Khabar Kana becomes manshub.
-- Bab IV Inna wa Akhawatuha: Isim Inna becomes manshub; Khabar Inna remains marfu'.
-
-The eight chapter scopes and the learning summaries are based on the user's supplied outline. They should be cross-checked and expanded against the user's An-Nahwu Al-Wadhih PDF when provided.
+Konten delapan bab mengikuti cakupan yang diberikan pengguna dan perlu diperiksa kembali terhadap kitab An-Nahwu Al-Wadhih.
