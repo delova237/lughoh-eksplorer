@@ -1,21 +1,24 @@
-# Al-Lughah Explorer
+# Al-Lughah Explorer — Sky Blue Edition
 
-LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite, CSS responsif, Supabase, dan Vercel.
+LMS pembelajaran bahasa Arab berbasis React, TypeScript, Vite, CSS responsif, dan Supabase.
 
-## Fitur yang tersedia
+## Pembaruan pada paket ini
 
-- Landing page dan autentikasi murid/guru.
-- Dashboard murid dengan XP, streak, dan progres enam tema.
-- Enam materi Nahwu-Shorof.
-- 20 butir evaluasi per tema (15 latihan gramatika/tarjamah dan 5 pemahaman Qira'ah).
-- Navigasi sebelumnya/lanjut, penyimpanan jawaban, dan pembahasan.
-- Word Scramble 10 level.
-- Latihan Istima dengan Text-to-Speech browser.
-- Latihan Kalam dengan perekaman mikrofon browser dan pemutaran rekaman.
-- Dashboard guru. Dengan Supabase aktif, daftar progres murid diambil dari database dan diperbarui melalui Realtime.
-- LocalStorage sebagai cache dan mode demo offline.
+- Identitas visual diperbarui dengan palet Sky Blue, cyan, ice blue, dan deep blue.
+- Maskot Nouri diperkenalkan sebagai **Little Firefly**: kunang-kunang kecil pembawa lentera berbentuk bintang. Ilustrasi vektor Nouri dibuat langsung di komponen React agar dapat digunakan ulang dan tetap tajam.
+- Pilihan role Guru dan Murid menggunakan ilustrasi karakter kecil, bukan ikon generik berukuran besar.
+- Menu Kurikulum diganti menjadi **Learning Atlas**.
+- Jawaban kuis dikunci setelah satu opsi dipilih; opsi lain tidak dapat ditekan setelah jawaban dikirim.
+- Tombol **Ulangi kuis** tersedia untuk menghapus percobaan aktif pada tema tersebut dan memulai dari awal.
+- Progres murid tetap memakai penyimpanan lokal dan sinkronisasi Supabase yang sudah ada.
 
-## Jalankan di komputer
+## Catatan penting tentang materi Nahwu
+
+PDF An-Nahwu Al-Wadhih belum disertakan dalam paket input yang tersedia saat revisi ini dibuat. Karena itu, materi enam tema lama belum diklaim sebagai pemetaan yang sudah diverifikasi terhadap kitab. Struktur Nahwu harus direvisi setelah PDF kitab diunggah dan ditelaah, agar urutan bab, subbab, contoh, dan latihan benar-benar mengikuti sumber utama.
+
+Learning Atlas pada paket ini adalah penamaan dan fondasi navigasi; integrasi penuh peta kompetensi Nahwu–Istima–Kalam–Qira'ah–Kitabah, bank soal Istima tematik, dialog Kalam per tema dengan penilaian lahjah, analisis individual setiap opsi, serta beragam mini-game masih merupakan pekerjaan pengembangan lanjutan. Fitur perekaman Kalam saat ini hanya merekam dan memutar ulang audio di browser; belum ada penilaian makhraj/lahjah otomatis atau pengiriman rekaman ke guru.
+
+## Menjalankan proyek
 
 Persyaratan: Node.js 20.19+ atau 22.12+ dan npm.
 
@@ -24,54 +27,37 @@ npm install
 npm run dev
 ```
 
-Buka URL lokal yang diberikan Vite.
-
 ## Akun demo
 
-Mode demo aktif jika file `.env` belum diisi.
+Mode demo aktif jika konfigurasi Supabase belum diisi.
 
 - Murid: `murid@allughah.id`
 - Guru: `guru@allughah.id`
-- Kata sandi keduanya: `belajar123`
+- Kata sandi: `belajar123`
 
-Akun demo hanya untuk pratinjau lokal. Data demo tidak dibagikan antarpengguna/perangkat.
+Akun demo hanya untuk pratinjau lokal dan tidak membagikan data antarperangkat.
 
 ## Mengaktifkan Supabase
 
-1. Buat project di https://supabase.com.
-2. Buka SQL Editor dan jalankan seluruh isi `supabase/schema.sql`.
+1. Buat project di Supabase.
+2. Jalankan `supabase/schema.sql` di SQL Editor.
 3. Salin `.env.example` menjadi `.env`.
-4. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` dari Project Settings > API.
-5. Jalankan ulang `npm run dev`.
-6. Buat akun murid dari halaman daftar.
-7. Untuk akun guru, buat akun terlebih dahulu, lalu promosikan role-nya melalui SQL Editor:
+4. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
+5. Untuk akun guru, administrator harus menetapkan role `teacher` pada tabel `profiles`.
 
-```sql
-update public.profiles set role = 'teacher'
-where id = 'UUID_AKUN_GURU';
-```
-
-Jangan pernah menaruh `service_role` key di frontend. Gunakan hanya anon/publishable key. Kebijakan RLS membatasi murid ke progres miliknya sendiri dan mengizinkan guru membaca progres murid.
-
-### Catatan sinkronisasi
-
-Saat Supabase aktif, progres murid disinkronkan ke tabel `student_progress`. Dashboard guru berlangganan perubahan tabel tersebut melalui Supabase Realtime. Data progres yang tersimpan di browser juga tetap digunakan sebagai cache. Saat login dari perangkat lain, data cloud akan dimuat.
+Jangan pernah menaruh `service_role` key di frontend.
 
 ## Deploy ke GitHub dan Vercel
 
-1. Buat repository GitHub baru.
-2. Ekstrak ZIP ini, lalu unggah seluruh isi folder proyek ke repository (file `package.json` harus berada di root repository).
-3. Di Vercel pilih **Add New > Project**, lalu impor repository GitHub.
-4. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
-5. Jika memakai Supabase, tambahkan Environment Variables `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` pada Project Settings Vercel.
-6. Klik Deploy.
+1. Unggah isi folder proyek ini ke repository GitHub (pastikan `package.json` berada di root).
+2. Impor repository di Vercel.
+3. Build command: `npm run build`.
+4. Output directory: `dist`.
+5. Jika menggunakan Supabase, tambahkan kedua environment variable di pengaturan Vercel.
 
-`vercel.json` sudah disertakan untuk mengarahkan rute aplikasi kembali ke `index.html`.
+## Keterbatasan yang diketahui
 
-## Batasan yang perlu diketahui
-
-- Web Speech API bergantung pada dukungan browser dan ketersediaan suara Arab di perangkat. TTS browser bukan penilaian pelafalan.
-- Rekaman Kalam saat ini diproses di browser dan tidak diunggah ke server. Penilaian otomatis/pengiriman ke guru memerlukan layanan tambahan dan penyimpanan audio.
-- Soal disediakan sebagai bank awal untuk demonstrasi dan perlu ditinjau guru bahasa Arab sebelum digunakan sebagai asesmen resmi.
-- XP dan jawaban pada implementasi awal divalidasi di sisi aplikasi. Untuk penggunaan berisiko tinggi atau ujian resmi, pindahkan evaluasi skor ke fungsi backend/database yang tervalidasi agar tidak dapat dimanipulasi melalui browser.
-- Pengaturan role guru dilakukan administrator. Jangan membuka pendaftaran role guru untuk publik.
+- Web Speech API dan suara Arab bergantung pada dukungan browser/perangkat.
+- Audio Kalam belum dinilai otomatis dan belum tersimpan ke akun guru.
+- Akun guru perlu dipromosikan administrator; pendaftaran guru publik tidak diaktifkan.
+- Materi dan soal yang tersedia masih konten awal dan perlu ditinjau guru bahasa Arab sebelum digunakan sebagai asesmen resmi.
