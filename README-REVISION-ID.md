@@ -27,3 +27,9 @@ npm run build
 - Ikon Murid memakai `BookOpenCheck`, sedangkan ikon Guru memakai `Presentation` pada layar masuk dan modal autentikasi.
 - Fitur pembelajaran lain dan struktur progres dipertahankan.
 - Pemeriksaan sintaks TypeScript/TSX dan keseimbangan kurung CSS berhasil. Build Vite penuh belum diverifikasi karena instalasi dependensi mengalami timeout pada lingkungan kerja.
+
+
+## V11 – Login mascot and quiz feedback
+- Login-only Nouri illustration refined with larger eyes, rosy cheeks, softer proportions, and subtle wing animation.
+- Teacher and student role selectors now use distinct person-role emojis (🧑‍🏫 / 🧑‍🎓), including the authentication modal.
+- Incorrect selected quiz answers display red; the correct answer remains green for comparison.
