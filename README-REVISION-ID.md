@@ -33,3 +33,12 @@ npm run build
 - Login-only Nouri illustration refined with larger eyes, rosy cheeks, softer proportions, and subtle wing animation.
 - Teacher and student role selectors now use distinct person-role emojis (🧑‍🏫 / 🧑‍🎓), including the authentication modal.
 - Incorrect selected quiz answers display red; the correct answer remains green for comparison.
+
+## V12 – Play-first Mini Games
+- Ular Tangga Arab: animated dice and token movement, automatic ladder/snake effects, Turbo/Swap/Magnet action tiles, and a 5-second Arabic shield token on snake tiles. No per-turn quiz.
+- Stickman Dash: continuous three-lane runner with lane switching, double jump, slide, dash, Arabic meaning gates, collision lives, combo reset, and action sound effects.
+- Block Blast: 8×8 drag-and-drop/tap placement, snap and clear animations, line combo, Arabic label matching, Bomb and Rainbow power-ups. No mandatory quiz interruptions.
+- Obby Quest: parkour track with moving platforms, gaps, bounce pads, checkpoint flags, and Arabic choices embedded as two floating bridge platforms.
+- Memory Cards: fast 3D flip, match streak multiplier, one-use 1-second Peek, and timer without a move-limit interruption.
+- Existing level completion and first-clear +20 XP logic is retained.
+- TSX syntax and focused strict TypeScript checks passed using temporary React type stubs. Full Vite build/browser playtest remains unverified because npm dependency installation timed out.

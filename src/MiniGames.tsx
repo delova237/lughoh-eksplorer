@@ -15,14 +15,14 @@ type Pair = {ar:string;id:string;kind?:string}
 type GameMeta = {id:string;name:string;tag:string;emoji:string;desc:string;color:string;genre:string}
 
 const games:GameMeta[] = [
- {id:'snakes',name:'Ular Tangga Arab',tag:'BOARD ADVENTURE',emoji:'🐍',desc:'Lempar dadu, jawab kuis, panjat tangga, dan hindari ular bersama teman.',color:'mint',genre:'Board game'},
+ {id:'snakes',name:'Ular Tangga Arab',tag:'BOARD ADVENTURE',emoji:'🐍',desc:'Dadu hidup, bidak melompat, petak Turbo, Magnet, Tangga, dan Ular.',color:'mint',genre:'Board game'},
  {id:'map',name:'Explorer Map',tag:'TREASURE MAP',emoji:'🗺️',desc:'Jelajahi hutan dan reruntuhan, pecahkan teka-teki, lalu buka peti harta.',color:'blue',genre:'Adventure'},
  {id:'match',name:'Word Match',tag:'PAIR THE WORDS',emoji:'🧩',desc:'Hubungkan mufradat, arti, bentuk jamak, dan pasangan kaidah sebelum waktu habis.',color:'lavender',genre:'Puzzle'},
- {id:'stickman',name:'Stickman Dash',tag:'PARTY CHALLENGE',emoji:'🏃',desc:'Berlari otomatis, melompati rintangan, dan jawab soal di gerbang checkpoint.',color:'coral',genre:'Endless runner'},
- {id:'blast',name:'Block Blast',tag:'BLOCK BLAST',emoji:'🟦',desc:'Susun tetromino, penuhi baris dan kolom, lalu aktifkan blok misi Nahwu.',color:'yellow',genre:'Block puzzle'},
+ {id:'stickman',name:'Stickman Dash',tag:'PARTY CHALLENGE',emoji:'🏃',desc:'Lari cepat, pindah jalur, double jump, slide, dan dash melewati rintangan.',color:'coral',genre:'Endless runner'},
+ {id:'blast',name:'Block Blast',tag:'BLOCK BLAST',emoji:'🟦',desc:'Drag blok ke grid 8×8, clear line, kumpulkan combo, dan aktifkan power-up.',color:'yellow',genre:'Block puzzle'},
  {id:'world',name:'Block World',tag:'WORLD EXPLORATION',emoji:'🌳',desc:'Jelajahi pulau voxel, tambang kristal mufradat, dan bangun portal pengetahuan.',color:'green',genre:'Voxel adventure'},
- {id:'obby',name:'Obby Quest',tag:'OBSTACLE COURSE',emoji:'🌈',desc:'Lompati platform, moving block, dan gerbang pilihan untuk mencapai puncak.',color:'pink',genre:'Platformer'},
- {id:'memory',name:'Memory Cards',tag:'MEMORY MATCH',emoji:'🃏',desc:'Buka kartu Arab dan pasangannya. Uji ingatan dengan batas langkah dan waktu.',color:'lavender',genre:'Memory puzzle'},
+ {id:'obby',name:'Obby Quest',tag:'OBSTACLE COURSE',emoji:'🌈',desc:'Parkour di platform bergerak, bounce pad, checkpoint, dan jembatan pilihan.',color:'pink',genre:'Platformer'},
+ {id:'memory',name:'Memory Cards',tag:'MEMORY MATCH',emoji:'🃏',desc:'Flip kartu Arab, bangun streak pasangan, gunakan Peek, dan kejar waktu.',color:'lavender',genre:'Memory puzzle'},
  {id:'hunt',name:'Word Hunt',tag:'HIDDEN TREASURE',emoji:'🔎',desc:'Temukan kata Arab tersembunyi di papan huruf berdasarkan petunjuk makna.',color:'mint',genre:'Word search'},
  {id:'builder',name:'Sentence Builder',tag:'BUILD A SENTENCE',emoji:'✍️',desc:'Susun kata acak dari kanan ke kiri dan bedah jabatan setiap unsur kalimat.',color:'blue',genre:'Sentence puzzle'}
 ]
@@ -137,31 +137,106 @@ function LevelPicker({game,progress,onSelect}:{game:GameMeta;progress:GameProgre
  return <div className="mg-level-picker"><div className="mg-level-intro"><div className="mg-level-big-icon">{game.emoji}</div><div><span className="mg-kicker">20 LEVEL • 4 TINGKAT KESULITAN</span><h3>Pilih level petualanganmu</h3><p>Level terbuka satu per satu. Selesaikan level aktif untuk membuka tantangan berikutnya.</p></div></div><div className="mg-level-progress"><div><b>{progress.completedLevels.length} / 20 level selesai</b><strong>Level terbuka: {progress.unlockedLevel}</strong></div><div className="mg-card-track"><i style={{width:`${progress.completedLevels.length/20*100}%`}}/></div></div><div className="mg-level-groups">{[{name:'EASY',range:'1–5',cls:'easy',start:1,end:5},{name:'NORMAL',range:'6–10',cls:'normal',start:6,end:10},{name:'HARD',range:'11–15',cls:'hard',start:11,end:15},{name:'EXPERT',range:'16–20',cls:'expert',start:16,end:20}].map(group=><section className={`mg-level-group ${group.cls}`} key={group.name}><header><b>{group.name}</b><span>LEVEL {group.range}</span></header><div className="mg-level-grid">{Array.from({length:5},(_,i)=>group.start+i).map(n=>{const done=completed.has(n),locked=n>progress.unlockedLevel;return <button key={n} disabled={locked} className={`${done?'completed':''} ${locked?'locked':''}`} onClick={()=>onSelect(n)}>{locked?'🔒':done?'✓':n}</button>})}</div></section>)}</div><div className="mg-level-rules"><span>🟢 1–5 Easy</span><span>🔵 6–10 Normal</span><span>🟣 11–15 Hard</span><span>🟠 16–20 Expert</span><span>🏆 +20 XP untuk setiap level yang pertama kali diselesaikan</span></div></div>
 }
 
+type SnakeActionCard={tile:number;kind:'turbo'|'swap'|'magnet'|'shield';title:string;prompt:string;word:string;options:string[];correct:number;fallback?:number}
 function SnakesGame({level,onWin}:GameProps){
  const size=level<=10?8:10,finish=size*size
  const ladders:Record<number,number>=size===8?(level<=5?{5:16,29:42}:{5:16,13:25,29:42,38:55}):{7:23,18:36,31:54,49:77,68:91}
  const snakes:Record<number,number>=size===8?(level<=5?{34:18,59:40}:{22:9,34:18,48:31,59:40}):{27:11,44:21,63:38,82:57,96:72}
+ const actionCards:SnakeActionCard[]=size===8?[
+  {tile:8,kind:'turbo',title:'TURBO BOOST',prompt:'Pilih arti kata berikut',word:'مَدْرَسَةٌ',options:['Sekolah','Rumah','Masjid'],correct:0},
+  {tile:20,kind:'swap',title:'TUKAR POSISI',prompt:'مُعَلِّمٌ artinya ...',word:'مُعَلِّمٌ',options:['Murid','Guru','Dokter'],correct:1},
+  {tile:45,kind:'magnet',title:'MAGNET',prompt:'كِتَابٌ termasuk kategori ...',word:'كِتَابٌ',options:['فِعْلٌ','حَرْفٌ','اِسْمٌ'],correct:2},
+ ]:[
+  {tile:10,kind:'turbo',title:'TURBO BOOST',prompt:'Pilih arti kata berikut',word:'مَكْتَبَةٌ',options:['Perpustakaan','Jendela','Taman'],correct:0},
+  {tile:35,kind:'swap',title:'TUKAR POSISI',prompt:'طَالِبٌ artinya ...',word:'طَالِبٌ',options:['Guru','Murid laki-laki','Dokter'],correct:1},
+  {tile:73,kind:'magnet',title:'MAGNET',prompt:'فِعْلٌ adalah ...',word:'فِعْلٌ',options:['Kata benda','Kata kerja','Kata tugas'],correct:1},
+ ]
+ const actionTiles=actionCards.filter(a=>!ladders[a.tile]&&!snakes[a.tile])
  const [mode,setMode]=useState<'solo'|'duo'|null>(null)
  const [positions,setPositions]=useState([0,0])
+ const positionsRef=useRef([0,0])
  const [turn,setTurn]=useState(0)
- const [rollCount,setRollCount]=useState(0)
  const [dice,setDice]=useState(0)
- const [pending,setPending]=useState<number|null>(null)
  const [rolling,setRolling]=useState(false)
- const [botWon,setBotWon]=useState(false)
- const [message,setMessage]=useState('Pilih mode permainan untuk memulai.')
- const q=questionFor(level,rollCount+2)
- const roll=()=>{if(!mode||pending!==null||rolling||botWon)return;setRolling(true);setRollCount(v=>v+1);playFx('dice');const n=1+Math.floor(Math.random()*6);const start=positions[turn],target=Math.min(finish,start+n);window.setTimeout(()=>{setDice(n);const hop=(at:number)=>window.setTimeout(()=>{const next=Math.min(target,at+1);setPositions(old=>{const copy=[...old];copy[turn]=next;return copy});if(next<target)hop(next);else{setPending(target);setRolling(false);setMessage(`Dadu menunjukkan ${n}. Bidak berhenti di petak ${target}. Jawab tantangan untuk mempertahankan langkahmu.`)}},135);if(target===start){setPending(target);setRolling(false)}else hop(start)},420)}
- const resolve=(answer:number)=>{if(pending===null)return;const correct=answer===q.answer;const landed=pending;let destination=correct?(ladders[landed]||landed):Math.max(0,landed-2);if(correct&&snakes[landed])setMessage(`Tepat! Kamu menghindari ular di petak ${landed}.`);else if(correct&&ladders[landed])setMessage(`Tepat! Tangga membawamu ke petak ${destination}.`);else if(!correct)setMessage(`Belum tepat. Bidak mundur dua langkah. ${q.explanation}`);const next=[...positions];next[turn]=destination;setPositions(next);setPending(null);if(destination>=finish){onWin(100+level*10);return}if(mode==='duo')setTurn(turn===0?1:0);else{const botRoll=1+Math.floor(Math.random()*6);const botLanding=Math.min(finish,next[1]+botRoll);const botCorrect=Math.random()<Math.max(.58,.88-level*.015);const botDestination=botCorrect?(ladders[botLanding]||botLanding):Math.max(0,botLanding-2);setRolling(true);setDice(botRoll);setMessage(`Bot AI melempar dadu ${botRoll} dan menjawab tantangan...`);window.setTimeout(()=>{setPositions(old=>{const copy=[...old];copy[1]=botDestination;return copy});setRolling(false);if(botDestination>=finish)setBotWon(true);else setMessage('Bot selesai. Giliranmu lagi!')},850)}}
+ const [action,setAction]=useState<SnakeActionCard|null>(null)
+ const [actionTime,setActionTime]=useState(5)
+ const [effectCell,setEffectCell]=useState<number|null>(null)
+ const [message,setMessage]=useState('Pilih mode, lalu lempar dadu. Tidak ada kuis di setiap giliran!')
+ const [winner,setWinner]=useState<number|null>(null)
+ const actionResolved=useRef(false)
+ const actionTimer=useRef<ReturnType<typeof setInterval>|null>(null)
  const board=Array.from({length:size},(_,row)=>{const fromBottom=size-1-row;return Array.from({length:size},(_,col)=>fromBottom%2===0?fromBottom*size+col+1:fromBottom*size+(size-col))}).flat()
+ const updatePositions=(next:number[])=>{positionsRef.current=next;setPositions(next)}
+ const moveToken=(player:number,target:number,done:()=>void)=>{
+  let cursor=positionsRef.current[player]
+  if(target<=cursor){done();return}
+  const step=()=>{cursor=Math.min(target,cursor+1);const next=[...positionsRef.current];next[player]=cursor;updatePositions(next);setEffectCell(cursor);if(cursor<target)window.setTimeout(step,105);else done()}
+  step()
+ }
+ function completeTurn(player:number){
+  if(winner!==null)return
+  if(mode==='duo'){setTurn(player===0?1:0);setMessage(`Giliran Pemain ${player===0?2:1}. Lempar dadu!`);return}
+  if(player===0){setTurn(1);setMessage('Bot sedang menyiapkan langkah...');window.setTimeout(runBotTurn,650)}
+  else{setTurn(0);setMessage('Bot selesai. Giliranmu lagi!')}
+ }
+ function win(player:number){setRolling(false);setAction(null);if(player===0){setMessage('FINISH! Kamu menang!');onWin(120+level*12)}else{setWinner(1);setMessage('Bot mencapai garis finis lebih dulu. Coba lagi!')}}
+ function landAt(player:number,square:number,isBot=false){
+  if(square>=finish){win(player);return}
+  if(ladders[square]){const destination=ladders[square];setEffectCell(square);setMessage(`🪜 Tangga! Bidak naik dari ${square} ke ${destination}.`);window.setTimeout(()=>{const next=[...positionsRef.current];next[player]=destination;updatePositions(next);setEffectCell(destination);if(destination>=finish)win(player);else completeTurn(player)},620);return}
+  if(snakes[square]){const destination=snakes[square];if(!isBot){actionResolved.current=false;setAction({tile:square,kind:'shield',title:'TANGKIS ULAR',prompt:'Pilih kategori kata untuk mengaktifkan perisai',word:'كِتَابٌ',options:['فِعْلٌ','حَرْفٌ','اِسْمٌ'],correct:2,fallback:destination});setActionTime(5);setMessage('Kepala ular! Pilih token yang tepat dalam 5 detik untuk menangkisnya.');return}setEffectCell(square);setMessage(`🐍 Ular menggeliat! Bidak bot meluncur ke petak ${destination}.`);window.setTimeout(()=>{const next=[...positionsRef.current];next[player]=destination;updatePositions(next);setEffectCell(destination);completeTurn(player)},820);return}
+  const special=actionTiles.find(a=>a.tile===square)
+  if(special){
+   if(isBot){const next=[...positionsRef.current];if(special.kind==='turbo')next[player]=Math.min(finish,square+2);if(special.kind==='swap'){const temp=next[0];next[0]=next[1];next[1]=temp}if(special.kind==='magnet')next[0]=Math.max(0,next[0]-2);updatePositions(next);setMessage(`Bot mengaktifkan ${special.title.toLowerCase()} secara otomatis.`);if(next[player]>=finish)win(player);else completeTurn(player);return}
+   actionResolved.current=false;setAction(special);setActionTime(5);setMessage(`Petak khusus: ${special.title}. Pilih token bahasa Arab dalam 5 detik!`);return
+  }
+  setMessage(`Petak ${square}. Siap untuk lemparan berikutnya.`);completeTurn(player)
+ }
+ function runBotTurn(){
+  if(!mode||mode!=='solo'||winner!==null)return
+  const n=1+Math.floor(Math.random()*6);setDice(n);setRolling(true);setMessage(`🤖 Bot melempar dadu ${n}...`)
+  const start=positionsRef.current[1],raw=start+n,target=raw>finish?start:raw
+  if(target===start){setRolling(false);completeTurn(1);return}
+  moveToken(1,target,()=>{setRolling(false);landAt(1,target,true)})
+ }
+ const roll=()=>{
+  if(!mode||rolling||action||winner!==null)return
+  const player=turn,n=1+Math.floor(Math.random()*6);setDice(n);setRolling(true);playFx('dice')
+  const start=positionsRef.current[player],raw=start+n,target=raw>finish?start:raw
+  window.setTimeout(()=>{if(target===start){setRolling(false);setMessage('Butuh angka yang pas untuk mencapai FINISH.');completeTurn(player);return}moveToken(player,target,()=>{setRolling(false);landAt(player,target)})},280)
+ }
+ function resolveAction(index:number){
+  if(!action||actionResolved.current)return
+  actionResolved.current=true
+  const currentPlayer=turn,next=[...positionsRef.current]
+  if(index===action.correct){
+   if(action.kind==='turbo'){next[currentPlayer]=Math.min(finish,next[currentPlayer]+3);setMessage('🚀 Turbo aktif! Maju 3 petak ekstra!');playFx('good')}
+   if(action.kind==='swap'){const temp=next[0];next[0]=next[1];next[1]=temp;setMessage('🔁 Posisi kedua bidak berhasil ditukar!');playFx('good')}
+   if(action.kind==='magnet'){const rival=currentPlayer===0?1:0;next[rival]=Math.max(0,next[rival]-3);setMessage('🧲 Magnet menarik bidak lawan mundur 3 petak!');playFx('good')}
+   if(action.kind==='shield'){setMessage('🛡️ Perisai aktif! Ular berhasil ditangkis.');playFx('good')}
+  }else{if(action.kind==='shield'){next[currentPlayer]=action.fallback??Math.max(0,next[currentPlayer]-3);setMessage('🐍 Ular meluncur! Bidak turun ke petak aman, permainan tetap lanjut.')}else setMessage('Tidak apa-apa! Bidak tetap di petak ini dan permainan lanjut.');playFx('bad')}
+  updatePositions(next);setAction(null)
+  if(next[currentPlayer]>=finish)win(currentPlayer);else if(action.kind==='turbo'&&(ladders[next[currentPlayer]]||snakes[next[currentPlayer]]||actionTiles.some(tile=>tile.tile===next[currentPlayer])))landAt(currentPlayer,next[currentPlayer]);else completeTurn(currentPlayer)
+ }
+ const reset=()=>{if(actionTimer.current)clearInterval(actionTimer.current);updatePositions([0,0]);setTurn(0);setDice(0);setRolling(false);setAction(null);setActionTime(5);setEffectCell(null);setWinner(null);setMessage('Pilih mode, lalu lempar dadu. Tidak ada kuis di setiap giliran!')}
+ useEffect(()=>{
+  if(!action)return
+  setActionTime(5)
+  actionTimer.current=window.setInterval(()=>setActionTime(t=>{if(t<=1){if(actionTimer.current)clearInterval(actionTimer.current);window.setTimeout(()=>resolveAction(-1),0);return 0}return t-1}),1000)
+  return()=>{if(actionTimer.current)clearInterval(actionTimer.current)}
+ },[action?.tile])
+ const activePlayerName=mode==='solo'?(turn===0?'Kamu':'Bot AI'):`Pemain ${turn+1}`
  return <div className="mg-game-stage">
-  <GameStageHeading level={level} subtitle={`${size} × ${size} papan • kuis 12 detik • ${mode==='duo'?'2 pemain':'solo vs Bot AI'}`}/>
-  {!mode?<div className="mg-mode-select"><h3>Mau bermain bagaimana?</h3><button onClick={()=>{setMode('solo');setMessage('Kamu bermain melawan Bot AI. Lempar dadu!')}}><span>🧑‍🚀</span><b>Main sendiri</b><small>Lawan Bot AI</small></button><button onClick={()=>{setMode('duo');setMessage('Pemain 1 memulai. Lempar dadu!')}}><span>👫</span><b>Berdua</b><small>Dua pemain pada satu perangkat</small></button></div>:botWon?<FailurePanel title="Bot AI mencapai garis finis lebih dulu" detail="Coba strategi baru. Jawaban yang tepat membantumu naik tangga dan menghindari ular." onRetry={()=>{setPositions([0,0]);setTurn(0);setRollCount(0);setDice(0);setPending(null);setRolling(false);setBotWon(false);setMessage('Giliranmu! Lempar dadu untuk memulai.')}}/>:<>
-   <div className="mg-snakes-layout"><div className="mg-snakes-board" style={{gridTemplateColumns:`repeat(${size},minmax(0,1fr))`}}>{board.map(n=>{const p1=positions[0]===n||(positions[0]===0&&n===1),p2=mode!==null&&(positions[1]===n||(positions[1]===0&&n===1));return <div key={n} className={`mg-snake-cell ${ladders[n]?'ladder-cell':''} ${snakes[n]?'snake-cell-danger':''} ${n===finish?'finish-cell':''}`}><small>{n}</small>{ladders[n]&&<span>🪜</span>}{snakes[n]&&<span>🐍</span>}{p1&&<b className="snake-player p1">🔵</b>}{p2&&<b className="snake-player p2">🟣</b>}</div>})}</div>
-    <aside className="mg-game-side"><div className="mg-score-strip"><div><small>GARIS FINIS</small><b>{finish}</b></div><div><small>GILIRAN</small><b>{mode==='duo'?`Pemain ${turn+1}`:'Kamu'}</b></div><div className={`mg-dice-face ${rolling?'rolling':''}`}>{dice||'🎲'}</div></div><div className="mg-player-progress"><div><span>🔵 Pemain 1</span><b>{positions[0]}/{finish}</b></div><i><em style={{width:`${positions[0]/finish*100}%`}}/></i>{mode!==null&&<><div><span>🟣 {mode==='duo'?'Pemain 2':'Bot AI'}</span><b>{positions[1]}/{finish}</b></div><i><em className="purple-fill" style={{width:`${positions[1]/finish*100}%`}}/></i></>}</div><p className="mg-game-instruction">{message}</p>{pending===null?<button className="mg-primary mg-roll-button" disabled={!mode||rolling} onClick={roll}>🎲 {rolling?'Dadu berputar...':'Lempar dadu'}</button>:<QuickQuiz key={`${level}-${pending}-${turn}`} question={q} seconds={Math.max(7,12-Math.floor((level-1)/4))} onAnswer={resolve} caption={`PETAK ${pending} • JAWAB UNTUK MELANGKAH`}/>}<div className="mg-mini-rules"><span>🪜 Tangga = naik</span><span>🐍 Ular = dihindari jika benar</span><span>❌ Salah = mundur 2 petak</span></div><button className="mg-text-button" onClick={()=>{setMode(null);setPositions([0,0]);setPending(null);setTurn(0);setRollCount(0);setBotWon(false);setMessage('Pilih mode permainan untuk memulai.')}}>Ganti mode</button></aside>
-   </div></>}
+  <GameStageHeading level={level} subtitle={`${size} × ${size} papan hidup • dadu animasi • petak aksi Arab • +20 XP saat finis`}/>
+  {!mode?<div className="mg-mode-select"><h3>Pilih mode permainan</h3><button onClick={()=>{setMode('solo');setMessage('Kamu melawan Bot AI. Lempar dadu untuk memulai!')}}><span>🧑‍🚀</span><b>1 Pemain vs Bot</b><small>Bot bergerak otomatis setelah giliranmu</small></button><button onClick={()=>{setMode('duo');setMessage('Pemain 1 memulai. Lempar dadu!')}}><span>👫</span><b>2 Pemain</b><small>Main bergantian di satu perangkat</small></button></div>:winner===1?<FailurePanel title="Bot menang kali ini!" detail="Ayo coba lagi. Manfaatkan petak Turbo, Tukar Posisi, dan Magnet untuk mengejar bot." onRetry={reset}/>:<>
+   <div className="mg-snakes-layout"><div className="mg-snakes-board" style={{gridTemplateColumns:`repeat(${size},minmax(0,1fr))`}}>{board.map(n=>{const p1=positions[0]===n||(positions[0]===0&&n===1),p2=mode!==null&&(positions[1]===n||(positions[1]===0&&n===1));const card=actionTiles.find(a=>a.tile===n);return <div key={n} className={`mg-snake-cell ${ladders[n]?'ladder-cell':''} ${snakes[n]?'snake-cell-danger':''} ${card?.kind==='turbo'?'turbo-cell':''} ${card?.kind==='swap'?'swap-cell':''} ${card?.kind==='magnet'?'magnet-cell':''} ${n===finish?'finish-cell':''} ${effectCell===n?'effect-active':''}`}><small>{n}</small>{ladders[n]&&<span>🪜</span>}{snakes[n]&&<span className="snake-wiggle">🐍</span>}{card&&<span className="snake-special-icon">{card.kind==='turbo'?'⚡':card.kind==='swap'?'🔁':'🧲'}</span>}{p1&&<b className="snake-player p1">🔵</b>}{p2&&<b className="snake-player p2">🤖</b>}{n===finish&&<strong>🏁</strong>}</div>})}</div>
+    <aside className="mg-game-side"><div className="mg-score-strip"><div><small>FINISH</small><b>{finish}</b></div><div><small>GILIRAN</small><b>{activePlayerName}</b></div><div className={`mg-dice-face ${rolling?'rolling':''}`}>{dice||'🎲'}</div></div><div className="mg-player-progress"><div><span>🔵 {mode==='solo'?'Kamu':'Pemain 1'}</span><b>{positions[0]}/{finish}</b></div><i><em style={{width:`${positions[0]/finish*100}%`}}/></i><div><span>🤖 {mode==='solo'?'Bot AI':'Pemain 2'}</span><b>{positions[1]}/{finish}</b></div><i><em className="purple-fill" style={{width:`${positions[1]/finish*100}%`}}/></i></div><p className="mg-game-instruction">{message}</p>
+     {action?<div className="mg-snake-action-card"><div className="mg-snake-action-top"><b>{action.kind==='turbo'?'⚡':action.kind==='swap'?'🔁':action.kind==='shield'?'🛡️':'🧲'} {action.title}</b><strong>{actionTime}s</strong></div><p>{action.prompt}</p><div className="mg-snake-action-word arabic" dir="rtl">{action.word}</div><div className="mg-snake-action-options">{action.options.map((option,i)=><button key={option} onClick={()=>resolveAction(i)}>{option}</button>)}</div><small>Salah atau kehabisan waktu? Bidak tetap lanjut tanpa penalti.</small></div>:<button className="mg-primary mg-roll-button" disabled={rolling||winner!==null||turn===1&&mode==='solo'} onClick={roll}>🎲 {rolling?'Bidak bergerak...':'Lempar dadu'}</button>}
+     <div className="mg-mini-rules"><span>⚡ Turbo = +3 langkah</span><span>🔁 Tukar = posisi bertukar</span><span>🧲 Magnet = lawan −3</span><span>🪜 Tangga naik • 🐍 Ular turun</span></div><button className="mg-text-button" onClick={reset}>Mulai ulang</button>
+    </aside></div>
+  </>}
  </div>
 }
+
 
 function ExplorerMapGame({level,onWin}:GameProps){
  const nodeCount=Math.min(14,6+Math.floor(level*.4))
@@ -207,38 +282,81 @@ function WordMatchGame({level,onWin}:GameProps){
  </div>
 }
 
+type RunnerState={distance:number;lane:number;lives:number;score:number;combo:number;jumpTicks:number;jumpUsed:number;slideTicks:number;dashTicks:number;finished:boolean}
+type RunnerEvent={kind:'gate'|'obstacle'|'coin';lane:number;obstacle?:'low'|'high'|'wall';word?:string;meaning?:string;correctLane?:number}
+const runnerGateBank=[
+ {word:'كِتَابٌ',meaning:'Buku',wrong:'Pintu'},
+ {word:'مَدْرَسَةٌ',meaning:'Sekolah',wrong:'Rumah'},
+ {word:'قَلَمٌ',meaning:'Pulpen',wrong:'Jendela'},
+ {word:'مَسْجِدٌ',meaning:'Masjid',wrong:'Taman'},
+ {word:'طَالِبٌ',meaning:'Murid',wrong:'Guru'},
+]
+function runnerEvent(step:number,level:number):RunnerEvent|null{
+ if(step<=0)return null
+ if(step%13===7){const gateIndex=Math.floor(step/13);return {kind:'gate',lane:gateIndex%2===0?0:2,correctLane:gateIndex%2===0?0:2,word:runnerGateBank[(gateIndex+level)%runnerGateBank.length].word,meaning:runnerGateBank[(gateIndex+level)%runnerGateBank.length].meaning}}
+ if(step%6===3){const types:RunnerEvent['obstacle'][]=['low','high','wall'];return {kind:'obstacle',lane:(Math.floor(step/6)+level)%3,obstacle:types[Math.floor(step/6)%3]}}
+ if(step%4===0)return {kind:'coin',lane:(step+level)%3}
+ return null
+}
 function StickmanGame({level,onWin}:GameProps){
- const finishAt=12+Math.floor(level/2)*2
- const checkpointCount=Math.min(7,3+Math.floor(level/4))
- const checkpoints=useMemo(()=>Array.from({length:checkpointCount},(_,i)=>Math.round((i+1)*finishAt/(checkpointCount+1))),[checkpointCount,finishAt])
- const hazards=useMemo(()=>Array.from({length:Math.min(9,3+Math.floor(level/3))},(_,i)=>2+i*3).filter(n=>n<finishAt&&!checkpoints.includes(n)),[level,finishAt,checkpoints])
- const [distance,setDistance]=useState(0)
- const [lives,setLives]=useState(3)
- const [score,setScore]=useState(0)
- const [jumping,setJumping]=useState(false)
- const jumpRef=useRef(false)
- const distanceRef=useRef(0)
- const livesRef=useRef(3)
- const finishedRef=useRef(false)
- const [paused,setPaused]=useState(false)
- const [activeCheckpoint,setActiveCheckpoint]=useState<number|null>(null)
+ const finishAt=48+level*2
+ const initial:RunnerState={distance:0,lane:1,lives:3,score:0,combo:0,jumpTicks:0,jumpUsed:0,slideTicks:0,dashTicks:0,finished:false}
+ const [game,setGame]=useState<RunnerState>(initial)
+ const gameRef=useRef<RunnerState>(initial)
  const [failed,setFailed]=useState(false)
- const [toast,setToast]=useState('Stickman akan berlari otomatis. Tekan Spasi, ↑, atau tombol lompat untuk melewati rintangan.')
- const q=useMemo(()=>limitQuestion(questionFor(level,activeCheckpoint||17),3),[level,activeCheckpoint])
- const jump=()=>{if(failed||paused)return;jumpRef.current=true;setJumping(true);playFx('click');window.setTimeout(()=>{jumpRef.current=false;setJumping(false)},560)}
- useEffect(()=>{const key=(e:KeyboardEvent)=>{if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();jump() } if(e.code==='ShiftLeft'||e.code==='ShiftRight')jump()};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)})
- useEffect(()=>{if(paused||failed||finishedRef.current)return;const timer=window.setInterval(()=>{if(finishedRef.current)return;const next=distanceRef.current+1;if(checkpoints.includes(next)){distanceRef.current=next;setDistance(next);setPaused(true);setActiveCheckpoint(next);setToast(`Gerbang checkpoint ${checkpoints.indexOf(next)+1} terbuka. Jawab cepat untuk lanjut berlari.`);return}if(hazards.includes(next)&&!jumpRef.current){const n=livesRef.current-1;livesRef.current=n;setLives(n);distanceRef.current=Math.max(0,next-2);setDistance(distanceRef.current);if(n<=0)setFailed(true);setToast('Aduh, menabrak rintangan! Kehilangan satu nyawa dan mundur dua langkah.');playFx('bad');return}distanceRef.current=next;setDistance(next);if(next>=finishAt){finishedRef.current=true;setPaused(true);window.setTimeout(()=>onWin(score+100+level*10),120)}},Math.max(380,720-level*16));return()=>window.clearInterval(timer)},[paused,failed,checkpoints,hazards,finishAt,level,score,onWin])
- const answer=(idx:number)=>{if(activeCheckpoint===null)return;if(idx===q.answer){setScore(v=>v+50);setToast('Gerbang terbuka! Kecepatan lari bertambah.');playFx('good');setActiveCheckpoint(null);setPaused(false)}else{setLives(v=>{const n=v-1;if(n<=0)setFailed(true);return n});setDistance(v=>Math.max(0,v-1));setToast(`Jawaban belum tepat. ${q.explanation}`);playFx('bad');setActiveCheckpoint(null);setPaused(false)}}
- const retry=()=>{distanceRef.current=0;livesRef.current=3;finishedRef.current=false;jumpRef.current=false;setDistance(0);setLives(3);setScore(0);setPaused(false);setActiveCheckpoint(null);setFailed(false);setJumping(false);setToast('Ayo berlari lagi!')}
- return <div className="mg-game-stage"><GameStageHeading level={level} subtitle="Runner otomatis • Spasi / ↑ / W atau tap untuk melompat • checkpoint Nahwu"/>
-  {failed?<FailurePanel title="Lari terhenti!" detail="Nyawamu habis sebelum mencapai garis akhir. Atur waktu lompatan dan perhatikan rintangan." onRetry={retry}/>:<>
-   <div className="mg-runner-stats"><StatChip label="JARAK" value={`${distance}/${finishAt}`} icon="🏁"/><StatChip label="NYAWA" value={'❤️'.repeat(lives)} icon=""/><StatChip label="SKOR" value={String(score)} icon="⭐"/></div>
-   <div className="mg-runner-world"><div className="mg-runner-sky"><span>☁️</span><span>☁️</span><span>🌤️</span></div><div className="mg-runner-trackline"><div className={`mg-stickman ${jumping?'jumping':''}`}>🏃‍♂️</div>{Array.from({length:finishAt},(_,i)=>{const n=i+1;return <div key={n} className={`mg-runner-marker ${hazards.includes(n)?'hazard':''} ${checkpoints.includes(n)?'gate':''} ${n<=distance?'passed':''}`} style={{left:`${n/finishAt*100}%`}}>{hazards.includes(n)?'🪨':checkpoints.includes(n)?'🚩':n===finishAt?'🏁':''}</div>})}</div><div className="mg-runner-distance"><i style={{width:`${distance/finishAt*100}%`}}/></div></div>
-   <div className="mg-runner-controls"><button className="mg-jump-button" onClick={jump} disabled={paused||distance>=finishAt}>⬆️ LOMPAT / DASH</button><span>{toast}</span></div>
-   {activeCheckpoint!==null&&<QuickQuiz key={activeCheckpoint} question={q} seconds={Math.max(8,15-Math.floor(level/2))} onAnswer={answer} caption={`GERBANG CHECKPOINT • POS ${activeCheckpoint}`}/>}
+ const [shake,setShake]=useState(false)
+ const [toast,setToast]=useState('Lari otomatis! Pindah jalur, lompat ganda, slide, atau dash untuk menghindari rintangan.')
+ const [musicOn,setMusicOn]=useState(false)
+ const update=(next:RunnerState)=>{gameRef.current=next;setGame(next)}
+ const lane=(delta:number)=>{const g=gameRef.current;if(failed||g.finished)return;update({...g,lane:Math.max(0,Math.min(2,g.lane+delta))});playFx('click')}
+ const jump=()=>{const g=gameRef.current;if(failed||g.finished)return;if(g.jumpTicks===0){update({...g,jumpTicks:4,jumpUsed:1});setToast('DOUBLE JUMP siap! Tekan lompat sekali lagi di udara.')}else if(g.jumpUsed<2){update({...g,jumpTicks:5,jumpUsed:2});setToast('Double jump! ✨');playFx('good')}}
+ const slide=()=>{const g=gameRef.current;if(failed||g.finished)return;update({...g,slideTicks:3});setToast('Slide aktif — meluncur di bawah rintangan!');playFx('click')}
+ const dash=()=>{const g=gameRef.current;if(failed||g.finished)return;update({...g,dashTicks:2});setToast('DASH! Tembus rintangan di depan!');playFx('dice')}
+ const retry=()=>{update({...initial});setFailed(false);setShake(false);setToast('Ayo mulai lagi!')}
+ useEffect(()=>{
+  if(!musicOn)return
+  const AudioCtor=window.AudioContext||(window as typeof window & {webkitAudioContext?:typeof AudioContext}).webkitAudioContext
+  if(!AudioCtor)return
+  const context=new AudioCtor(),notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46]
+  let note=0
+  const playNote=()=>{const oscillator=context.createOscillator(),gain=context.createGain();oscillator.type='triangle';oscillator.frequency.setValueAtTime(notes[note%notes.length],context.currentTime);gain.gain.setValueAtTime(.012,context.currentTime);gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+.18);oscillator.connect(gain);gain.connect(context.destination);oscillator.start();oscillator.stop(context.currentTime+.19);note+=1}
+  void context.resume();playNote();const musicTimer=window.setInterval(playNote,230)
+  return()=>{window.clearInterval(musicTimer);void context.close()}
+ },[musicOn])
+ useEffect(()=>{
+  const timer=window.setInterval(()=>{
+   const current=gameRef.current;if(failed||current.finished)return
+   const step=current.distance+1;let next:RunnerState={...current,distance:step,jumpTicks:Math.max(0,current.jumpTicks-1),slideTicks:Math.max(0,current.slideTicks-1),dashTicks:Math.max(0,current.dashTicks-1)}
+   if(current.jumpTicks===1)next.jumpUsed=0
+   const event=runnerEvent(step,level)
+   if(event?.kind==='obstacle'&&event.lane===current.lane){const protectedNow=current.dashTicks>0||(event.obstacle==='low'&&current.jumpTicks>0)||(event.obstacle==='high'&&current.slideTicks>0);if(!protectedNow){next.lives=Math.max(0,current.lives-1);next.combo=0;setShake(true);window.setTimeout(()=>setShake(false),260);setToast(event.obstacle==='low'?'Oops! Batu rendah menabrakmu. Lompat untuk melewatinya.':event.obstacle==='high'?'Oops! Rintangan atas mengenai kamu. Gunakan slide.':'Dinding besar! Gunakan dash untuk menembusnya.');playFx('bad')}else{next.score+=15;next.combo+=1;setToast('Nice move! Rintangan berhasil dilewati.');playFx('good')}}
+   if(event?.kind==='gate'){if(current.lane===event.correctLane){next.score+=30+Math.min(20,current.combo*3);next.combo+=1;setToast(`Gerbang benar! ${event.word} = ${event.meaning} • combo ×${next.combo}`);playFx('good')}else{next.combo=0;setToast(`Gerbang terlewat. ${event.word} = ${event.meaning}. Combo direset, lari tetap lanjut.`)}}
+   if(event?.kind==='coin'&&event.lane===current.lane){next.score+=10;setToast('🪙 Koin didapat! +10 skor.');playFx('click')}
+   if(next.distance>=finishAt){next.finished=true;update(next);window.clearInterval(timer);onWin(next.score+100+level*10);return}
+   update(next);if(next.lives<=0){setFailed(true);window.clearInterval(timer)}
+  },Math.max(155,245-level*4))
+  return()=>window.clearInterval(timer)
+ },[failed,finishAt,level,onWin])
+ useEffect(()=>{const key=(e:KeyboardEvent)=>{if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();jump()}else if(e.code==='ArrowLeft'||e.code==='KeyA'){e.preventDefault();lane(-1)}else if(e.code==='ArrowRight'||e.code==='KeyD'){e.preventDefault();lane(1)}else if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();slide()}else if(e.code==='ShiftLeft'||e.code==='ShiftRight'){e.preventDefault();dash()}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)})
+ const preview=[game.distance+1,game.distance+2,game.distance+3].map(step=>({step,event:runnerEvent(step,level)})).filter(x=>x.event)
+ const nextGate=Array.from({length:3},(_,i)=>game.distance+1+i).map(step=>({step,event:runnerEvent(step,level)})).find(x=>x.event?.kind==='gate')
+ const progress=Math.min(100,game.distance/finishAt*100)
+ return <div className="mg-game-stage"><GameStageHeading level={level} subtitle="Endless runner • ← → pindah jalur • Spasi lompat ganda • ↓ slide • Shift dash"/>
+  {failed?<FailurePanel title="Nyawa habis!" detail={`Kamu berlari sejauh ${game.distance} meter dan mengumpulkan ${game.score} skor. Atur refleks untuk melewati rintangan berikutnya.`} onRetry={retry}/>:<>
+   <div className="mg-runner-stats"><StatChip label="JARAK" value={`${game.distance}/${finishAt}`} icon="🏁"/><StatChip label="NYAWA" value={'❤️'.repeat(game.lives)} icon=""/><StatChip label="SKOR" value={String(game.score)} icon="⭐"/><StatChip label="COMBO" value={`×${game.combo}`} icon="🔥"/></div>
+   <div className={`mg-runner-world-v2 ${shake?'camera-shake':''}`}>
+    <div className="mg-runner-sky-v2"><span>☁️</span><span>🌤️</span><span>☁️</span><b>STICKMAN DASH</b><button onClick={()=>setMusicOn(v=>!v)}>{musicOn?'♫ Musik ON':'♫ Musik OFF'}</button></div>
+    {nextGate?.event&&<div className="mg-runner-gate-hint"><small>GERBANG BERIKUTNYA • JALUR {nextGate.event.correctLane===0?'KIRI':'KANAN'}</small><b className="arabic" dir="rtl">{nextGate.event.word}</b><span>Pilih jalur yang berarti “{nextGate.event.meaning}”</span><div><em>← {nextGate.event.correctLane===0?nextGate.event.meaning:runnerGateBank.find(w=>w.word===nextGate.event?.word)?.wrong}</em><em>{nextGate.event.correctLane===2?nextGate.event.meaning:runnerGateBank.find(w=>w.word===nextGate.event?.word)?.wrong} →</em></div></div>}
+    <div className="mg-runner-lanes-v2">{[0,1,2].map(l=>{const markers=preview.filter(p=>p.event?.lane===l);return <div key={l} className={`mg-runner-lane ${game.lane===l?'active-lane':''}`}><small>{l===0?'KIRI':l===1?'TENGAH':'KANAN'}</small><div className="mg-runner-markers">{markers.map(m=><span key={m.step} className={`runner-marker-v2 ${m.event?.kind==='gate'?'gate':m.event?.kind==='coin'?'coin':m.event?.obstacle||''}`}>{m.event?.kind==='gate'?'🚪':m.event?.kind==='coin'?'🪙':m.event?.obstacle==='low'?'🪨':m.event?.obstacle==='high'?'🪵':'🧱'}</span>)}</div>{game.lane===l&&<div className={`mg-runner-player-v2 ${game.jumpTicks?'airborne':''} ${game.slideTicks?'sliding':''} ${game.dashTicks?'dashing':''}`}>🏃‍♂️</div>}</div>})}</div>
+    <div className="mg-runner-ground"><i style={{width:`${progress}%`}}/></div>
+    <div className="mg-runner-state-tags">{game.jumpTicks>0&&<span>⬆️ JUMP</span>}{game.slideTicks>0&&<span>↘ SLIDE</span>}{game.dashTicks>0&&<span>⚡ DASH</span>}</div>
+   </div>
+   <div className="mg-runner-controls-v2"><button onClick={()=>lane(-1)} disabled={game.lane===0}>← Kiri</button><button className="jump" onClick={jump}>⬆ Lompat / Double</button><button onClick={slide}>↘ Slide</button><button className="dash" onClick={dash}>⚡ Dash</button><button onClick={()=>lane(1)} disabled={game.lane===2}>Kanan →</button></div>
+   <div className="mg-toast">{toast}</div><div className="mg-runner-progress-label"><span>FINISH LINE</span><b>{Math.round(progress)}%</b></div>
   </>}
  </div>
 }
+
 
 type BlockCell={tone:number;label?:string;mission?:boolean}
 type Shape={name:string;cells:[number,number][]}
@@ -247,42 +365,70 @@ const blockShapes:Shape[]=[
  {name:'L',cells:[[0,0],[1,0],[2,0],[2,1]]},{name:'T',cells:[[0,0],[0,1],[0,2],[1,1]]},{name:'Z',cells:[[0,0],[0,1],[1,1],[1,2]]},
  {name:'Mini L',cells:[[0,0],[1,0],[1,1]]},{name:'Titik',cells:[[0,0]]},{name:'Dobel',cells:[[0,0],[1,0]]}
 ]
+const blockLabels=['اِسْم','فِعْل','حَرْف','مُفْرَدَات','نَعْتٌ','خَبَرٌ']
 function BlockBlastGame({level,onWin}:GameProps){
  const [board,setBoard]=useState<(BlockCell|null)[]>(()=>Array(64).fill(null))
  const [rack,setRack]=useState<Shape[]>(()=>shuffle(blockShapes).slice(0,3))
- const [rackIndex,setRackIndex]=useState(0)
+ const [used,setUsed]=useState<boolean[]>([false,false,false])
  const [selected,setSelected]=useState<number|null>(0)
  const [turns,setTurns]=useState(0)
  const [score,setScore]=useState(0)
- const [missions,setMissions]=useState(0)
+ const [combo,setCombo]=useState(0)
+ const [bestCombo,setBestCombo]=useState(0)
+ const [bombCharges,setBombCharges]=useState(0)
+ const [rainbowCharges,setRainbowCharges]=useState(0)
+ const [powerMode,setPowerMode]=useState<'bomb'|'rainbow'|null>(null)
  const [lineFlash,setLineFlash]=useState(false)
- const [pending,setPending]=useState<{rows:number[];cols:number[]}|null>(null)
- const [missionOpen,setMissionOpen]=useState(false)
- const [toast,setToast]=useState('Pilih bentuk blok, lalu klik petak awal untuk meletakkannya.')
+ const [clearingCells,setClearingCells]=useState<number[]>([])
+ const [toast,setToast]=useState('Pilih blok, lalu tarik ke grid atau pilih petak tujuan. Penuhi baris/kolom untuk clear!')
  const [failed,setFailed]=useState(false)
- const target=100+level*35
- const q=questionFor(level,turns+23)
- const clearLines=(grid:(BlockCell|null)[],rows:number[],cols:number[])=>{const next=[...grid];for(const r of rows)for(let c=0;c<8;c++)next[r*8+c]=null;for(const c of cols)for(let r=0;r<8;r++)next[r*8+c]=null;return next}
- const place=(index:number)=>{if(selected===null||missionOpen||failed)return;const shape=rack[selected];if(!shape)return;const row=Math.floor(index/8),col=index%8;const coords=shape.cells.map(([r,c])=>[row+r,col+c] as [number,number]);if(coords.some(([r,c])=>r<0||r>=8||c<0||c>=8||board[r*8+c]!==null)){setToast('Bentuk tidak muat di sini. Pilih petak lain.');playFx('bad');return}
-  const next=[...board];coords.forEach(([r,c],i)=>{const special=(turns%3===2&&i===0);next[r*8+c]={tone:(turns+i)%5,label:special?['اِسْم','فِعْل','حَرْف','مُبْتَدَأ','خَبَر'][Math.floor(turns/3)%5]:undefined,mission:special}})
-  const fullRows=Array.from({length:8},(_,r)=>r).filter(r=>next.slice(r*8,r*8+8).every(Boolean));const fullCols=Array.from({length:8},(_,c)=>c).filter(c=>Array.from({length:8},(_,r)=>next[r*8+c]).every(Boolean));const lines=fullRows.length+fullCols.length
-  setBoard(next);setTurns(v=>v+1);if(rackIndex>=2){setRack(shuffle(blockShapes).slice(0,3));setRackIndex(0)}else setRackIndex(rackIndex+1);setSelected(null)
-  if(lines){const hasMission=fullRows.some(r=>next.slice(r*8,r*8+8).some(cell=>cell?.mission))||fullCols.some(c=>Array.from({length:8},(_,r)=>next[r*8+c]).some(cell=>cell?.mission));if(hasMission){setPending({rows:fullRows,cols:fullCols});setMissionOpen(true);setToast('Baris/kolom memuat blok misi. Jawab tantangan untuk mengaktifkan line clear.')}else{const cleared=clearLines(next,fullRows,fullCols);setBoard(cleared);setLineFlash(true);window.setTimeout(()=>setLineFlash(false),360);const gained=lines*100+Math.max(0,lines-1)*40;const nextScore=score+gained;setScore(nextScore);setToast(`Line clear! ${lines} baris/kolom hilang (+${gained} skor).`);playFx('good');if(nextScore>=target)onWin(nextScore)}}
-  else if((turns+1)%3===0){setPending({rows:[],cols:[]});setMissionOpen(true);setToast('Blok misi aktif! Jawab tantangan singkat untuk mengisi energi portal.')}
-  else setToast('Blok berhasil ditempatkan. Cari peluang memenuhi satu baris atau kolom.')
- }
- const answer=(idx:number)=>{if(!missionOpen)return;if(idx===q.answer){const cleared=pending?clearLines(board,pending.rows,pending.cols):board;setBoard(cleared);if(pending&&(pending.rows.length||pending.cols.length)){setLineFlash(true);window.setTimeout(()=>setLineFlash(false),360)}const gained=pending&&pending.rows.length+pending.cols.length?((pending.rows.length+pending.cols.length)*100+50):50;const nextScore=score+gained;setScore(nextScore);setMissions(v=>v+1);setToast(`Misi berhasil! Blok khusus aktif (+${gained} skor).`);setMissionOpen(false);setPending(null);playFx('good');if(nextScore>=target||missions+1>=Math.max(3,Math.ceil(level/5)+2))onWin(nextScore)}else{setScore(v=>Math.max(0,v-15));setToast(`Belum tepat. ${q.explanation} Blok misi tetap tertahan.`);setMissionOpen(false);setPending(null);playFx('bad')}}
+ const target=500+level*90
+ const clearCells=(grid:(BlockCell|null)[],indices:number[])=>{const next=[...grid];indices.forEach(i=>{next[i]=null});return next}
  const hasAnyFit=(grid:(BlockCell|null)[],shape:Shape)=>{for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(shape.cells.every(([dr,dc])=>r+dr<8&&c+dc<8&&grid[(r+dr)*8+c+dc]===null))return true;return false}
- useEffect(()=>{if(turns>5&&!missionOpen&&rack.every(shape=>!hasAnyFit(board,shape)))setFailed(true)},[board,rack,turns,missionOpen])
- const retry=()=>{setBoard(Array(64).fill(null));setRack(shuffle(blockShapes).slice(0,3));setRackIndex(0);setSelected(0);setTurns(0);setScore(0);setMissions(0);setLineFlash(false);setPending(null);setMissionOpen(false);setToast('Pilih bentuk blok untuk memulai.');setFailed(false)}
- return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`Grid 8 × 8 • target ${target} skor atau ${Math.max(3,Math.ceil(level/5)+2)} misi • susun baris dan kolom`}/>
-  {failed?<FailurePanel title="Papan penuh!" detail={`Skor akhir ${score}. Tidak ada bentuk yang dapat ditempatkan lagi. Susun blok lebih strategis.`} onRetry={retry}/>:<>
-   <div className="mg-block-stats"><StatChip label="SKOR" value={`${score}/${target}`} icon="⭐"/><StatChip label="MISI AKTIF" value={String(missions)} icon="🔤"/><StatChip label="GILIRAN" value={String(turns+1)} icon="🧱"/></div>
-   <div className="mg-blast-layout"><div className={`mg-blast-board ${lineFlash?'clearing':''}`}>{board.map((cell,i)=><button key={i} className={`mg-blast-cell ${cell?'filled tone-'+cell.tone:''} ${cell?.mission?'mission-block':''}`} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();place(i)}} onClick={()=>place(i)} aria-label={`Baris ${Math.floor(i/8)+1}, kolom ${i%8+1}`}>{cell?.label||''}</button>)}</div><aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><b className="mg-side-label">PILIH BENTUK BLOK</b><div className="mg-shape-rack">{rack.map((shape,i)=><button key={`${shape.name}-${i}`} draggable={i>=rackIndex} onDragStart={e=>{setSelected(i);e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'}} disabled={i<rackIndex} className={`mg-shape-choice ${selected===i?'active':''}`} onClick={()=>setSelected(i)}><span className="mg-shape-preview">{shape.cells.map(([r,c],j)=><i key={j} style={{gridRow:r+1,gridColumn:c+1}}/>)}</span><small>{shape.name}</small></button>)}</div><div className="mg-blast-hint">💡 Blok berlabel Arab adalah blok misi. Baris yang memuatnya perlu diaktifkan dengan menjawab kuis.</div><div className="mg-card-track"><i style={{width:`${Math.min(100,score/target*100)}%`}}/></div></aside></div>
-   {missionOpen&&<div className="mg-mission-overlay"><QuickQuiz key={`${level}-${turns}`} question={q} onAnswer={answer} caption="BLOCK MISSION • AKTIFKAN BLOK ARAB" hint="Kenali fungsi kata dan kedudukan i'rabnya."/></div>}
+ const usePower=(index:number)=>{
+  if(!powerMode)return false
+  const row=Math.floor(index/8),col=index%8;let affected:number[]=[]
+  if(powerMode==='bomb'){for(let r=Math.max(0,row-1);r<=Math.min(7,row+1);r++)for(let c=Math.max(0,col-1);c<=Math.min(7,col+1);c++)affected.push(r*8+c);setBombCharges(v=>Math.max(0,v-1));const nextScore=score+45;setScore(nextScore);setToast('💣 BOOM! Area 3 × 3 dibersihkan.');if(nextScore>=target)onWin(nextScore)}
+  else{affected=[...Array.from({length:8},(_,c)=>row*8+c),...Array.from({length:8},(_,r)=>r*8+col)];setRainbowCharges(v=>Math.max(0,v-1));const nextScore=score+100;setScore(nextScore);setToast('🌈 RAINBOW LINE! Baris dan kolom langsung bersih.');if(nextScore>=target)onWin(nextScore)}
+  const unique=Array.from(new Set(affected));setClearingCells(unique);setLineFlash(true);window.setTimeout(()=>{setBoard(old=>clearCells(old,unique));setClearingCells([]);setLineFlash(false)},340);setPowerMode(null);playFx('good');return true
+ }
+ const place=(index:number,pieceIndex:number|null=selected)=>{
+  if(lineFlash)return
+  if(powerMode){usePower(index);return}
+  if(pieceIndex===null||used[pieceIndex]||failed)return
+  const shape=rack[pieceIndex];if(!shape)return
+  const row=Math.floor(index/8),col=index%8,coords=shape.cells.map(([r,c])=>[row+r,col+c] as [number,number])
+  if(coords.some(([r,c])=>r<0||r>=8||c<0||c>=8||board[r*8+c]!==null)){setToast('Blok tidak muat di posisi ini. Coba area lain.');playFx('bad');return}
+  const label=blockLabels[Math.floor(turns/2)%blockLabels.length]
+  const next=[...board];coords.forEach(([r,c],i)=>{const tagged=i===0;next[r*8+c]={tone:(turns+i)%5,label:tagged?label:undefined,mission:tagged}})
+  const fullRows=Array.from({length:8},(_,r)=>r).filter(r=>next.slice(r*8,r*8+8).every(Boolean))
+  const fullCols=Array.from({length:8},(_,c)=>c).filter(c=>Array.from({length:8},(_,r)=>next[r*8+c]).every(Boolean))
+  const lines=fullRows.length+fullCols.length
+  const clearSet=new Set<number>()
+  fullRows.forEach(r=>Array.from({length:8},(_,c)=>clearSet.add(r*8+c)))
+  fullCols.forEach(c=>Array.from({length:8},(_,r)=>clearSet.add(r*8+c)))
+  let labelBonus=0,bombGain=0,rainbowGain=0
+  if(lines){const counts=new Map<string,number>();clearSet.forEach(i=>{const tag=next[i]?.label;if(tag)counts.set(tag,(counts.get(tag)||0)+1)});const maxSame=Math.max(0,...counts.values());if(maxSame>=2){labelBonus=150+maxSame*25;bombGain=1;if(maxSame>=3)rainbowGain=1}}
+  const cleared=clearCells(next,[...clearSet]);if(lines){setClearingCells([...clearSet]);setLineFlash(true);window.setTimeout(()=>{setBoard(cleared);setClearingCells([]);setLineFlash(false)},360)}else setBoard(next);setTurns(v=>v+1)
+  const nextCombo=lines?combo+1:0;setCombo(nextCombo);setBestCombo(v=>Math.max(v,nextCombo));setBombCharges(v=>v+bombGain);setRainbowCharges(v=>v+rainbowGain)
+  const gained=lines?lines*100+Math.max(0,lines-1)*50+Math.max(0,nextCombo-1)*35+labelBonus:0
+  const nextScore=score+gained;setScore(nextScore)
+  if(lines){playFx('good');setToast(`CLEAR ${lines} LINE${lines>1?'S':''}! ${labelBonus?`Label Arab cocok +${labelBonus} bonus dan power-up terbuka!`:`Combo ×${nextCombo} • +${gained} skor.`}`)}else{setToast('Blok menempel! Cari susunan yang bisa membersihkan baris atau kolom.');if(combo>0)setCombo(0)}
+  const nextUsed=[...used];nextUsed[pieceIndex]=true
+  if(nextUsed.every(Boolean)){setRack(shuffle(blockShapes).slice(0,3));setUsed([false,false,false]);setSelected(0)}else{setUsed(nextUsed);setSelected(nextUsed.findIndex(v=>!v))}
+  if(nextScore>=target){onWin(nextScore);return}
+ }
+ useEffect(()=>{if(turns>4&&!powerMode&&!lineFlash&&bombCharges===0&&rainbowCharges===0){const available=rack.filter((_,i)=>!used[i]);if(available.length&&available.every(shape=>!hasAnyFit(board,shape)))setFailed(true)}},[board,rack,used,turns,powerMode,bombCharges,rainbowCharges,lineFlash])
+ const retry=()=>{setBoard(Array(64).fill(null));setRack(shuffle(blockShapes).slice(0,3));setUsed([false,false,false]);setSelected(0);setTurns(0);setScore(0);setCombo(0);setBestCombo(0);setBombCharges(0);setRainbowCharges(0);setPowerMode(null);setLineFlash(false);setClearingCells([]);setToast('Pilih blok untuk memulai lagi.');setFailed(false)}
+ return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`Puzzle grid 8 × 8 • target ${target} skor • drag, snap, clear line, dan combo`} />
+  {failed?<FailurePanel title="Tidak ada ruang untuk blok!" detail={`Skor akhir ${score}. Susun blok lebih efisien dan gunakan power-up untuk membuka ruang.`} onRetry={retry}/>:<>
+   <div className="mg-block-stats"><StatChip label="SKOR" value={`${score}/${target}`} icon="⭐"/><StatChip label="COMBO" value={`×${combo}`} icon="🔥"/><StatChip label="GILIRAN" value={String(turns+1)} icon="🧱"/></div>
+   <div className="mg-blast-layout"><div className={`mg-blast-board ${lineFlash?'clearing':''} ${powerMode?'power-target':''}`}>{board.map((cell,i)=><button key={i} className={`mg-blast-cell ${cell?'filled tone-'+cell.tone:''} ${cell?.mission?'mission-block':''} ${clearingCells.includes(i)?'clear-pop':''}`} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const picked=Number(e.dataTransfer.getData('text/plain'));if(Number.isInteger(picked)&&picked>=0&&picked<3)place(i,picked);else place(i)}} onClick={()=>place(i)} aria-label={`Baris ${Math.floor(i/8)+1}, kolom ${i%8+1}${cell?.label?`, ${cell.label}`:''}`}>{cell?.label||''}</button>)}</div>
+    <aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><div className="mg-blast-powerups"><button className={powerMode==='bomb'?'active':''} disabled={bombCharges<=0} onClick={()=>setPowerMode(powerMode==='bomb'?null:'bomb')}>💣 Bomb <b>×{bombCharges}</b></button><button className={powerMode==='rainbow'?'active':''} disabled={rainbowCharges<=0} onClick={()=>setPowerMode(powerMode==='rainbow'?null:'rainbow')}>🌈 Rainbow <b>×{rainbowCharges}</b></button></div><b className="mg-side-label">TARIK BLOK KE PAPAN</b><div className="mg-shape-rack">{rack.map((shape,i)=><button key={`${shape.name}-${i}`} draggable={!used[i]} onDragStart={e=>{setSelected(i);e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'}} disabled={used[i]} className={`mg-shape-choice ${selected===i?'active':''} ${used[i]?'used':''}`} onClick={()=>setSelected(i)}><span className="mg-shape-preview">{shape.cells.map(([r,c],j)=><i key={j} style={{gridRow:r+1,gridColumn:c+1}}/>)}</span><small>{shape.name}</small></button>)}</div><div className="mg-blast-hint">🔤 Blok berlabel Arab: samakan label pada garis yang dihancurkan untuk membuka Bomb atau Rainbow.</div><div className="mg-card-track"><i style={{width:`${Math.min(100,score/target*100)}%`}}/></div></aside></div>
   </>}
  </div>
 }
+
 
 function BlockWorldGame({level,onWin}:GameProps){
  const size=7,target=Math.min(8,4+Math.floor(level/4)),portal=Math.floor(size/2)*size+Math.floor(size/2)
@@ -311,55 +457,91 @@ function BlockWorldGame({level,onWin}:GameProps){
  </div>
 }
 
+type ObbyChallenge={word:string;prompt:string;correct:string;wrong:string}
+const obbyBank:ObbyChallenge[]=[
+ {word:'كِتَابٌ',prompt:'Pilih arti kata ini',correct:'Buku',wrong:'Pintu'},
+ {word:'مَدْرَسَةٌ',prompt:'Pilih arti kata ini',correct:'Sekolah',wrong:'Masjid'},
+ {word:'قَلَمٌ',prompt:'Pilih arti kata ini',correct:'Pulpen',wrong:'Jendela'},
+ {word:'طَالِبٌ',prompt:'Pilih arti kata ini',correct:'Murid',wrong:'Guru'},
+ {word:'مَسْجِدٌ',prompt:'Pilih arti kata ini',correct:'Masjid',wrong:'Taman'},
+ {word:'بَيْتٌ',prompt:'Pilih arti kata ini',correct:'Rumah',wrong:'Sekolah'},
+ {word:'فِعْلٌ',prompt:'Kategori kata ini adalah',correct:'Kata kerja',wrong:'Kata benda'},
+ {word:'اِسْمٌ',prompt:'Kategori kata ini adalah',correct:'Kata benda',wrong:'Kata kerja'},
+]
 function ObbyGame({level,onWin}:GameProps){
- const length=10+Math.floor(level/2)
- const gates=useMemo(()=>Array.from({length:Math.floor(length/4)},(_,i)=>3+i*4).filter(n=>n<length),[length])
- const gaps=useMemo(()=>Array.from({length:Math.min(5,1+Math.floor(level/4))},(_,i)=>2+i*4).filter(n=>n<length&&!gates.includes(n)),[level,length,gates])
- const jumpPads=useMemo(()=>Array.from({length:Math.floor(length/6)},(_,i)=>5+i*6).filter(n=>n<length&&!gates.includes(n)&&!gaps.includes(n)),[length,gates,gaps])
+ const length=18+Math.floor(level/2)
+ const branchSteps=useMemo(()=>Array.from({length:Math.floor(length/5)},(_,i)=>3+i*5).filter(n=>n<length),[length])
+ const gaps=useMemo(()=>Array.from({length:Math.min(5,2+Math.floor(level/5))},(_,i)=>6+i*5).filter(n=>n<length&&!branchSteps.includes(n)),[level,length,branchSteps])
+ const bouncePads=useMemo(()=>Array.from({length:Math.floor(length/6)},(_,i)=>5+i*6).filter(n=>n<length&&!branchSteps.includes(n)&&!gaps.includes(n)),[length,branchSteps,gaps])
+ const movingSteps=useMemo(()=>Array.from({length:Math.floor(length/6)},(_,i)=>4+i*6).filter(n=>n<length&&!branchSteps.includes(n)),[length,branchSteps])
  const [position,setPosition]=useState(0)
  const [checkpoint,setCheckpoint]=useState(0)
  const [lives,setLives]=useState(3)
  const [jumpReady,setJumpReady]=useState(false)
- const [activeGate,setActiveGate]=useState<number|null>(null)
- const [toast,setToast]=useState('Tekan Maju untuk berjalan. Gunakan Lompat saat akan melewati jurang atau moving block.')
+ const [activeBranch,setActiveBranch]=useState<number|null>(null)
  const [failed,setFailed]=useState(false)
- const q=questionFor(level,(activeGate??0)+47)
- const advance=()=>{if(failed||activeGate!==null||position>=length)return;const next=position+1;if(gaps.includes(next)&&!jumpReady){setLives(v=>{const n=v-1;if(n<=0)setFailed(true);return n});setPosition(checkpoint);setToast('Platform runtuh! Kamu jatuh dan kembali ke checkpoint terakhir.');playFx('bad');return}setJumpReady(false);if(gates.includes(next)){setActiveGate(next);setToast(`Gerbang ${gates.indexOf(next)+1} menutup jalan. Pilih jawaban pada platform yang benar.`);return}setPosition(next);if(next%5===0)setCheckpoint(next);if(next>=length)onWin(150+level*12)}
- const answer=(idx:number)=>{if(activeGate===null)return;if(idx===q.answer){const next=activeGate;setPosition(next);if(next%5===0)setCheckpoint(next);setActiveGate(null);setToast('Platform jawaban tepat! Jembatan terbuka.');playFx('good');if(next>=length)onWin(150+level*12)}else{setLives(v=>{const n=v-1;if(n<=0)setFailed(true);return n});setPosition(checkpoint);setActiveGate(null);setToast(`Platform jebakan runtuh. ${q.explanation}`);playFx('bad')}}
- const retry=()=>{setPosition(0);setCheckpoint(0);setLives(3);setJumpReady(false);setActiveGate(null);setToast('Mulai lagi dari awal.');setFailed(false)}
- return <div className="mg-game-stage"><GameStageHeading level={level} subtitle="Side-scrolling obby • moving block • jump pad • checkpoint bendera"/>
-  {failed?<FailurePanel title="Terjatuh dari lintasan" detail="Nyawa habis sebelum sampai ke puncak. Gunakan lompatan untuk melewati celah dan pilih platform yang benar." onRetry={retry}/>:<>
+ const [shake,setShake]=useState(false)
+ const [wrongChoice,setWrongChoice]=useState<'left'|'right'|null>(null)
+ const [toast,setToast]=useState('Lompat melewati jurang, injak bounce pad, dan pilih platform yang tepat di jembatan bercabang.')
+ const challenge=activeBranch!==null?obbyBank[(activeBranch+level)%obbyBank.length]:null
+ const land=(step:number)=>{const boosted=bouncePads.includes(step)?Math.min(length,step+2):step;setPosition(boosted);setJumpReady(false);if(step>0&&step%5===0)setCheckpoint(step);if(bouncePads.includes(step)){setToast('BOUNCE PAD! Melompat jauh dua platform!');playFx('good')}else if(movingSteps.includes(step)){setToast('Moving platform berhasil diinjak. Terus bergerak!');playFx('click')}else setToast(`Mendarat di platform ${boosted}. Lanjutkan parkour!`);if(boosted>=length)onWin(160+level*15)}
+ const fall=()=>{const nextLives=lives-1;setLives(nextLives);setPosition(checkpoint);setJumpReady(false);setActiveBranch(null);setShake(true);window.setTimeout(()=>setShake(false),420);setToast(`Ups, jatuh! Kembali ke checkpoint ${checkpoint}. Coba lagi!`);playFx('bad');if(nextLives<=0)setFailed(true)}
+ const advance=()=>{if(failed||activeBranch!==null||position>=length)return;const next=position+1;if(gaps.includes(next)&&!jumpReady){fall();return}if(branchSteps.includes(next)){setActiveBranch(next);setToast('Jembatan bercabang! Pilih platform dengan arti atau kategori yang tepat.');return}land(next)}
+ const choosePlatform=(choice:'left'|'right')=>{if(activeBranch===null||!challenge||wrongChoice)return;const correctSide=(activeBranch+level)%2===0?'left':'right';const correct=choice===correctSide;if(correct){const step=activeBranch;setActiveBranch(null);setToast('Platform benar! Jembatan terbuka.');playFx('good');land(step)}else{setWrongChoice(choice);setToast('Platform rapuh! Bidang mulai runtuh...');playFx('bad');window.setTimeout(()=>{setWrongChoice(null);fall()},360)}}
+ const jump=()=>{if(failed)return;setJumpReady(true);setToast('Lompatan siap! Sekarang maju untuk melewati celah.');playFx('click')}
+ const retry=()=>{setPosition(0);setCheckpoint(0);setLives(3);setJumpReady(false);setActiveBranch(null);setFailed(false);setShake(false);setWrongChoice(null);setToast('Mulai lagi dari garis start!')}
+ const visibleStart=Math.max(0,position-3),visibleEnd=Math.min(length,position+7)
+ return <div className="mg-game-stage"><GameStageHeading level={level} subtitle="Parkour platform • lompat • moving platform • bounce pad • checkpoint bendera"/>
+  {failed?<FailurePanel title="Nyawa habis di lintasan!" detail="Kamu bisa mencoba lagi dari awal. Perhatikan celah dan pilih platform yang tepat di jembatan bercabang." onRetry={retry}/>:<>
    <div className="mg-obby-stats"><StatChip label="POSISI" value={`${position}/${length}`} icon="🏁"/><StatChip label="CHECKPOINT" value={String(checkpoint)} icon="🚩"/><StatChip label="NYAWA" value={'❤️'.repeat(lives)} icon=""/></div>
-   <div className="mg-obby-world"><div className="mg-obby-clouds">☁️　　　　　　　　　　　☁️　　　　　　　　　🌤️</div><div className="mg-obby-track">{Array.from({length:length+1},(_,i)=><div key={i} className={`mg-obby-platform ${i===position?'occupied':''} ${gates.includes(i)?'gate-platform':''} ${gaps.includes(i)?'gap-platform':''} ${i%6===4?'moving-platform':''} ${jumpPads.includes(i)?'jump-pad-platform':''} ${i<=position?'passed':''}`}><small>{i===0?'START':i===length?'FINISH':gates.includes(i)?'GATE':gaps.includes(i)?'GAP':`P${i}`}</small><span>{i===position?'🧍':i===length?'🏆':gates.includes(i)?'🚪':gaps.includes(i)?'🕳️':jumpPads.includes(i)?'⬆️':i%6===4?'🟪':'🟦'}</span></div>)}</div></div>
-   <div className="mg-obby-controls"><button className="mg-secondary" onClick={()=>setJumpReady(true)} disabled={jumpReady}>⬆️ {jumpReady?'Lompatan siap':'Lompat'}</button><button className="mg-primary" onClick={advance} disabled={activeGate!==null||position>=length}>Maju satu platform <ArrowRight size={15}/></button></div><p className="mg-game-instruction">{toast}</p>
-   {activeGate!==null&&<QuickQuiz key={activeGate} question={q} onAnswer={answer} caption={`PILIH PLATFORM GERBANG ${gates.indexOf(activeGate)+1}`} hint="Hanya platform dengan jawaban benar yang akan membentuk jembatan." variant="platform"/>}
+   <div className={`mg-obby-world-v2 ${shake?'obby-shake':''}`}><div className="mg-obby-skyline"><span>☁️</span><span>☁️</span><b>OBBY QUEST</b><span>🌤️</span></div><div className="mg-obby-track-v2">{Array.from({length:visibleEnd-visibleStart+1},(_,i)=>visibleStart+i).map(n=><div key={n} className={`mg-obby-platform-v2 ${n===position?'occupied':''} ${gaps.includes(n)?'gap':''} ${bouncePads.includes(n)?'bounce':''} ${movingSteps.includes(n)?'moving':''} ${branchSteps.includes(n)?'branch':''} ${n>0&&n%5===0?'checkpoint':''} ${n<position?'passed':''}`}><small>{n===0?'START':n===length?'FINISH':n%5===0?'CHECK':`P${n}`}</small><span>{n===position?'🧍':n===length?'🏆':gaps.includes(n)?'🕳️':bouncePads.includes(n)?'⬆️':movingSteps.includes(n)?'🟪':branchSteps.includes(n)?'↔️':'🟦'}</span>{n===position&&<em>YOU</em>}</div>)}</div>
+    {activeBranch!==null&&challenge&&<div className="mg-obby-bridge-choice"><div><small>JEMBATAN BERCABANG • PLATFORM {activeBranch}</small><b className="arabic" dir="rtl">{challenge.word}</b><span>{challenge.prompt}</span></div><div className="mg-obby-choice-platforms"><button className={wrongChoice==='left'?'wrong-platform':''} onClick={()=>choosePlatform('left')}><small>PLATFORM KIRI</small><b>{(activeBranch+level)%2===0?challenge.correct:challenge.wrong}</b><span>↖</span></button><button className={wrongChoice==='right'?'wrong-platform':''} onClick={()=>choosePlatform('right')}><small>PLATFORM KANAN</small><b>{(activeBranch+level)%2===0?challenge.wrong:challenge.correct}</b><span>↗</span></button></div></div>}
+   </div>
+   <div className="mg-obby-controls-v2"><button className={jumpReady?'ready':''} onClick={jump}>⬆️ {jumpReady?'Lompatan siap':'Lompat'}</button><button className="mg-primary" onClick={advance} disabled={activeBranch!==null||position>=length}>Maju / Lompat platform <ArrowRight size={15}/></button></div>
+   <p className="mg-game-instruction">{toast}</p>
   </>}
  </div>
 }
 
 function MemoryGame({level,onWin}:GameProps){
- const pairCount=Math.min(12,4+Math.floor((level-1)/2))
+ const pairCount=Math.min(10,4+Math.floor((level-1)/2))
  const makeCards=()=>{const pool=level>=11?[...vocabPairs,...grammarPairs]:vocabPairs;const chosen=shuffle(pool).slice(0,pairCount);return shuffle(chosen.flatMap((p,i)=>[{id:i*2,pair:i,label:p.ar,kind:'arabic'},{id:i*2+1,pair:i,label:p.id,kind:'meaning'}]))}
  const [cards,setCards]=useState(makeCards)
  const [flipped,setFlipped]=useState<number[]>([])
  const [matched,setMatched]=useState<number[]>([])
  const [moves,setMoves]=useState(0)
+ const [score,setScore]=useState(0)
+ const [combo,setCombo]=useState(0)
  const [time,setTime]=useState(Math.max(35,100-level*3))
- const [hint,setHint]=useState('Balik dua kartu. Cari kata Arab dan pasangan makna atau kaidahnya.')
+ const [hint,setHint]=useState('Flip dua kartu dan cari pasangan Arab dengan artinya.')
  const [locked,setLocked]=useState(false)
- const movesLimit=pairCount*3+4
+ const [peekActive,setPeekActive]=useState(false)
+ const [peekUsed,setPeekUsed]=useState(false)
+ const peekTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
+ const mismatchTimer=useRef<ReturnType<typeof setTimeout>|null>(null)
  useEffect(()=>{if(time<=0||matched.length===pairCount)return;const t=window.setTimeout(()=>setTime(v=>v-1),1000);return()=>window.clearTimeout(t)},[time,matched.length,pairCount])
- const flip=(id:number)=>{if(locked||flipped.includes(id)||matched.includes(cards.find(c=>c.id===id)?.pair??-1)||time<=0)return;const next=[...flipped,id];setFlipped(next);if(next.length===2){setLocked(true);setMoves(v=>v+1);const a=cards.find(c=>c.id===next[0])!,b=cards.find(c=>c.id===next[1])!;if(a.pair===b.pair){const done=[...matched,a.pair];setMatched(done);setFlipped([]);setLocked(false);setHint(`Pasangan tepat: ${a.label} — ${b.label}. ${level>=11?'Perhatikan hubungan istilah Nahwunya.':'Bagus, lanjutkan mengingat kosakata.'}`);playFx('good');if(done.length===pairCount)onWin(120+done.length*20)}else{setHint(`Belum cocok. Ingat pasangan ${a.label} dengan ${cards.find(c=>c.pair===a.pair&&c.id!==a.id)?.label||'kartu pasangannya'}. Coba lagi setelah kartu tertutup.`);playFx('bad');window.setTimeout(()=>{setFlipped([]);setLocked(false)},900)}}}
- const expired=time<=0||moves>movesLimit
- const retry=()=>{setCards(makeCards());setFlipped([]);setMatched([]);setMoves(0);setTime(Math.max(35,100-level*3));setHint('Ayo coba lagi!');setLocked(false)}
- return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`${pairCount} pasang kartu • maksimal ${movesLimit} langkah • timer ${Math.max(35,100-level*3)} detik`}/>
-  {expired&&matched.length<pairCount?<FailurePanel title="Waktu atau langkah habis" detail={`Kamu menemukan ${matched.length}/${pairCount} pasangan. Gunakan petunjuk untuk mengingat pasangan yang tersisa.`} onRetry={retry}/>:<>
-   <div className="mg-memory-stats"><StatChip label="PASANGAN" value={`${matched.length}/${pairCount}`} icon="🃏"/><StatChip label="LANGKAH" value={`${moves}/${movesLimit}`} icon="👆"/><StatChip label="WAKTU" value={`${time}s`} icon="⏱️"/></div>
-   <div className="mg-memory-grid-level" style={{gridTemplateColumns:`repeat(${pairCount<=5?4:pairCount<=8?4:6},minmax(0,1fr))`}}>{cards.map(card=>{const show=flipped.includes(card.id)||matched.includes(card.pair);return <button key={card.id} className={`mg-memory-card-3d ${show?'flipped':''} ${matched.includes(card.pair)?'paired':''}`} onClick={()=>flip(card.id)} disabled={matched.includes(card.pair)||locked}><span className="memory-card-inner"><span className="memory-card-back">✦</span><span className={`memory-card-front ${card.kind==='arabic'?'arabic':''}`} dir={card.kind==='arabic'?'rtl':'ltr'}>{show?card.label:'?'}</span></span></button>})}</div>
+ useEffect(()=>()=>{if(peekTimer.current)clearTimeout(peekTimer.current);if(mismatchTimer.current)clearTimeout(mismatchTimer.current)},[])
+ const flip=(id:number)=>{
+  if(locked||peekActive||flipped.includes(id)||matched.includes(cards.find(c=>c.id===id)?.pair??-1)||time<=0)return
+  const next=[...flipped,id];setFlipped(next)
+  if(next.length===2){setLocked(true);setMoves(v=>v+1);const a=cards.find(c=>c.id===next[0])!,b=cards.find(c=>c.id===next[1])!
+   if(a.pair===b.pair){const done=[...matched,a.pair],streak=combo+1,gained=10*Math.min(6,streak);setMatched(done);setFlipped([]);setLocked(false);setCombo(streak);setScore(v=>v+gained);setHint(`✨ MATCH +${gained} • STREAK ×${streak}`);playFx('good');speakArabic(a.kind==='arabic'?a.label:b.label);if(done.length===pairCount)onWin(score+gained+Math.max(0,time)*2)}
+   else{setCombo(0);setHint('Belum cocok! Coba ingat posisi kartu.');playFx('bad');mismatchTimer.current=window.setTimeout(()=>{setFlipped([]);setLocked(false)},480)}
+  }
+ }
+ const peek=()=>{if(peekUsed||peekActive||time<=0)return;setPeekUsed(true);setPeekActive(true);setHint('👀 Peek aktif — hafalkan semua kartu!');playFx('click');peekTimer.current=window.setTimeout(()=>{setPeekActive(false);setHint('Lanjutkan mencocokkan kartu!')},1000)}
+ const expired=time<=0&&matched.length<pairCount
+ const retry=()=>{if(peekTimer.current)clearTimeout(peekTimer.current);if(mismatchTimer.current)clearTimeout(mismatchTimer.current);setCards(makeCards());setFlipped([]);setMatched([]);setMoves(0);setScore(0);setCombo(0);setTime(Math.max(35,100-level*3));setHint('Mulai lagi!');setLocked(false);setPeekActive(false);setPeekUsed(false)}
+ return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`${pairCount} pasangan • flip cepat • streak multiplier • selesaikan sebelum timer habis`}/>
+  {expired?<FailurePanel title="Waktu habis!" detail={`Kamu menemukan ${matched.length} dari ${pairCount} pasangan dan mengumpulkan ${score} skor. Coba gunakan Peek pada saat yang tepat.`} onRetry={retry}/>:<>
+   <div className="mg-memory-stats"><StatChip label="PASANGAN" value={`${matched.length}/${pairCount}`} icon="🃏"/><StatChip label="STREAK" value={`×${combo}`} icon="🔥"/><StatChip label="SKOR" value={String(score)} icon="⭐"/><StatChip label="WAKTU" value={`${time}s`} icon="⏱️"/></div>
+   <div className="mg-memory-toolbar"><span>{moves} langkah</span><button onClick={peek} disabled={peekUsed||peekActive}>{peekActive?'👀 Mengintip...':peekUsed?'Peek terpakai':'👀 Peek 1 detik'}</button></div>
+   <div className="mg-memory-grid-level" style={{gridTemplateColumns:`repeat(${pairCount<=5?4:pairCount<=8?4:5},minmax(0,1fr))`}}>{cards.map(card=>{const show=peekActive||flipped.includes(card.id)||matched.includes(card.pair);return <button key={card.id} className={`mg-memory-card-3d ${show?'flipped':''} ${matched.includes(card.pair)?'paired':''} ${peekActive?'peek-show':''}`} onClick={()=>flip(card.id)} disabled={matched.includes(card.pair)||locked||peekActive}><span className="memory-card-inner"><span className="memory-card-back">✦</span><span className={`memory-card-front ${card.kind==='arabic'?'arabic':''}`} dir={card.kind==='arabic'?'rtl':'ltr'}>{show?card.label:'?'}</span></span></button>})}</div>
    <div className="mg-toast">{hint}</div><div className="mg-card-track"><i style={{width:`${matched.length/pairCount*100}%`}}/></div>
   </>}
  </div>
 }
+
 
 type HuntWord={word:string;clue:string;meaning:string}
 const huntBank:HuntWord[]=[
