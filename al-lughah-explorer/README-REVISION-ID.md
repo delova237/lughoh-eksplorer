@@ -88,3 +88,7 @@ npm run build
 - Sentence Builder Easy: exactly three beginner rounds using أَذْهَبُ إِلَى الْمَدْرَسَةِ, قَرَأَ الْوَلَدُ الْكِتَابَ, and الْبَيْتُ كَبِيرٌ.
 - First-clear +20 XP logic, 20 levels per game, level unlocks, and existing progress IDs remain unchanged.
 - Validation: TSX syntax transpilation passed; focused strict TypeScript check with temporary React/Lucide declarations passed; CSS brace balance passed. Full Vite production build and browser interaction testing remain unverified because npm dependency installation timed out in this environment.
+
+## V17 — Level stability and mini-game refinements
+
+The V17 implementation uses deterministic per-game/per-level content so question sets and puzzle layouts remain unchanged when a learner exits to the home screen and re-enters the same level. It also refines Explorer Map, unlimited-flight Stickman Dash, Memory Cards, Word Hunt, Sentence Builder Easy, Board Adventure, and replaces Obby with Arabic Escape Room. See `docs/V17-LEVEL-STABILITY-AND-GAME-REVISIONS.md`.

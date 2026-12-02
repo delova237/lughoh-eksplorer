@@ -104,3 +104,7 @@ The GitHub repository currently contains both locations, and the Vercel project 
 - The Qira'ah page includes a browser text-to-speech control and a clear **Mulai Kuis Bab** action.
 - The Peta Kuis chapter cards also include a link to revisit the chapter's Qira'ah material.
 - Existing quiz questions, answers, progress schema, XP, Supabase synchronization, Istima, and Mini Games are preserved. Kalam was removed in a later revision.
+
+## V17 update
+
+See `docs/V17-LEVEL-STABILITY-AND-GAME-REVISIONS.md` for the latest mini-game mechanics, stable per-level question content, and verification notes.
