@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, Headphones, Play, RotateCcw, Sparkles, Volume2, LoaderCircle } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, CircleX, Headphones, Play, RotateCcw, Sparkles, Volume2, LoaderCircle } from 'lucide-react'
 import { themes } from './data'
 import { istimaQuestions } from './istimaData'
 
@@ -254,19 +254,22 @@ export default function Istima({ answers, completed, mascot, progressReady, onAn
             </div>
 
             {isAnswered && (
-              <>
-                <div className="istima-feedback istima-feedback-correct">
-                  <div className="istima-feedback-icon"><Check size={17} /></div>
-                  <div>
-                    <b>
-                      {isCorrect ? 'Tepat! Jawaban kamu benar.' : (
-                        <>Jawaban yang tepat: {answerLetters[question.answer]}. <span dir="auto">{question.options[question.answer]}</span></>
-                      )}
-                    </b>
-                    <p>{question.analysis}</p>
-                  </div>
+              <section className={`istima-feedback ${isCorrect ? 'istima-feedback-correct' : 'istima-feedback-wrong'}`} aria-live="polite">
+                <div className="istima-feedback-icon">
+                  {isCorrect ? <Check size={18} /> : <CircleX size={18} />}
                 </div>
-              </>
+                <div className="istima-feedback-content">
+                  <b className="istima-result-label">{isCorrect ? 'BENAR! Jawaban kamu tepat.' : 'BELUM TEPAT. Tidak apa-apa, pelajari jawaban yang benar.'}</b>
+                  {!isCorrect && (
+                    <div className="istima-correct-answer">
+                      Jawaban benar: <strong>{answerLetters[question.answer]}.</strong>{' '}
+                      <span dir="auto">{question.options[question.answer]}</span>
+                    </div>
+                  )}
+                  <div className="istima-analysis-title">ANALISIS JAWABAN</div>
+                  <p>{question.analysis}</p>
+                </div>
+              </section>
             )}
           </div>
 

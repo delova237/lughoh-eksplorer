@@ -47,3 +47,10 @@ This revision keeps Learning Atlas at eight chapters and does not add Bab IX or 
 - When all ten questions in a chapter are answered, reopening the chapter displays a completion summary and an explicit restart action rather than reopening the last locked question.
 - The Istima page waits for cloud progress hydration before showing the question list. This prevents a saved answer arriving late from unexpectedly locking the first question.
 - Audio playback first attempts an online Arabic MP3 voice and then falls back to the device's Arabic speech synthesis when available. The online Google Translate TTS endpoint is unofficial and may be rate-limited or changed; device speech availability also depends on the installed voices.
+
+
+## V6 — visible correct/incorrect feedback and answer analysis
+- Every submitted answer immediately produces a visible result state: BENAR or BELUM TEPAT.
+- For a wrong answer, the correct option and its text are shown.
+- A clearly labeled ANALISIS JAWABAN section always displays the explanation for the correct answer. Distractor explanations are not shown.
+- The Istima interface contains no "jawaban terkunci" message or lock-note component. The answer remains unchangeable after selection, but the interface focuses on learning feedback rather than a lock notice.

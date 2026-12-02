@@ -76,3 +76,7 @@ Jangan pernah menaruh `service_role` key di frontend. Gunakan hanya anon/publish
 - Inna wa Akhawatuha: isim Inna manshub dan khabar Inna marfu'.
 
 Materi tetap perlu dicocokkan dengan PDF An-Nahwu Al-Wadhih sebelum publikasi akademik.
+
+
+## Istima V6 deployment verification
+After uploading this ZIP, confirm the GitHub `src/Istima.tsx` file contains the text `ANALISIS JAWABAN`. If the live page still shows `Jawaban sudah dikunci`, Vercel is serving an older deployment or a different Root Directory/branch. In V6, that lock-note text is not part of the Istima component.

@@ -281,7 +281,6 @@ body,.app-shell{background:#f1faff}
 .istima-feedback-icon{width:27px;height:27px;display:grid;place-items:center;flex:none;border-radius:9px;background:#fff;color:#29915e}
 .istima-feedback b{font-size:10px}
 .istima-feedback p{font-size:9px;line-height:1.65;color:#4d896c;margin:4px 0 0}
-.istima-locked-note{display:flex;align-items:center;gap:7px;padding:10px 12px;margin-top:13px;border-radius:10px;background:#f1f7fb;color:#7d9bac;font-size:8px}
 .istima-complete-banner{display:flex;align-items:center;gap:11px;padding:12px 14px;margin-top:15px;border:1px solid #ccefd9;border-radius:13px;background:linear-gradient(100deg,#e8faef,#f1fbff);color:#34865f}
 .istima-complete-star{font-size:26px}.istima-complete-banner b{font-size:10px}.istima-complete-banner p{font-size:8px;line-height:1.6;color:#6b9c83;margin:3px 0 0}.istima-complete-banner>svg{margin-left:auto;flex:none}
 .istima-session-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:17px;padding-top:14px;border-top:1px solid #e8f1f6}
@@ -317,3 +316,21 @@ body,.app-shell{background:#f1faff}
 .istima-finished-score{display:flex;flex-direction:column;align-items:center;padding:12px 28px;margin:7px 0 18px;border-radius:14px;background:#eaf7ff}
 .istima-finished-score b{font-size:28px;color:#258dbb}
 .istima-finished-score span{font-size:8px;color:#83a2b5}
+
+/* V6: explicit Istima correctness + analysis feedback; no lock-message UI */
+.istima-feedback{display:flex;align-items:flex-start;gap:11px;padding:14px 15px;margin-top:14px;border-radius:14px;border:1px solid}
+.istima-feedback-correct{background:#eaf9f0;border-color:#c8ebd5;color:#237a4e}
+.istima-feedback-wrong{background:#fff3f0;border-color:#f3d2c9;color:#a94e3e}
+.istima-feedback-icon{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:10px;background:#fff}
+.istima-feedback-correct .istima-feedback-icon{color:#258957}
+.istima-feedback-wrong .istima-feedback-icon{color:#c65a49}
+.istima-feedback-content{min-width:0;flex:1}
+.istima-result-label{display:block;font-size:11px;line-height:1.5}
+.istima-correct-answer{margin-top:6px;font-size:10px;line-height:1.6;color:#7f493f}
+.istima-correct-answer strong{font-weight:900}
+.istima-analysis-title{margin-top:11px;font-size:8px;letter-spacing:.12em;font-weight:900;color:#337e9f}
+.istima-feedback-content p{font-size:10px;line-height:1.75;margin:5px 0 0;color:#4e7185}
+.istima-feedback-wrong .istima-feedback-content p{color:#795b56}
+.istima-option.is-wrong{border-color:#e69b90;background:#fff0ed;color:#a94d3f}
+.istima-option.is-wrong .istima-option-letter{background:#fbe0db;color:#b44e40}
+.istima-option.is-answered{opacity:1}
