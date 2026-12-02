@@ -45,3 +45,11 @@
 - Sentence Builder adds RTL block interaction, drag reorder, undo/clear, automatic validation, role badges, and auto-next.
 - XP progression remains handled by the existing first-clear +20 XP logic.
 - Static TSX syntax and CSS brace checks passed. Full Vite build/browser test could not be run because dependency installation timed out.
+
+
+## V14 — Action Runner, Board Chaos, and Block Survival
+- Stickman Dash is now an action runner: three lanes, double jump, slide, slash enemies, dash through Arabic-labeled gates, moving projectile hazards, collision knockback, three lives, fire streak/combo, per-level local high score, and finish-line reward. It has no quiz or multiple-choice screen.
+- Ular Tangga Arab now includes trap tiles that randomly throw a token backward or steal its next turn, visible mines, player mine placement, swap/magnet power-ups, a more aggressive bot that can plant mines, snake/ladder animations, and a five-second three-choice Arabic quick action for traps and boosts.
+- Block Blast is now a timed survival mode on an 8×8 grid. Pressure rows rise from the bottom at level-scaled intervals; mine and locked blocks appear in pressure rows; cleared mine/bomb modifiers trigger 3×3 chain reactions; Arabic row/column modifiers clear horizontal or vertical lines; players lose when the board overflows or no piece can fit, and win by reaching the score target or surviving 60 seconds.
+- Existing first-clear +20 XP and 20-level progression are unchanged.
+- Validation: TSX transpilation syntax check passed; focused TypeScript check with temporary React/Lucide declarations passed; CSS brace-balance check passed. Full Vite build and browser interaction testing remain unverified because `npm install` timed out in this environment.

@@ -8,7 +8,7 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 - **Learning Atlas:** tepat delapan bab Nahwu aktif, masing-masing 20 soal unik (160 soal), empat opsi jawaban, analisis setiap opsi, dan penguncian jawaban setelah dipilih.
 - **Mini Games:** sepuluh permainan dengan 20 level independen per game (total 200 level). Level dibuka bertahap dari Easy sampai Expert dan progres setiap game tersimpan terpisah.
 - **Istima:** delapan bab mengikuti Learning Atlas, masing-masing 10 soal audio (80 soal), empat opsi A–D, jawaban terkunci, dan analisis hanya untuk jawaban benar. Audio Arab mencoba pemutaran MP3 online dan memakai suara Arab perangkat sebagai fallback; layanan online tidak resmi dapat mengalami pembatasan.
-- **Kalam:** menu latihan berbicara tetap tersedia untuk pengembangan lanjutan.
+- **Kalam:** menu dan fungsi Kalam telah dihapus dari aplikasi sesuai revisi.
 - **Akun murid/guru:** Supabase untuk autentikasi dan sinkronisasi progres jika dikonfigurasi; mode demo lokal tersedia untuk pratinjau.
 
 ## Delapan bab Learning Atlas
@@ -24,16 +24,16 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 
 ## Sepuluh Mini Games
 
-1. Ular Tangga Arab — papan 8×8/10×10, dadu, tangga, ular, kuis 12 detik, mode sendiri/berdua.
-2. Explorer Map — node petualangan, peti harta, tiga hati, teka-teki, dan petunjuk.
-3. Word Match — pasangan mufradat/kaidah, combo multiplier, dan countdown.
-4. Stickman Dash — endless runner, lompatan, rintangan, dan checkpoint berkuis.
-5. Block Blast — grid 8×8, tetromino/polomino, line clear, dan blok misi Arab.
-6. Block World — pulau voxel, gerak penjelajah, kristal kosakata, dan portal.
-7. Obby Quest — platformer, jurang, moving block, jump pad, dan gerbang jawaban.
-8. Memory Cards — kartu flip 3D, pasangan kosakata/kaidah, batas langkah, dan timer.
-9. Word Hunt — pencarian kata Arab mendatar, tegak, dan diagonal berdasarkan petunjuk.
-10. Sentence Builder — tile RTL yang diacak, drag/reorder, beberapa ronde, dan analisis jabatan kata.
+1. **Ular Tangga Arab** — board chaos 8×8/10×10, mode solo melawan bot nakal atau dua pemain, tangga, ular, petak jebakan, ranjau, tukar posisi, magnet, dan token Arab cepat.
+2. **Explorer Map** — peta petualangan bercabang, fog of war, kompas, koin, gerbang Arab, jalur alternatif, dan peti harta.
+3. **Word Match** — cocokkan kosakata Arab dengan arti/pasangannya melalui klik atau drag, chain combo, Freeze, dan Shuffle.
+4. **Stickman Dash** — action runner tiga jalur dengan double jump, slide, tebas musuh, dash menembus gerbang, peluru, jebakan, streak api, dan high score.
+5. **Block Blast** — survival puzzle grid 8×8 dengan baris tekanan yang naik, blok ranjau/terkunci, chain reaction, serta modifier Bomb 3×3, Row, dan Column.
+6. **Block World** — pulau voxel, gerak penjelajah, tambang sumber daya berlabel Arab, crafting jembatan, dan pembangunan menara.
+7. **Obby Quest** — platformer parkour dengan jurang, moving platform, bounce pad, checkpoint, dan pilihan kata di lintasan.
+8. **Memory Cards** — kartu flip 3D, pasangan kosakata/kaidah, streak, Peek, dan timer.
+9. **Word Hunt** — pencarian kata Arab dengan drag/swipe, highlight jalur, hint cahaya, bonus waktu, dan skor.
+10. **Sentence Builder** — tile kata RTL yang dapat di-drag/tap, undo/clear, pemeriksaan otomatis, dan badge jabatan kata.
 
 Setiap game memiliki level 1–20. Level 1–5 Easy, 6–10 Normal, 11–15 Hard, dan 16–20 Expert. Level berikutnya terbuka setelah level aktif diselesaikan. +20 XP diberikan ketika setiap level selesai untuk pertama kali; mengulang level yang sudah selesai tidak memberi XP ganda.
 
@@ -103,4 +103,4 @@ The GitHub repository currently contains both locations, and the Vercel project 
 - Qira'ah includes an Arabic reading passage with harakat, Indonesian translation, focused kaidah analysis, a worked example, and key takeaways for each of the eight chapters.
 - The Qira'ah page includes a browser text-to-speech control and a clear **Mulai Kuis Bab** action.
 - The Peta Kuis chapter cards also include a link to revisit the chapter's Qira'ah material.
-- Existing quiz questions, answers, progress schema, XP, Supabase synchronization, Istima, Kalam, and Mini Games are preserved.
+- Existing quiz questions, answers, progress schema, XP, Supabase synchronization, Istima, and Mini Games are preserved. Kalam was removed in a later revision.

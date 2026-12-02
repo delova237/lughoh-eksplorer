@@ -52,3 +52,23 @@ npm run build
 - Sentence Builder: RTL draggable/tappable word blocks, undo/clear, automatic checking, role badges, snap feedback, and automatic progression to the next sentence.
 - Existing +20 XP first-clear logic remains unchanged; the other five V12 games were not modified in this revision.
 - TSX transpilation/syntax check, a focused strict TypeScript check with temporary React declarations, and CSS brace-balance check passed. Full Vite build and browser interaction testing remain unverified because `npm install` timed out.
+
+
+## V14 – Action and Survival Mechanics
+- Stickman Dash: slash/dash action timing, Arabic-labeled enemies and gates, lane hazards/projectiles, knockback, lives, fire streak, and level high score.
+- Ular Tangga Arab: trap setbacks/turn theft, mines, player and bot power-ups, aggressive bot mine placement, and five-second Arabic quick-tap actions.
+- Block Blast: 8×8 survival grid, countdown, rising pressure rows, mine/locked blocks, chained Bomb 3×3, Arabic horizontal/vertical line modifiers, and overflow/game-lock loss conditions.
+- +20 XP first-clear logic and all other seven games retained.
+- Focused TSX transpilation and TypeScript checks passed; CSS brace check passed. Full Vite build and browser playtest remain unverified because npm installation timed out.
+
+## V15 – Learning-first Mini Games based on user feedback
+- Stickman Dash changed to question-led jumping: three answer platforms, lane movement, jump-to-select, score/combo, red wrong landing, and lives.
+- Explorer Map changed to home/school exploration maps with fog reveal and collectible Arabic vocabulary plus sentence cards.
+- Word Match wrong pairs now flash red; only correct pairs award points and maintain combo.
+- Block Blast changed to an Arabic sentence block puzzle with RTL ordering, distractor blocks, undo/reset, and role reveal.
+- Block World renamed to Tebak Gambar while retaining the `world` progress ID; picture-based Arabic vocabulary choices award points.
+- Obby Quest now contains five parkour maps per level, with a short quiz after each map.
+- Word Hunt now shows Arabic fill-in-the-blank sentences as clues and asks players to trace the matching mufradat in the random-letter grid.
+- Sentence Builder Easy difficulty increased to 3–4-word sentences, two rounds, and distractor blocks; higher difficulties scale to more rounds.
+- Existing 20-level progression and first-clear +20 XP logic remain unchanged.
+- TSX syntax transpilation, focused TypeScript check with temporary React/Lucide declarations, and CSS brace-balance check passed. Full Vite build and browser playtest remain unverified because `npm install` timed out.
