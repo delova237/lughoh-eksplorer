@@ -24,16 +24,16 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 
 ## Sepuluh Mini Games
 
-1. **Ular Tangga Arab** — board chaos 8×8/10×10, mode solo melawan bot nakal atau dua pemain, tangga, ular, petak jebakan, ranjau, tukar posisi, magnet, dan token Arab cepat.
-2. **Explorer Map** — peta petualangan bercabang, fog of war, kompas, koin, gerbang Arab, jalur alternatif, dan peti harta.
-3. **Word Match** — cocokkan kosakata Arab dengan arti/pasangannya melalui klik atau drag, chain combo, Freeze, dan Shuffle.
-4. **Stickman Dash** — action runner tiga jalur dengan double jump, slide, tebas musuh, dash menembus gerbang, peluru, jebakan, streak api, dan high score.
-5. **Block Blast** — survival puzzle grid 8×8 dengan baris tekanan yang naik, blok ranjau/terkunci, chain reaction, serta modifier Bomb 3×3, Row, dan Column.
-6. **Block World** — pulau voxel, gerak penjelajah, tambang sumber daya berlabel Arab, crafting jembatan, dan pembangunan menara.
-7. **Obby Quest** — platformer parkour dengan jurang, moving platform, bounce pad, checkpoint, dan pilihan kata di lintasan.
-8. **Memory Cards** — kartu flip 3D, pasangan kosakata/kaidah, streak, Peek, dan timer.
-9. **Word Hunt** — pencarian kata Arab dengan drag/swipe, highlight jalur, hint cahaya, bonus waktu, dan skor.
-10. **Sentence Builder** — tile kata RTL yang dapat di-drag/tap, undo/clear, pemeriksaan otomatis, dan badge jabatan kata.
+1. **Ular Tangga Arab (Board Adventure)** — papan 8×8 untuk level 1–10 dan 10×10 untuk level 11–20, dadu animasi, gerak bidak petak demi petak, lawan Bot AI atau dua pemain, kuis mufradat/Nahwu di dasar tangga dan kepala ular. Jawaban benar membantu naik atau selamat; jawaban salah membuat bidak mundur atau meluncur.
+2. **Explorer Map (Treasure Map)** — jelajahi peta 2D bertema rumah, sekolah, masjid, dan pasar. Gerakkan karakter dengan tombol arah/keyboard, buka area berkabut, dekati objek, berinteraksi, lalu pelajari mufradat dan kalimat Arab.
+3. **Word Match (Pair the Words)** — cocokkan dua kolom kartu Arab dan arti Indonesia. Pasangan benar berubah hijau dan menambah poin; pasangan salah berkedip merah lalu permainan berlanjut tanpa game over atau timer.
+4. **Stickman Dash (Party Challenge)** — stickman berlari pada lintasan, pertanyaan tampil di atas, dan tiga platform dengan opsi jawaban berada pada ketinggian berbeda. Pemain berpindah jalur lalu melompat untuk memilih jawaban; jawaban salah mengurangi nyawa.
+5. **Block Blast (Block Puzzle)** — papan grid 8×8 berisi balok kata Arab. Drag/drop atau pilih balok lalu tempatkan pada satu baris dari kanan ke kiri untuk membentuk kalimat; baris yang membentuk target akan meledak dan menambah skor.
+6. **Tebak Gambar (Picture Guess)** — teka-teki gabungan ikon/gambar yang menjadi petunjuk satu kalimat Arab. Pemain memilih kalimat berharakat yang tepat; setelah benar tampil arti dan penjelasan singkat.
+7. **Obby Quest (Obstacle Course)** — setiap level memiliki lima map parkour berbeda. Lewati jurang, platform bergerak, rintangan rendah, dan bounce pad; setelah menyelesaikan tiap map, jawab satu kuis untuk membuka map berikutnya.
+8. **Memory Cards (Memory Match)** — flip dua kartu untuk memasangkan mufradat Arab dengan arti Indonesia. Pasangan benar tetap terbuka dan menambah poin; pasangan salah tertutup kembali. Tidak ada batas waktu.
+9. **Word Hunt (Word Search)** — kotak huruf Arab acak dengan petunjuk arti dan kalimat rumpang. Tarik garis mendatar, menurun, atau diagonal untuk menemukan mufradat; kata yang ditemukan di-highlight dan dicoret dari daftar.
+10. **Sentence Builder (Build a Sentence)** — susun balok kata dari kanan ke kiri dengan tap/drag, undo, dan clear. Easy memiliki tiga ronde pemula: أَذْهَبُ إِلَى الْمَدْرَسَةِ, قَرَأَ الْوَلَدُ الْكِتَابَ, dan الْبَيْتُ كَبِيرٌ; level berikutnya meningkatkan struktur dan pengecoh.
 
 Setiap game memiliki level 1–20. Level 1–5 Easy, 6–10 Normal, 11–15 Hard, dan 16–20 Expert. Level berikutnya terbuka setelah level aktif diselesaikan. +20 XP diberikan ketika setiap level selesai untuk pertama kali; mengulang level yang sudah selesai tidak memberi XP ganda.
 

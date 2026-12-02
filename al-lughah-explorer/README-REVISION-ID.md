@@ -72,3 +72,19 @@ npm run build
 - Sentence Builder Easy difficulty increased to 3–4-word sentences, two rounds, and distractor blocks; higher difficulties scale to more rounds.
 - Existing 20-level progression and first-clear +20 XP logic remain unchanged.
 - TSX syntax transpilation, focused TypeScript check with temporary React/Lucide declarations, and CSS brace-balance check passed. Full Vite build and browser playtest remain unverified because `npm install` timed out.
+
+
+## V16 – Mini Games final specification
+- Rebuilt the active Mini Games routes to match the latest 10-game descriptions, while keeping the existing game IDs and progress records.
+- Ular Tangga Arab: classic 8×8/10×10 board, animated die, step-by-step token movement, Bot AI/2-player mode, and short vocabulary/grammar quizzes only on ladder bases and snake heads.
+- Explorer Map: four explorable 7×7 scenes (home, school, mosque, market), fog reveal, directional movement, object interaction, vocabulary cards, and short Arabic sentence discoveries.
+- Word Match: two-column Arabic/Indonesian matching; correct pairs turn green and score, wrong pairs flash red; no timer or game-over state.
+- Stickman Dash: animated stick figure, three answer platforms at varied heights, lane movement, jump-to-answer control, lives, score, and combo.
+- Block Blast: 8×8 grid with draggable/tappable Arabic word blocks; arrange the target sentence right-to-left in a row to clear it and score.
+- Tebak Gambar: rebus-style combinations of picture/emoji clues leading to a fully vowelled Arabic sentence, with meaning and explanation after a correct answer.
+- Obby Quest: retained five distinct parkour maps and one Arabic quiz after each map.
+- Memory Cards: flip-and-match Arabic/Indonesian pairs with matched cards remaining open; no timer.
+- Word Hunt: random Arabic letter grid, sentence/meaning clues, drag selection horizontally/vertically/diagonally, and found-word highlighting; no timer.
+- Sentence Builder Easy: exactly three beginner rounds using أَذْهَبُ إِلَى الْمَدْرَسَةِ, قَرَأَ الْوَلَدُ الْكِتَابَ, and الْبَيْتُ كَبِيرٌ.
+- First-clear +20 XP logic, 20 levels per game, level unlocks, and existing progress IDs remain unchanged.
+- Validation: TSX syntax transpilation passed; focused strict TypeScript check with temporary React/Lucide declarations passed; CSS brace balance passed. Full Vite production build and browser interaction testing remain unverified because npm dependency installation timed out in this environment.
