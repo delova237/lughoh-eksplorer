@@ -35,3 +35,13 @@
 - Rebuilt Memory Cards around quick flips, streaks, a one-use Peek power-up, and a countdown timer.
 - The existing first-clear +20 XP flow remains unchanged.
 - Focused TSX syntax and TypeScript checks passed. Full Vite build and browser interaction test could not be run because `npm install` timed out in this environment.
+
+
+## V13 — Additional five Mini Games
+- Explorer Map now uses an explorable branching map, fog reveal, compass, coins, quick Arabic gate choice, detour path, and treasure finish.
+- Word Match adds click/drag matching, chain scoring, Freeze, Shuffle, and quick match feedback.
+- Block World removes the mandatory quiz loop and uses resource collection, Arabic category labels, optional Bridge crafting, jump movement, and a block-building objective.
+- Word Hunt adds drag/swipe selection, hint glow, bonus time, score, and quick found-word feedback.
+- Sentence Builder adds RTL block interaction, drag reorder, undo/clear, automatic validation, role badges, and auto-next.
+- XP progression remains handled by the existing first-clear +20 XP logic.
+- Static TSX syntax and CSS brace checks passed. Full Vite build/browser test could not be run because dependency installation timed out.

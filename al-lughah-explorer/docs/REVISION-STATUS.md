@@ -26,3 +26,22 @@
 
 - Istima V5 removes the visible locked-answer notice, resumes the first unanswered item after progress hydration, and shows a completion summary for fully answered chapters.
 - Istima audio now attempts online Arabic MP3 playback first, with device speech synthesis as fallback.
+
+## V12 — Play-first Mini Games
+- Replaced the per-turn quiz flow in Ular Tangga Arab with dice/token animation, Turbo/Swap/Magnet tiles, quick shield tokens on snake tiles, and solo-vs-Bot mode.
+- Rebuilt Stickman Dash as a continuous three-lane runner with jump, double jump, slide, dash, Arabic meaning gates, collision lives, and combo.
+- Rebuilt Block Blast interactions around an 8×8 grid, drag-and-drop/tap placement, immediate line clears, Arabic label bonuses, and Bomb/Rainbow power-ups.
+- Rebuilt Obby Quest as a platform course with gap jumps, moving platforms, bounce pads, checkpoints, and language choices embedded in the bridge.
+- Rebuilt Memory Cards around quick flips, streaks, a one-use Peek power-up, and a countdown timer.
+- The existing first-clear +20 XP flow remains unchanged.
+- Focused TSX syntax and TypeScript checks passed. Full Vite build and browser interaction test could not be run because `npm install` timed out in this environment.
+
+
+## V13 — Additional five Mini Games
+- Explorer Map now uses an explorable branching map, fog reveal, compass, coins, quick Arabic gate choice, detour path, and treasure finish.
+- Word Match adds click/drag matching, chain scoring, Freeze, Shuffle, and quick match feedback.
+- Block World removes the mandatory quiz loop and uses resource collection, Arabic category labels, optional Bridge crafting, jump movement, and a block-building objective.
+- Word Hunt adds drag/swipe selection, hint glow, bonus time, score, and quick found-word feedback.
+- Sentence Builder adds RTL block interaction, drag reorder, undo/clear, automatic validation, role badges, and auto-next.
+- XP progression remains handled by the existing first-clear +20 XP logic.
+- Static TSX syntax and CSS brace checks passed. Full Vite build/browser test could not be run because dependency installation timed out.

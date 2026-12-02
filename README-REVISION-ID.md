@@ -42,3 +42,13 @@ npm run build
 - Memory Cards: fast 3D flip, match streak multiplier, one-use 1-second Peek, and timer without a move-limit interruption.
 - Existing level completion and first-clear +20 XP logic is retained.
 - TSX syntax and focused strict TypeScript checks passed using temporary React type stubs. Full Vite build/browser playtest remains unverified because npm dependency installation timed out.
+
+
+## V13 – Five additional Mini Games
+- Explorer Map: free movement on a branching 7×7 map, fog-of-war reveal, compass/checkpoint, coin pickups, a timed Arabic category gate, a safe detour, and a treasure finish.
+- Word Match: direct Arabic-to-meaning pairing by click or drag, chain scoring, a 5-second Freeze power-up, and one Shuffle power-up.
+- Block World: traversable voxel island, Arabic-labeled resource mining, two-step jumping, category collection, optional Bridge Block crafting, and a build-site stacking objective.
+- Word Hunt: Arabic word search with drag/swipe selection, bright path highlighting, one light-hint reveal, one +10-second bonus, and score pop feedback.
+- Sentence Builder: RTL draggable/tappable word blocks, undo/clear, automatic checking, role badges, snap feedback, and automatic progression to the next sentence.
+- Existing +20 XP first-clear logic remains unchanged; the other five V12 games were not modified in this revision.
+- TSX transpilation/syntax check, a focused strict TypeScript check with temporary React declarations, and CSS brace-balance check passed. Full Vite build and browser interaction testing remain unverified because `npm install` timed out.
