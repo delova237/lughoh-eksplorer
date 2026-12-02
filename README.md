@@ -7,7 +7,7 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 - **Beranda:** sapaan personal, streak, XP, pencapaian, progres bab, kuis terakhir, dan ulasan ringkas materi Nahwu.
 - **Learning Atlas:** tepat delapan bab Nahwu aktif, masing-masing 20 soal unik (160 soal), empat opsi jawaban, analisis setiap opsi, dan penguncian jawaban setelah dipilih.
 - **Mini Games:** sepuluh permainan dengan 20 level independen per game (total 200 level). Level dibuka bertahap dari Easy sampai Expert dan progres setiap game tersimpan terpisah.
-- **Istima:** delapan bab mengikuti Learning Atlas, masing-masing 10 soal audio (80 soal), empat opsi A–D, jawaban terkunci, dan analisis hanya untuk jawaban benar. Audio Arab diputar melalui Web Speech API browser; ketersediaan suara bergantung pada perangkat.
+- **Istima:** delapan bab mengikuti Learning Atlas, masing-masing 10 soal audio (80 soal), empat opsi A–D, jawaban terkunci, dan analisis hanya untuk jawaban benar. Audio Arab mencoba pemutaran MP3 online dan memakai suara Arab perangkat sebagai fallback; layanan online tidak resmi dapat mengalami pembatasan.
 - **Kalam:** menu latihan berbicara tetap tersedia untuk pengembangan lanjutan.
 - **Akun murid/guru:** Supabase untuk autentikasi dan sinkronisasi progres jika dikonfigurasi; mode demo lokal tersedia untuk pratinjau.
 

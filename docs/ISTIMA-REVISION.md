@@ -30,3 +30,20 @@ Arabic audio is spoken using the browser Web Speech API (`speechSynthesis`) with
 
 ## Scope
 This revision keeps Learning Atlas at eight chapters and does not add Bab IX or Bab X.
+
+
+## Feedback correction (V4)
+- After any submitted answer, the correct option is highlighted and its analysis is displayed.
+- If the learner chose the correct option, the heading says "Jawaban kamu benar!".
+- If the learner chose a wrong option, the heading reveals only the correct option and then explains that correct option.
+- The system never displays an explanation such as "option B is wrong" or analyzes distractors.
+- The submitted answer remains locked; a neutral locked-answer note is shown.
+
+
+## Mobile playback and confusing saved-answer status correction (V5)
+- Removed the visible "Jawaban sudah terkunci" message from the Istima question screen. After a response, the selected option remains disabled as required, but the interface no longer displays confusing lock wording.
+- After an answer, the correct option is highlighted and only its analysis is displayed. If the learner chose incorrectly, the correct answer is revealed with its analysis; distractors are not analyzed.
+- When a learner reopens a chapter with partial progress, the app resumes at the first unanswered question. It no longer reopens a previously answered question as if it were a new question.
+- When all ten questions in a chapter are answered, reopening the chapter displays a completion summary and an explicit restart action rather than reopening the last locked question.
+- The Istima page waits for cloud progress hydration before showing the question list. This prevents a saved answer arriving late from unexpectedly locking the first question.
+- Audio playback first attempts an online Arabic MP3 voice and then falls back to the device's Arabic speech synthesis when available. The online Google Translate TTS endpoint is unofficial and may be rate-limited or changed; device speech availability also depends on the installed voices.

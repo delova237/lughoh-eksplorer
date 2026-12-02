@@ -23,3 +23,6 @@
 - Vercel Root Directory: repository root.
 - Build command: `npm run build`.
 - Output directory: `dist`.
+
+- Istima V5 removes the visible locked-answer notice, resumes the first unanswered item after progress hydration, and shows a completion summary for fully answered chapters.
+- Istima audio now attempts online Arabic MP3 playback first, with device speech synthesis as fallback.

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, Headphones, LockKeyhole, Play, RotateCcw, Sparkles, Volume2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ArrowLeft, ArrowRight, Check, Headphones, Play, RotateCcw, Sparkles, Volume2, LoaderCircle } from 'lucide-react'
 import { themes } from './data'
 import { istimaQuestions } from './istimaData'
 
@@ -7,7 +7,7 @@ type Props = {
   answers: Record<string, number>
   completed: number[]
   mascot?: ReactNode
-  playArabic: (text: string) => void
+  progressReady: boolean
   onAnswer: (chapterId: number, questionId: number, answerIndex: number, isCorrect: boolean, isLast: boolean) => void
   onRestart: (chapterId: number) => void
 }
@@ -17,9 +17,12 @@ const answerLetters = ['A', 'B', 'C', 'D']
 const answerKey = (chapterId: number, questionId: number) => `istima-${chapterId}-${questionId}`
 const hasArabic = (value: string) => /[\u0600-\u06ff]/.test(value)
 
-export default function Istima({ answers, completed, mascot, playArabic, onAnswer, onRestart }: Props) {
+export default function Istima({ answers, completed, mascot, progressReady, onAnswer, onRestart }: Props) {
   const [activeChapter, setActiveChapter] = useState<number | null>(null)
   const [questionIndex, setQuestionIndex] = useState(0)
+  const [completedPreview, setCompletedPreview] = useState<number | null>(null)
+  const [audioState, setAudioState] = useState<'idle' | 'loading' | 'playing' | 'error'>('idle')
+  const activeAudio = useRef<HTMLAudioElement | null>(null)
 
   const chapter = activeChapter === null ? null : themes.find(item => item.id === activeChapter) ?? null
   const questions = activeChapter === null ? [] : istimaQuestions[activeChapter] ?? []
@@ -40,6 +43,8 @@ export default function Istima({ answers, completed, mascot, playArabic, onAnswe
 
   useEffect(() => {
     return () => {
+      activeAudio.current?.pause()
+      activeAudio.current = null
       if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     }
   }, [activeChapter, questionIndex])
@@ -47,15 +52,98 @@ export default function Istima({ answers, completed, mascot, playArabic, onAnswe
   const openChapter = (chapterId: number) => {
     const list = istimaQuestions[chapterId] ?? []
     const firstUnanswered = list.findIndex(item => answers[answerKey(chapterId, item.id)] === undefined)
-    setQuestionIndex(firstUnanswered < 0 ? list.length - 1 : firstUnanswered)
+    setAudioState('idle')
+    if (firstUnanswered < 0) {
+      setActiveChapter(null)
+      setCompletedPreview(chapterId)
+      return
+    }
+    setCompletedPreview(null)
+    setQuestionIndex(firstUnanswered)
     setActiveChapter(chapterId)
   }
 
   const restart = (chapterId: number) => {
-    if (!window.confirm(`Ulangi Bab ${roman[chapterId - 1]}? Jawaban Istima pada bab ini akan direset. XP yang sudah diperoleh tetap tersimpan.`)) return
+    if (!window.confirm(`Ulangi Bab ${roman[chapterId - 1]}? Semua jawaban pada bab ini akan direset. XP yang sudah diperoleh tetap tersimpan.`)) return
+    activeAudio.current?.pause()
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     onRestart(chapterId)
+    setCompletedPreview(null)
+    setAudioState('idle')
     setQuestionIndex(0)
     setActiveChapter(chapterId)
+  }
+
+  const playListeningAudio = (text: string) => {
+    activeAudio.current?.pause()
+    activeAudio.current = null
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel()
+    setAudioState('loading')
+
+    const speakWithDeviceVoice = () => {
+      if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+        setAudioState('error')
+        return
+      }
+      const synth = window.speechSynthesis
+      synth.cancel()
+      const utterance = new SpeechSynthesisUtterance(text)
+      const voices = synth.getVoices()
+      const arabicVoice = voices.find(voice => /^ar([_-]|$)/i.test(voice.lang)) ||
+        voices.find(voice => voice.lang.toLowerCase().includes('ar'))
+      if (arabicVoice) {
+        utterance.voice = arabicVoice
+        utterance.lang = arabicVoice.lang
+      } else {
+        utterance.lang = 'ar'
+      }
+      utterance.rate = 0.82
+      utterance.onstart = () => setAudioState('playing')
+      utterance.onend = () => setAudioState('idle')
+      utterance.onerror = () => setAudioState('error')
+      synth.resume()
+      synth.speak(utterance)
+    }
+
+    const remoteUrls = [
+      `https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=ar&q=${encodeURIComponent(text)}`,
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q=${encodeURIComponent(text)}`
+    ]
+    let sourceIndex = 0
+    let usedDeviceVoice = false
+
+    const useDeviceVoiceOnce = () => {
+      if (usedDeviceVoice) return
+      usedDeviceVoice = true
+      activeAudio.current?.pause()
+      activeAudio.current = null
+      speakWithDeviceVoice()
+    }
+
+    const tryRemoteAudio = () => {
+      if (sourceIndex >= remoteUrls.length) {
+        useDeviceVoiceOnce()
+        return
+      }
+      const audio = new Audio(remoteUrls[sourceIndex])
+      sourceIndex += 1
+      audio.preload = 'auto'
+      activeAudio.current = audio
+      audio.onplaying = () => setAudioState('playing')
+      audio.onended = () => setAudioState('idle')
+      const moveToFallback = () => {
+        if (activeAudio.current !== audio || usedDeviceVoice) return
+        if (sourceIndex < remoteUrls.length) tryRemoteAudio()
+        else useDeviceVoiceOnce()
+      }
+      audio.onerror = moveToFallback
+      audio.play().catch(moveToFallback)
+      window.setTimeout(() => {
+        if (activeAudio.current === audio && audio.paused && audio.readyState === 0) moveToFallback()
+      }, 6500)
+    }
+
+    tryRemoteAudio()
   }
 
   const choose = (index: number) => {
@@ -65,8 +153,42 @@ export default function Istima({ answers, completed, mascot, playArabic, onAnswe
 
   const next = () => {
     if (!isAnswered) return
+    setAudioState('idle')
     if (questionIndex < questions.length - 1) setQuestionIndex(value => value + 1)
-    else setActiveChapter(null)
+    else {
+      setActiveChapter(null)
+      setCompletedPreview(activeChapter)
+    }
+  }
+
+  if (!progressReady) {
+    return (
+      <div className="istima-loading">
+        <div className="istima-loading-orb"><Headphones size={27} /></div>
+        <h2>Menyiapkan latihan Istima...</h2>
+        <p>Progres dan jawaban tersimpan sedang dimuat. Soal akan terbuka setelah data siap.</p>
+      </div>
+    )
+  }
+
+  if (completedPreview !== null) {
+    const finishedChapter = themes.find(item => item.id === completedPreview)
+    const finishedQuestions = istimaQuestions[completedPreview] ?? []
+    const finishedCorrect = finishedQuestions.filter(item => answers[answerKey(completedPreview, item.id)] === item.answer).length
+    return (
+      <div className="istima-page">
+        <button className="istima-back" onClick={() => setCompletedPreview(null)}><ArrowLeft size={16} /> Kembali ke peta Istima</button>
+        <section className="istima-finished-card">
+          <div className="istima-finished-icon">🏆</div>
+          <span className="istima-kicker">LISTENING MISSION COMPLETED</span>
+          <h1>Bab {roman[completedPreview - 1]} selesai!</h1>
+          <h2>{finishedChapter?.title}</h2>
+          <p>Kamu sudah menyelesaikan seluruh 10 soal Istima pada bab ini.</p>
+          <div className="istima-finished-score"><b>{finishedCorrect}/10</b><span>jawaban benar</span></div>
+          <button className="istima-primary-button" onClick={() => restart(completedPreview)}><RotateCcw size={15} /> Ulangi bab ini</button>
+        </section>
+      </div>
+    )
   }
 
   if (activeChapter !== null && chapter && question) {
@@ -74,7 +196,7 @@ export default function Istima({ answers, completed, mascot, playArabic, onAnswe
     const chapterScore = correctCount(activeChapter)
     return (
       <div className="istima-page">
-        <button className="istima-back" onClick={() => setActiveChapter(null)}><ArrowLeft size={16} /> Kembali ke peta Istima</button>
+        <button className="istima-back" onClick={() => { setActiveChapter(null); setCompletedPreview(null); setAudioState("idle") }}><ArrowLeft size={16} /> Kembali ke peta Istima</button>
         <section className={`istima-chapter-hero istima-tone-${chapter.color}`}>
           <div className="istima-chapter-copy">
             <span className="istima-kicker">BAB {roman[activeChapter - 1]} · LISTENING MISSION</span>
@@ -105,7 +227,11 @@ export default function Istima({ answers, completed, mascot, playArabic, onAnswe
               <span className="istima-kicker">DENGARKAN DENGAN SAKSAMA</span>
               <h3>Perhatikan bunyi kalimat Arab</h3>
               <p>Audio tidak menampilkan teks bacaan. Dengarkan, pahami, lalu pilih jawaban yang paling tepat.</p>
-              <button className="istima-play-button" onClick={() => playArabic(question.audioText)}><span><Play size={16} fill="currentColor" /></span> Putar audio Arab <small>Putar ulang jika diperlukan</small></button>
+              <button className="istima-play-button" onClick={() => playListeningAudio(question.audioText)} disabled={audioState === 'loading' || audioState === 'playing'}>
+                <span>{audioState === 'loading' ? <LoaderCircle size={16} /> : audioState === 'playing' ? <Volume2 size={16} /> : <Play size={16} fill="currentColor" />}</span>
+                {audioState === 'loading' ? 'Memuat audio...' : audioState === 'playing' ? 'Audio sedang diputar' : audioState === 'error' ? 'Coba putar lagi' : 'Putar audio Arab'}
+                <small>{audioState === 'error' ? 'Audio tidak tersedia. Periksa koneksi dan coba lagi.' : 'Tekan untuk mendengarkan'}</small>
+              </button>
             </div>
           </div>
 
@@ -116,26 +242,31 @@ export default function Istima({ answers, completed, mascot, playArabic, onAnswe
               {question.options.map((option, index) => (
                 <button
                   key={`${question.id}-${index}`}
-                  className={`istima-option ${selected === index ? (isCorrect ? 'is-correct' : 'is-selected') : ''} ${isAnswered ? 'is-locked' : ''}`}
+                  className={`istima-option ${isAnswered && index === question.answer ? 'is-correct' : selected === index && !isCorrect ? 'is-wrong' : selected === index ? 'is-selected' : ''} ${isAnswered ? 'is-answered' : ''}`}
                   onClick={() => choose(index)}
                   disabled={isAnswered}
                 >
                   <span className="istima-option-letter">{answerLetters[index]}</span>
                   <span className={hasArabic(option) ? 'istima-option-arabic' : ''} dir={hasArabic(option) ? 'rtl' : 'auto'}>{option}</span>
-                  {selected === index && isCorrect && <Check size={17} />}
-                  {selected === index && !isCorrect && <LockKeyhole size={15} />}
+                  {isAnswered && index === question.answer && <Check size={17} />}
                 </button>
               ))}
             </div>
 
-            {isAnswered && isCorrect && (
-              <div className="istima-feedback istima-feedback-correct">
-                <div className="istima-feedback-icon"><Check size={17} /></div>
-                <div><b>Jawaban benar!</b><p>{question.analysis}</p></div>
-              </div>
-            )}
-            {isAnswered && !isCorrect && (
-              <div className="istima-locked-note"><LockKeyhole size={15} /> Jawaban sudah dikunci. Lanjutkan ke soal berikutnya.</div>
+            {isAnswered && (
+              <>
+                <div className="istima-feedback istima-feedback-correct">
+                  <div className="istima-feedback-icon"><Check size={17} /></div>
+                  <div>
+                    <b>
+                      {isCorrect ? 'Tepat! Jawaban kamu benar.' : (
+                        <>Jawaban yang tepat: {answerLetters[question.answer]}. <span dir="auto">{question.options[question.answer]}</span></>
+                      )}
+                    </b>
+                    <p>{question.analysis}</p>
+                  </div>
+                </div>
+              </>
             )}
           </div>
 

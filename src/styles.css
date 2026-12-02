@@ -297,3 +297,23 @@ body,.app-shell{background:#f1faff}
 .student-row{grid-template-columns:1.55fr 1fr 1fr .7fr .6fr}
 .istima-table-progress span{background:linear-gradient(90deg,#27b6dd,#6b8ee9)}
 @media(max-width:760px){.student-row{grid-template-columns:1.35fr .8fr .8fr .65fr;gap:7px}.student-row>*:last-child{display:none}.student-row.table-head>*:last-child{display:none}}
+
+
+/* Istima mobile audio + saved-progress clarity patch */
+.istima-option.is-wrong{border-color:#ef9b9b;background:#fff1f1;color:#a94d4d}
+.istima-option.is-answered{cursor:default}
+.istima-play-button:disabled{opacity:.78;cursor:wait}
+.istima-play-button:disabled svg{animation:istima-audio-spin 1.2s linear infinite}
+@keyframes istima-audio-spin{to{transform:rotate(360deg)}}
+.istima-loading{min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;border:1px solid #dceefa;border-radius:20px;background:linear-gradient(145deg,#f3fbff,#edf5ff)}
+.istima-loading-orb{width:64px;height:64px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(140deg,#22b9df,#6688eb);color:#fff;box-shadow:0 10px 25px #258cc52b}
+.istima-loading h2{font-size:16px;color:#245c7d;margin:15px 0 5px}
+.istima-loading p{max-width:360px;font-size:9px;line-height:1.7;color:#809cad;margin:0}
+.istima-finished-card{max-width:560px;width:100%;margin:20px auto;padding:30px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;border:1px solid #d8edf7;border-radius:22px;background:radial-gradient(circle at 50% 0%,#e0f7ff,transparent 55%),linear-gradient(145deg,#fff,#f6fbff);box-shadow:0 15px 35px #1e85b012}
+.istima-finished-icon{font-size:48px;margin-bottom:10px}
+.istima-finished-card h1{font-size:25px;color:#1c6389;margin:8px 0 4px}
+.istima-finished-card h2{font-size:13px;color:#4d86a5;margin:0}
+.istima-finished-card p{font-size:9px;color:#88a1b1;line-height:1.7;margin:10px 0}
+.istima-finished-score{display:flex;flex-direction:column;align-items:center;padding:12px 28px;margin:7px 0 18px;border-radius:14px;background:#eaf7ff}
+.istima-finished-score b{font-size:28px;color:#258dbb}
+.istima-finished-score span{font-size:8px;color:#83a2b5}
