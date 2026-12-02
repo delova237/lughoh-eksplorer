@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, Check, Clock3, RotateCcw, Star, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, Clock3, Gamepad2, RotateCcw, Star, X } from 'lucide-react'
 import { getQuestions, type Question } from './data'
 
 export type GameProgress = {
@@ -9,7 +9,7 @@ export type GameProgress = {
 }
 export const MINI_GAME_IDS = ['snakes','map','match','stickman','blast','world','obby','memory','hunt','builder'] as const
 export const createGameProgress = ():GameProgress => ({unlockedLevel:1,completedLevels:[],bestScore:0})
-type Props = { mascot:ReactNode; gameProgress:Record<string,GameProgress>; onProgressChange:(id:string,next:GameProgress,reward:number)=>void }
+type Props = { gameProgress:Record<string,GameProgress>; onProgressChange:(id:string,next:GameProgress,reward:number)=>void }
 type GameProps = { level:number; onWin:(score:number)=>void; onExit:()=>void }
 type Pair = {ar:string;id:string;kind?:string}
 type GameMeta = {id:string;name:string;tag:string;emoji:string;desc:string;color:string;genre:string}
@@ -80,7 +80,7 @@ function LevelResult({level,score,reward,onNext,onRetry,onLevels}:{level:number;
  return <div className="mg-result-screen"><div className="mg-result-medal">🏆</div><span className="mg-kicker">LEVEL {level} SELESAI</span><h3>Checkpoint berhasil dilewati!</h3><p>Hebat! Kamu menyelesaikan tantangan level ini. {reward>0?'+20 XP berhasil ditambahkan.':'Level ini pernah diselesaikan; XP tidak ditambahkan ulang.'}</p><div className="mg-result-score"><span>SKOR</span><b>{score}</b></div><div className="mg-result-actions">{level<20?<button className="mg-primary" onClick={onNext}>Level berikutnya <ArrowRight size={15}/></button>:<div className="mg-all-done">🌟 Semua 20 level selesai!</div>}<button className="mg-secondary" onClick={onRetry}><RotateCcw size={14}/> Ulangi level</button><button className="mg-secondary" onClick={onLevels}>Pilih level</button></div></div>
 }
 
-export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
+export default function MiniGames({gameProgress,onProgressChange}:Props){
  const [selectedGame,setSelectedGame]=useState<string|null>(null)
  const [playingLevel,setPlayingLevel]=useState<number|null>(null)
  const [result,setResult]=useState<{level:number;score:number;reward:number}|null>(null)
@@ -119,7 +119,7 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
   }
  }
  return <div className="minigames-page">
-  <div className="mg-hub-hero"><div><span className="mg-hub-kicker">🎮 PLAY • LEARN • LEVEL UP</span><h1>Mini Games <span>Adventure!</span></h1><p>Sepuluh permainan, masing-masing dengan 20 level yang terbuka bertahap. Mainkan, kumpulkan pencapaian, dan kuasai Nahwu sambil berpetualang.</p><div className="mg-hub-count"><b>10</b> permainan <span>•</span> <b>200</b> level petualangan <span>•</span> <b>+20 XP</b> setiap level selesai</div></div><div className="mg-hub-mascot">{mascot}<span>Nouri siap bermain!</span></div></div>
+  <div className="mg-hub-hero"><div><span className="mg-hub-kicker">LATIHAN INTERAKTIF · NAHWU</span><h1>Mini Games <span>Learning Lab</span></h1><p>Sepuluh permainan untuk melatih kosakata dan kaidah Nahwu. Setiap permainan memiliki 20 level dengan tingkat kesulitan bertahap.</p><div className="mg-hub-count"><b>10</b> permainan <span>·</span> <b>200</b> level <span>·</span> <b>+20 XP</b> per level baru</div></div><div className="mg-hub-visual"><div className="mg-hub-visual-icon"><Gamepad2 size={46}/></div><span>PLAY · PRACTICE · REPEAT</span></div></div>
   <div className="mg-hub-section"><div><span className="mg-kicker">PILIH PETUALANGAN</span><h2>Game zone</h2><p>Progres setiap permainan tersimpan secara terpisah.</p></div><div className="mg-level-legend"><span className="legend-dot easy"/> Easy 1–5 <span className="legend-dot normal"/> Normal 6–10 <span className="legend-dot hard"/> Hard 11–15 <span className="legend-dot expert"/> Expert 16–20</div></div>
   <div className="mg-games-grid">{games.map((g,i)=>{const p=gameProgress[g.id]||createGameProgress();const percent=Math.round(p.completedLevels.length/20*100);return <button key={g.id} className={`mg-game-card ${g.color}`} onClick={()=>openGame(g.id)}><div className="mg-card-top"><span className="mg-game-emoji">{g.emoji}</span><span className="mg-game-index">{String(i+1).padStart(2,'0')}</span></div><small>{g.tag}</small><h3>{g.name}</h3><p>{g.desc}</p><div className="mg-card-progress"><div><b>Level {p.unlockedLevel}/20</b><span>{p.completedLevels.length}/20 selesai · Rekor {p.bestScore}</span></div><div className="mg-card-track"><i style={{width:`${percent}%`}}/></div></div><span className="mg-play-link">Pilih level <ArrowRight size={14}/></span></button>})}</div>
   {selected&&<div className="mg-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section className="mg-modal" role="dialog" aria-modal="true" aria-label={selected.name}>

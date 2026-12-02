@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, CircleX, Headphones, Play, RotateCcw, Sparkles, Volume2, LoaderCircle } from 'lucide-react'
 import { themes } from './data'
 import { istimaQuestions } from './istimaData'
@@ -6,7 +6,6 @@ import { istimaQuestions } from './istimaData'
 type Props = {
   answers: Record<string, number>
   completed: number[]
-  mascot?: ReactNode
   progressReady: boolean
   onAnswer: (chapterId: number, questionId: number, answerIndex: number, isCorrect: boolean, isLast: boolean) => void
   onRestart: (chapterId: number) => void
@@ -17,7 +16,7 @@ const answerLetters = ['A', 'B', 'C', 'D']
 const answerKey = (chapterId: number, questionId: number) => `istima-${chapterId}-${questionId}`
 const hasArabic = (value: string) => /[\u0600-\u06ff]/.test(value)
 
-export default function Istima({ answers, completed, mascot, progressReady, onAnswer, onRestart }: Props) {
+export default function Istima({ answers, completed, progressReady, onAnswer, onRestart }: Props) {
   const [activeChapter, setActiveChapter] = useState<number | null>(null)
   const [questionIndex, setQuestionIndex] = useState(0)
   const [completedPreview, setCompletedPreview] = useState<number | null>(null)
@@ -204,7 +203,7 @@ export default function Istima({ answers, completed, mascot, progressReady, onAn
             <div className="istima-arabic-title" lang="ar" dir="rtl">{chapter.arabic}</div>
             <p>{chapter.summary}</p>
           </div>
-          <div className="istima-chapter-mascot">{mascot ?? <span>✨</span>}</div>
+          <div className="istima-chapter-symbol"><Headphones size={38}/><span>ISTIMA</span></div>
         </section>
 
         <section className="istima-session">
@@ -302,9 +301,7 @@ export default function Istima({ answers, completed, mascot, progressReady, onAn
           <div className="istima-hero-chips"><span><Headphones size={14} /> 8 Bab</span><span><Volume2 size={14} /> 80 Soal Audio</span><span><Sparkles size={14} /> 4 Pilihan Jawaban</span></div>
         </div>
         <div className="istima-hero-art">
-          <div className="istima-hero-orbit orbit-a" /><div className="istima-hero-orbit orbit-b" />
-          <div className="istima-mascot">{mascot ?? <span>✨</span>}</div>
-          <div className="istima-mascot-caption">NOURI · LISTENING BUDDY</div>
+          <div className="istima-hero-visual"><Headphones size={48}/><span>LISTENING PRACTICE</span><div className="istima-wave"><i/><i/><i/><i/><i/><i/><i/></div></div>
         </div>
       </section>
 
@@ -340,7 +337,7 @@ export default function Istima({ answers, completed, mascot, progressReady, onAn
           )
         })}
       </div>
-      <div className="istima-note"><span>💡</span><p>Tips Nouri: dengarkan audio sampai selesai. Kamu boleh memutarnya kembali, tetapi jawaban yang sudah dipilih tidak dapat diubah.</p></div>
+      <div className="istima-note"><span>💡</span><p>Tips menyimak: dengarkan audio sampai selesai. Kamu boleh memutarnya kembali, tetapi jawaban yang sudah dipilih tidak dapat diubah.</p></div>
     </div>
   )
 }

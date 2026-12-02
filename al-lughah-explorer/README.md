@@ -8,7 +8,6 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 - **Learning Atlas:** tepat delapan bab Nahwu aktif, masing-masing 20 soal unik (160 soal), empat opsi jawaban, analisis setiap opsi, dan penguncian jawaban setelah dipilih.
 - **Mini Games:** sepuluh permainan dengan 20 level independen per game (total 200 level). Level dibuka bertahap dari Easy sampai Expert dan progres setiap game tersimpan terpisah.
 - **Istima:** delapan bab mengikuti Learning Atlas, masing-masing 10 soal audio (80 soal), empat opsi A–D, jawaban terkunci, dan analisis hanya untuk jawaban benar. Audio Arab mencoba pemutaran MP3 online dan memakai suara Arab perangkat sebagai fallback; layanan online tidak resmi dapat mengalami pembatasan.
-- **Kalam:** menu latihan berbicara tetap tersedia untuk pengembangan lanjutan.
 - **Akun murid/guru:** Supabase untuk autentikasi dan sinkronisasi progres jika dikonfigurasi; mode demo lokal tersedia untuk pratinjau.
 
 ## Delapan bab Learning Atlas
@@ -103,4 +102,12 @@ The GitHub repository currently contains both locations, and the Vercel project 
 - Qira'ah includes an Arabic reading passage with harakat, Indonesian translation, focused kaidah analysis, a worked example, and key takeaways for each of the eight chapters.
 - The Qira'ah page includes a browser text-to-speech control and a clear **Mulai Kuis Bab** action.
 - The Peta Kuis chapter cards also include a link to revisit the chapter's Qira'ah material.
-- Existing quiz questions, answers, progress schema, XP, Supabase synchronization, Istima, Kalam, and Mini Games are preserved.
+- Existing quiz questions, answers, progress schema, XP, Supabase synchronization, Istima, Qira’ah, and Mini Games are preserved.
+
+
+## V9 — Visual cleanup and navigation
+- Removed the Kalam speaking-practice page and its navigation entry.
+- Replaced the Nouri mascot illustration with a restrained learning-interface visual.
+- Updated the visual palette to charcoal, cobalt, soft neutral surfaces, and a lime accent.
+- Teacher and student roles now use distinct symbols: Presentation for Guru and BookOpenCheck for Murid.
+- Existing Nahwu, Qira’ah, Istima, Mini Games, authentication, and progress storage remain in place.

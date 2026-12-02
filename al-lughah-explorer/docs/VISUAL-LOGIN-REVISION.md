@@ -1,14 +1,16 @@
-# Al-Lughah Explorer — Visual Login Revision
+# Al-Lughah Explorer — Visual Revision V9
 
 ## Changes in this revision
-- Unauthenticated visitors now see the login/register portal immediately. The previous marketing landing page is no longer the first screen.
-- Rebuilt the entry experience around a saturated sky-blue/cyan gradient with decorative light effects.
-- Enlarged Nouri, the Little Firefly, as a prominent symbolic mascot with translucent wings and a small star lantern.
-- Added compact illustrated Guru and Murid role cards.
-- Added responsive layouts for mobile and desktop.
-- Applied a coordinated sky-blue surface palette to the signed-in app shell, sidebar, topbar, and dashboard hero.
+- Replaced the saturated blue gradient login screen with a restrained neutral interface.
+- Removed the decorative mascot, floating sparkles, glow effects, and oversized gradient treatment.
+- Added a compact learning-board visual using real interface elements and Arabic typography.
+- Changed the base palette to charcoal, cobalt, soft neutral surfaces, and a lime accent.
+- Differentiated the role symbols structurally: Guru uses a presentation-board icon; Murid uses an open-book/check icon.
+- Applied the new visual direction to the signed-in app shell, dashboard, Nahwu map, Qira’ah, Istima, and Mini Games.
+- Removed the Kalam speaking-practice page and its navigation item.
+- Kept responsive layouts for mobile and desktop.
 
 ## Notes
-- Existing learning content and app workflows were retained; this revision focuses on entry flow and visual identity.
+- Existing Nahwu questions, Qira’ah material, Istima audio questions, Mini Games, authentication, and progress storage were retained.
 - Authentication still depends on the existing Supabase configuration. Demo login remains available when cloud configuration is absent.
 - Run `npm install` then `npm run build` before deployment.
