@@ -1,0 +1,32 @@
+# Istima Revision — 8 Chapters / 80 Listening Questions
+
+## Chapter alignment
+The Istima chapter list follows the same eight topics used by the Home review cards and Learning Atlas:
+1. Jumlah Ismiyyah
+2. Jumlah Fi'liyyah
+3. Kana wa Akhawatuha
+4. Inna wa Akhawatuha
+5. Zharaf Zaman dan Makan
+6. Na't dan Man'ut
+7. Mudhaf dan Mudhaf Ilaih
+8. Tawaabi
+
+Each chapter contains 10 listening-only questions. Each question presents an Arabic audio stimulus and four answer options (A–D). The Arabic stimulus transcript is not displayed to the learner.
+
+## Feedback rule
+- The learner's first selected option is stored and locked.
+- When the selected answer is correct, the app displays the explanation for that correct answer only.
+- When the selected answer is wrong, no option-by-option analysis and no explanation of the wrong option is displayed. The interface only confirms that the answer is locked and allows the learner to continue.
+- Answers and completion status are saved in the existing progress object and synchronized through the existing Supabase progress flow when configured.
+
+## Audio playback
+Arabic audio is spoken using the browser Web Speech API (`speechSynthesis`) with the `ar-SA` language hint. The learner can replay the audio. Actual voice quality and availability depend on the Arabic voices installed in the browser/device.
+
+## Progress and XP
+- 10 XP for each first-time correct Istima answer.
+- 25 XP once when a chapter is first completed.
+- Restarting a chapter clears that chapter's answers and completion status but does not remove previously earned XP or grant the same reward again.
+- The teacher overview shows separate Nahwu and Istima chapter completion progress.
+
+## Scope
+This revision keeps Learning Atlas at eight chapters and does not add Bab IX or Bab X.

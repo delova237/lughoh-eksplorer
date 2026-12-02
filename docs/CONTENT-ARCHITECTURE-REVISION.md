@@ -17,3 +17,12 @@
 - Inna wa Akhawatuha: isim Inna manshub; khabar Inna marfu'.
 
 Konten delapan bab mengikuti cakupan yang diberikan pengguna dan perlu diperiksa kembali terhadap kitab An-Nahwu Al-Wadhih.
+
+## Istima
+- Tepat delapan bab, urutannya sama dengan Beranda dan Learning Atlas.
+- Setiap bab berisi 10 soal menyimak (80 soal keseluruhan).
+- Setiap soal menggunakan stimulus audio Arab dan empat opsi A–D.
+- Teks audio tidak ditampilkan sebelum atau selama menjawab.
+- Jawaban yang dipilih langsung terkunci.
+- Analisis hanya ditampilkan ketika murid memilih jawaban yang benar. Untuk jawaban salah, tidak ada analisis opsi yang salah.
+- Audio dibacakan melalui Web Speech API browser dengan bahasa Arab (`ar-SA`); suara bergantung pada dukungan perangkat/browser.

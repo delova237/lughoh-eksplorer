@@ -183,3 +183,117 @@ body,.app-shell{background:#f1faff}
 .mg-snake-cell .snake-player{animation:mgTokenHop .32s ease-out}.mg-voxel-island{transform:perspective(900px) rotateX(8deg);transform-origin:center top}.mg-obby-platform.jump-pad-platform{background:linear-gradient(#ffe99b,#f6c957);box-shadow:inset 0 -8px #d9a52d,0 4px 0 #b88a25}.mg-obby-platform.jump-pad-platform span{filter:drop-shadow(0 2px 1px #a87a25)}@keyframes mgTokenHop{0%{transform:translateY(8px) scale(.8)}65%{transform:translateY(-5px) scale(1.15)}100%{transform:translateY(0) scale(1)}}
 .mg-word-cell.found-letter{background:#d9f8e6;border-color:#73c99b;color:#208b5a;box-shadow:inset 0 0 0 1px #8bd4ab;animation:mgPop .28s ease}
 .mg-blast-board.clearing .mg-blast-cell.filled{animation:mgLineFlash .34s ease}@keyframes mgLineFlash{0%{filter:brightness(1);transform:scale(1)}45%{filter:brightness(1.9);transform:scale(1.12)}100%{filter:brightness(1.2);transform:scale(.65);opacity:.3}}.mg-quiz-card.platform-quiz .mg-quiz-options button{min-height:54px;justify-content:center;text-align:center;border:0;border-radius:9px 9px 5px 5px;background:linear-gradient(#c5f0ff,#65bde4);box-shadow:inset 0 -6px #318eb9,0 4px 0 #287eaa;color:#155c7e;font-weight:900}.mg-quiz-card.platform-quiz .mg-quiz-options button span{background:#fff;color:#2a82ac}
+
+
+/* ===== Istima Listening Atlas ===== */
+.istima-page{display:flex;flex-direction:column;gap:19px}
+.istima-kicker{font-size:8px;letter-spacing:1.45px;font-weight:900;color:#398fbd}
+.istima-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1.35fr .65fr;align-items:center;gap:18px;padding:25px 30px;border-radius:23px;background:linear-gradient(115deg,#087db7 0%,#20b7df 58%,#6689eb 100%);color:#fff;box-shadow:0 15px 32px #178ac42b}
+.istima-hero:before{content:"";position:absolute;width:310px;height:310px;border-radius:50%;right:105px;top:-220px;border:1px solid #ffffff45;box-shadow:0 0 0 28px #ffffff0b,0 0 0 58px #ffffff08}
+.istima-hero-copy,.istima-hero-art{position:relative;z-index:1}
+.istima-hero-copy .istima-kicker{color:#d8f7ff}
+.istima-hero h1{font-size:35px;letter-spacing:-1.3px;margin:8px 0;color:#fff}
+.istima-hero h1 span{color:#d4f6ff}
+.istima-hero-copy>p{font-size:11px;line-height:1.75;color:#e6f8ff;max-width:570px;margin:0}
+.istima-hero-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
+.istima-hero-chips span{display:flex;align-items:center;gap:5px;background:#ffffff20;border:1px solid #ffffff30;border-radius:99px;padding:7px 10px;font-size:8px;font-weight:800;color:#fff}
+.istima-hero-art{height:150px;display:flex;align-items:center;justify-content:center}
+.istima-hero-orbit{position:absolute;width:150px;height:150px;border:1px solid #ffffff55;border-radius:50%}
+.istima-hero-orbit.orbit-b{width:190px;height:190px;border-style:dashed;opacity:.45}
+.istima-mascot{position:relative;z-index:2;filter:drop-shadow(0 10px 12px #07517b60)}
+.istima-mascot svg{width:135px;height:135px}
+.istima-mascot-caption{position:absolute;bottom:-5px;z-index:3;background:#fff;color:#2879a3;border-radius:99px;padding:6px 10px;font-size:7px;font-weight:900;letter-spacing:1px}
+.istima-overview{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.istima-overview-card{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #dceefa;border-radius:15px;background:linear-gradient(135deg,#fff,#f0f9ff);box-shadow:0 7px 18px #2c8ac00a}
+.istima-overview-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#e1f4ff;font-size:20px}
+.istima-overview-card small,.istima-overview-card b,.istima-overview-card em{display:block}
+.istima-overview-card small{font-size:7px;letter-spacing:1px;color:#83a4b8;font-weight:900}
+.istima-overview-card b{font-size:20px;color:#1e6893;margin:2px 0}
+.istima-overview-card em{font-style:normal;font-size:8px;color:#8ba3b4}
+.istima-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.istima-section-heading h2{font-size:19px;color:#174f75;margin:4px 0}
+.istima-section-heading p{font-size:9px;color:#8aa0b1;margin:0}
+.istima-total-badge{font-size:8px;font-weight:900;letter-spacing:1px;color:#2589bb;background:#e4f5ff;border:1px solid #cdeafa;border-radius:99px;padding:8px 11px}
+.istima-chapter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.istima-chapter-card{position:relative;min-width:0;overflow:hidden;border:1px solid #dcecf5;border-radius:17px;background:#fff;box-shadow:0 7px 20px #1b759d0a;transition:.2s}
+.istima-chapter-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #1b759d18}
+.istima-chapter-open{width:100%;height:100%;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:13px 14px 12px;border:0;background:transparent;color:inherit;cursor:pointer}
+.istima-card-top{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.istima-card-number{font-size:8px;font-weight:900;letter-spacing:1px;color:#70a4bf}
+.istima-card-status{font-size:7px;font-weight:900;color:#8ba4b4;background:#f0f7fb;padding:5px 6px;border-radius:99px;white-space:nowrap}
+.istima-card-status.complete{background:#e4f8ed;color:#31986a}
+.istima-card-icon{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;margin:12px 0 9px;font-size:24px;background:#e7f6ff}
+.istima-chapter-card h3{font-size:12px;line-height:1.35;color:#245779;margin:0 0 4px}
+.istima-card-arabic{font-size:17px;color:#1786ba;margin:0 0 8px;min-height:26px}
+.istima-chapter-card p{font-size:8px;line-height:1.6;color:#8ba0ae;margin:0 0 12px;min-height:52px}
+.istima-card-progress{height:5px;background:#edf5f9;border-radius:9px;overflow:hidden;margin-top:auto}
+.istima-card-progress span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#36b9e1,#6688ed);transition:width .25s}
+.istima-card-footer{display:flex;align-items:center;gap:6px;margin-top:8px;color:#8ba2b2;font-size:8px}
+.istima-card-footer b{margin-left:auto;color:#2589b8;font-size:8px}
+.istima-card-footer svg{color:#53a7cf}
+.istima-restart-link{display:flex;align-items:center;gap:5px;justify-content:center;width:100%;padding:8px;border:0;border-top:1px solid #e8f1f6;background:#f7fcff;color:#3189b5;font-size:8px;font-weight:800;cursor:pointer}
+.istima-tone-blue .istima-card-icon{background:#e4f5ff}.istima-tone-violet .istima-card-icon{background:#eee9ff}.istima-tone-cyan .istima-card-icon{background:#e0f8fb}.istima-tone-orange .istima-card-icon{background:#fff1e4}.istima-tone-green .istima-card-icon{background:#e6f8ee}.istima-tone-pink .istima-card-icon{background:#ffedf4}.istima-tone-purple .istima-card-icon{background:#f0eaff}.istima-tone-yellow .istima-card-icon{background:#fff7d9}
+.istima-note{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#eaf8ff;border:1px solid #d4effb;border-radius:13px;color:#4d87a7}
+.istima-note>span{font-size:20px}.istima-note p{font-size:9px;line-height:1.6;margin:0}
+.istima-back{display:flex;align-items:center;gap:7px;width:max-content;border:0;background:transparent;color:#398ab4;font-size:9px;font-weight:800;padding:3px 0;cursor:pointer}
+.istima-chapter-hero{display:grid;grid-template-columns:1fr 145px;align-items:center;gap:15px;padding:19px 24px;border-radius:18px;background:linear-gradient(110deg,#e5f6ff,#f0f9ff 70%,#e8edff);border:1px solid #d5ecf8;overflow:hidden}
+.istima-chapter-copy .istima-kicker{color:#4b9dc2}
+.istima-chapter-copy h1{font-size:23px;color:#1e6087;margin:5px 0 2px}
+.istima-arabic-title{font-size:21px;color:#1686b8;margin-bottom:7px}
+.istima-chapter-copy p{font-size:9px;line-height:1.65;color:#7294a9;margin:0;max-width:660px}
+.istima-chapter-mascot{display:flex;justify-content:center;align-items:center}
+.istima-chapter-mascot svg{width:105px;height:105px;filter:drop-shadow(0 6px 8px #2e8db02b)}
+.istima-session{max-width:900px;width:100%;margin:0 auto;padding:19px 21px;border:1px solid #dcecf5;border-radius:19px;background:linear-gradient(145deg,#fff,#f8fcff);box-shadow:0 12px 28px #2a81aa0c}
+.istima-session-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.istima-session-top h2{font-size:18px;color:#1d5c83;margin:4px 0 0}
+.istima-session-top h2 span{font-size:11px;color:#9bb0bd;font-weight:600}
+.istima-score-pill{display:flex;align-items:center;gap:5px;border-radius:99px;background:#e5f8ee;color:#35956a;padding:7px 10px;font-size:8px;font-weight:900}
+.istima-progress-track{height:7px;background:#eaf3f8;border-radius:99px;overflow:hidden;margin-top:14px}
+.istima-progress-track span{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,#28b7de,#6a8ce8);transition:width .25s}
+.istima-progress-caption{display:flex;justify-content:space-between;color:#90a7b5;font-size:8px;margin-top:6px}
+.istima-listen-panel{display:grid;grid-template-columns:112px 1fr;gap:15px;align-items:center;padding:16px;margin:17px 0;border-radius:16px;background:linear-gradient(110deg,#e8f8ff,#f1f6ff);border:1px solid #d7eef9}
+.istima-listen-art{height:100px;display:grid;place-items:center;position:relative}
+.istima-listen-art>div{position:relative;width:65px;height:65px;border-radius:21px;background:linear-gradient(145deg,#29b9df,#5a89e8);display:grid;place-items:center;color:#fff;box-shadow:0 9px 18px #2b94c438}
+.istima-listen-art>div span{position:absolute;right:8px;top:5px;font-size:12px}
+.istima-sound-ring{position:absolute;border:1px solid #77cce7;border-radius:50%;width:83px;height:83px;opacity:.65}
+.istima-sound-ring.ring-two{width:104px;height:104px;opacity:.35}
+.istima-listen-copy .istima-kicker{font-size:7px}
+.istima-listen-copy h3{font-size:13px;color:#245e81;margin:4px 0}
+.istima-listen-copy p{font-size:8px;line-height:1.6;color:#7d9bad;margin:0 0 9px}
+.istima-play-button{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:8px 11px;background:linear-gradient(100deg,#138fc3,#5387e7);color:#fff;font-size:9px;font-weight:900;cursor:pointer;box-shadow:0 6px 13px #248fc32b}
+.istima-play-button>span{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#ffffff28}
+.istima-play-button small{font-size:7px;font-weight:600;color:#e3f8ff;margin-left:2px}
+.istima-question-block{padding:3px 2px}
+.istima-question-number{font-size:7px;letter-spacing:1.2px;color:#5d9ebd;font-weight:900}
+.istima-question-block h3{font-size:13px;line-height:1.6;color:#245779;margin:5px 0 12px}
+.istima-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.istima-option{min-height:48px;display:flex;align-items:center;gap:9px;padding:9px 11px;text-align:left;border:1px solid #dcecf4;border-radius:11px;background:#fff;color:#456b84;font-size:10px;cursor:pointer;transition:.15s}
+.istima-option:hover:not(:disabled){border-color:#74c5e4;background:#f0faff;transform:translateY(-1px)}
+.istima-option:disabled{cursor:default}
+.istima-option-letter{flex:none;width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#eaf5fb;color:#5489a7;font-size:9px;font-weight:900}
+.istima-option>span:nth-child(2){flex:1}
+.istima-option-arabic{font-size:18px;text-align:right}
+.istima-option.is-selected{border-color:#78b8da;background:#eff9ff;color:#276d95}
+.istima-option.is-correct{border-color:#71c89a;background:#effaf3;color:#2c8c5d}
+.istima-option.is-correct .istima-option-letter{background:#d8f4e4;color:#25885a}
+.istima-feedback{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;margin-top:13px;border-radius:12px}
+.istima-feedback-correct{background:#eaf9f0;border:1px solid #ccefd9;color:#287d55}
+.istima-feedback-icon{width:27px;height:27px;display:grid;place-items:center;flex:none;border-radius:9px;background:#fff;color:#29915e}
+.istima-feedback b{font-size:10px}
+.istima-feedback p{font-size:9px;line-height:1.65;color:#4d896c;margin:4px 0 0}
+.istima-locked-note{display:flex;align-items:center;gap:7px;padding:10px 12px;margin-top:13px;border-radius:10px;background:#f1f7fb;color:#7d9bac;font-size:8px}
+.istima-complete-banner{display:flex;align-items:center;gap:11px;padding:12px 14px;margin-top:15px;border:1px solid #ccefd9;border-radius:13px;background:linear-gradient(100deg,#e8faef,#f1fbff);color:#34865f}
+.istima-complete-star{font-size:26px}.istima-complete-banner b{font-size:10px}.istima-complete-banner p{font-size:8px;line-height:1.6;color:#6b9c83;margin:3px 0 0}.istima-complete-banner>svg{margin-left:auto;flex:none}
+.istima-session-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:17px;padding-top:14px;border-top:1px solid #e8f1f6}
+.istima-primary-button,.istima-secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;padding:10px 13px;font-size:9px;font-weight:900;cursor:pointer}
+.istima-primary-button{border:0;background:linear-gradient(100deg,#148fc3,#5688e6);color:#fff;box-shadow:0 6px 15px #258bc42b}
+.istima-primary-button:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.istima-secondary-button{border:1px solid #d8eaf3;background:#fff;color:#6892a9}
+@media(max-width:1050px){.istima-chapter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.istima-hero{grid-template-columns:1fr;padding:19px}.istima-hero h1{font-size:28px}.istima-hero-art{display:none}.istima-overview{gap:7px}.istima-overview-card{padding:10px 8px;gap:7px}.istima-overview-icon{width:31px;height:31px;font-size:16px}.istima-overview-card b{font-size:16px}.istima-overview-card small{font-size:6px}.istima-overview-card em{font-size:7px}.istima-chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.istima-chapter-open{padding:10px}.istima-card-status{font-size:6px}.istima-chapter-card h3{font-size:10px}.istima-card-arabic{font-size:15px}.istima-chapter-card p{font-size:7px;min-height:62px}.istima-chapter-hero{grid-template-columns:1fr;padding:15px}.istima-chapter-copy h1{font-size:19px}.istima-chapter-mascot{display:none}.istima-session{padding:13px}.istima-listen-panel{grid-template-columns:75px 1fr;padding:10px;gap:8px}.istima-listen-art{height:80px}.istima-listen-art>div{width:52px;height:52px}.istima-sound-ring{width:66px;height:66px}.istima-sound-ring.ring-two{width:82px;height:82px}.istima-options{grid-template-columns:1fr}.istima-option{min-height:45px}.istima-play-button{flex-wrap:wrap}.istima-play-button small{width:100%;margin-left:31px}.istima-session-actions{align-items:stretch}.istima-primary-button,.istima-secondary-button{font-size:8px;padding:9px}.istima-section-heading h2{font-size:16px}.istima-section-heading p{font-size:8px}}
+
+
+/* Teacher overview: Nahwu and Istima progress are tracked separately. */
+.student-row{grid-template-columns:1.55fr 1fr 1fr .7fr .6fr}
+.istima-table-progress span{background:linear-gradient(90deg,#27b6dd,#6b8ee9)}
+@media(max-width:760px){.student-row{grid-template-columns:1.35fr .8fr .8fr .65fr;gap:7px}.student-row>*:last-child{display:none}.student-row.table-head>*:last-child{display:none}}
