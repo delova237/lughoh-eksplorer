@@ -80,3 +80,17 @@ Materi tetap perlu dicocokkan dengan PDF An-Nahwu Al-Wadhih sebelum publikasi ak
 
 ## Istima V6 deployment verification
 After uploading this ZIP, confirm the GitHub `src/Istima.tsx` file contains the text `ANALISIS JAWABAN`. If the live page still shows `Jawaban sudah dikunci`, Vercel is serving an older deployment or a different Root Directory/branch. In V6, that lock-note text is not part of the Istima component.
+
+
+## V7 deployment note (important)
+This ZIP deliberately contains two synchronized copies:
+- Project root files (`src/`, `package.json`, `index.html`, etc.)
+- The same current project under `al-lughah-explorer/`
+
+The GitHub repository currently contains both locations, and the Vercel project has previously been configured with Root Directory `al-lughah-explorer`. Extract this ZIP at the repository root and allow it to overwrite both copies. This ensures Vercel builds the corrected nested copy even if Root Directory remains `al-lughah-explorer`.
+
+## Quiz feedback behavior
+- Correct response: displays a correct status and the question's explanation.
+- Incorrect response: displays the correct option and the question's explanation.
+- Distractor options are not individually analyzed.
+- The answer remains one-attempt-only; no visible "jawaban terkunci" message is shown.

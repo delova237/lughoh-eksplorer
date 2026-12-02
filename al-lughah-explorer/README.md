@@ -2,18 +2,40 @@
 
 LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite, CSS responsif, Supabase, dan Vercel.
 
-## Fitur yang tersedia
+## Struktur pembelajaran
 
-- Landing page dan autentikasi murid/guru.
-- Dashboard murid dengan XP, streak, dan progres enam tema.
-- Enam materi Nahwu-Shorof.
-- 20 butir evaluasi per tema (15 latihan gramatika/tarjamah dan 5 pemahaman Qira'ah).
-- Navigasi sebelumnya/lanjut, penyimpanan jawaban, dan pembahasan.
-- Word Scramble 10 level.
-- Latihan Istima dengan Text-to-Speech browser.
-- Latihan Kalam dengan perekaman mikrofon browser dan pemutaran rekaman.
-- Dashboard guru. Dengan Supabase aktif, daftar progres murid diambil dari database dan diperbarui melalui Realtime.
-- LocalStorage sebagai cache dan mode demo offline.
+- **Beranda:** sapaan personal, streak, XP, pencapaian, progres bab, kuis terakhir, dan ulasan ringkas materi Nahwu.
+- **Learning Atlas:** tepat delapan bab Nahwu aktif, masing-masing 20 soal unik (160 soal), empat opsi jawaban, analisis setiap opsi, dan penguncian jawaban setelah dipilih.
+- **Mini Games:** sepuluh permainan dengan 20 level independen per game (total 200 level). Level dibuka bertahap dari Easy sampai Expert dan progres setiap game tersimpan terpisah.
+- **Istima:** delapan bab mengikuti Learning Atlas, masing-masing 10 soal audio (80 soal), empat opsi A–D, jawaban terkunci, dan analisis hanya untuk jawaban benar. Audio Arab mencoba pemutaran MP3 online dan memakai suara Arab perangkat sebagai fallback; layanan online tidak resmi dapat mengalami pembatasan.
+- **Kalam:** menu latihan berbicara tetap tersedia untuk pengembangan lanjutan.
+- **Akun murid/guru:** Supabase untuk autentikasi dan sinkronisasi progres jika dikonfigurasi; mode demo lokal tersedia untuk pratinjau.
+
+## Delapan bab Learning Atlas
+
+1. Jumlah Ismiyyah
+2. Jumlah Fi'liyyah
+3. Kana wa Akhawatuha
+4. Inna wa Akhawatuha
+5. Zharaf Zaman dan Makan
+6. Na't dan Man'ut
+7. Mudhaf dan Mudhaf Ilaih
+8. Tawaabi
+
+## Sepuluh Mini Games
+
+1. Ular Tangga Arab — papan 8×8/10×10, dadu, tangga, ular, kuis 12 detik, mode sendiri/berdua.
+2. Explorer Map — node petualangan, peti harta, tiga hati, teka-teki, dan petunjuk.
+3. Word Match — pasangan mufradat/kaidah, combo multiplier, dan countdown.
+4. Stickman Dash — endless runner, lompatan, rintangan, dan checkpoint berkuis.
+5. Block Blast — grid 8×8, tetromino/polomino, line clear, dan blok misi Arab.
+6. Block World — pulau voxel, gerak penjelajah, kristal kosakata, dan portal.
+7. Obby Quest — platformer, jurang, moving block, jump pad, dan gerbang jawaban.
+8. Memory Cards — kartu flip 3D, pasangan kosakata/kaidah, batas langkah, dan timer.
+9. Word Hunt — pencarian kata Arab mendatar, tegak, dan diagonal berdasarkan petunjuk.
+10. Sentence Builder — tile RTL yang diacak, drag/reorder, beberapa ronde, dan analisis jabatan kata.
+
+Setiap game memiliki level 1–20. Level 1–5 Easy, 6–10 Normal, 11–15 Hard, dan 16–20 Expert. Level berikutnya terbuka setelah level aktif diselesaikan. +20 XP diberikan ketika setiap level selesai untuk pertama kali; mengulang level yang sudah selesai tidak memberi XP ganda.
 
 ## Jalankan di komputer
 
@@ -38,40 +60,37 @@ Akun demo hanya untuk pratinjau lokal. Data demo tidak dibagikan antarpengguna/p
 
 ## Mengaktifkan Supabase
 
-1. Buat project di https://supabase.com.
+1. Buat project di Supabase.
 2. Buka SQL Editor dan jalankan seluruh isi `supabase/schema.sql`.
-3. Salin `.env.example` menjadi `.env`.
-4. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` dari Project Settings > API.
+3. Buat file `.env`.
+4. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
 5. Jalankan ulang `npm run dev`.
 6. Buat akun murid dari halaman daftar.
-7. Untuk akun guru, buat akun terlebih dahulu, lalu promosikan role-nya melalui SQL Editor:
+7. Untuk akun guru, buat akun terlebih dahulu, lalu promosikan role melalui SQL Editor sesuai petunjuk pada `supabase/schema.sql`.
 
-```sql
-update public.profiles set role = 'teacher'
-where id = 'UUID_AKUN_GURU';
-```
+Jangan pernah menaruh `service_role` key di frontend. Gunakan hanya anon/publishable key.
 
-Jangan pernah menaruh `service_role` key di frontend. Gunakan hanya anon/publishable key. Kebijakan RLS membatasi murid ke progres miliknya sendiri dan mengizinkan guru membaca progres murid.
+## Catatan kaidah
 
-### Catatan sinkronisasi
+- Kana wa Akhawatuha: isim Kana marfu' dan khabar Kana manshub.
+- Inna wa Akhawatuha: isim Inna manshub dan khabar Inna marfu'.
 
-Saat Supabase aktif, progres murid disinkronkan ke tabel `student_progress`. Dashboard guru berlangganan perubahan tabel tersebut melalui Supabase Realtime. Data progres yang tersimpan di browser juga tetap digunakan sebagai cache. Saat login dari perangkat lain, data cloud akan dimuat.
+Materi tetap perlu dicocokkan dengan PDF An-Nahwu Al-Wadhih sebelum publikasi akademik.
 
-## Deploy ke GitHub dan Vercel
 
-1. Buat repository GitHub baru.
-2. Ekstrak ZIP ini, lalu unggah seluruh isi folder proyek ke repository (file `package.json` harus berada di root repository).
-3. Di Vercel pilih **Add New > Project**, lalu impor repository GitHub.
-4. Framework preset: Vite. Build command: `npm run build`. Output directory: `dist`.
-5. Jika memakai Supabase, tambahkan Environment Variables `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY` pada Project Settings Vercel.
-6. Klik Deploy.
+## Istima V6 deployment verification
+After uploading this ZIP, confirm the GitHub `src/Istima.tsx` file contains the text `ANALISIS JAWABAN`. If the live page still shows `Jawaban sudah dikunci`, Vercel is serving an older deployment or a different Root Directory/branch. In V6, that lock-note text is not part of the Istima component.
 
-`vercel.json` sudah disertakan untuk mengarahkan rute aplikasi kembali ke `index.html`.
 
-## Batasan yang perlu diketahui
+## V7 deployment note (important)
+This ZIP deliberately contains two synchronized copies:
+- Project root files (`src/`, `package.json`, `index.html`, etc.)
+- The same current project under `al-lughah-explorer/`
 
-- Web Speech API bergantung pada dukungan browser dan ketersediaan suara Arab di perangkat. TTS browser bukan penilaian pelafalan.
-- Rekaman Kalam saat ini diproses di browser dan tidak diunggah ke server. Penilaian otomatis/pengiriman ke guru memerlukan layanan tambahan dan penyimpanan audio.
-- Soal disediakan sebagai bank awal untuk demonstrasi dan perlu ditinjau guru bahasa Arab sebelum digunakan sebagai asesmen resmi.
-- XP dan jawaban pada implementasi awal divalidasi di sisi aplikasi. Untuk penggunaan berisiko tinggi atau ujian resmi, pindahkan evaluasi skor ke fungsi backend/database yang tervalidasi agar tidak dapat dimanipulasi melalui browser.
-- Pengaturan role guru dilakukan administrator. Jangan membuka pendaftaran role guru untuk publik.
+The GitHub repository currently contains both locations, and the Vercel project has previously been configured with Root Directory `al-lughah-explorer`. Extract this ZIP at the repository root and allow it to overwrite both copies. This ensures Vercel builds the corrected nested copy even if Root Directory remains `al-lughah-explorer`.
+
+## Quiz feedback behavior
+- Correct response: displays a correct status and the question's explanation.
+- Incorrect response: displays the correct option and the question's explanation.
+- Distractor options are not individually analyzed.
+- The answer remains one-attempt-only; no visible "jawaban terkunci" message is shown.
