@@ -131,7 +131,7 @@ body,.app-shell{background:#f1faff}
 .atlas-hero:after{content:"";position:absolute;width:360px;height:360px;right:100px;top:-270px;border:1px solid #ffffff3a;border-radius:50%;box-shadow:0 0 0 38px #ffffff0b,0 0 0 80px #ffffff08}
 .atlas-kicker{font-size:8px;letter-spacing:1.7px;font-weight:900;color:#d9f7ff}.atlas-hero h1{font-size:36px;margin:9px 0 6px;color:#fff;letter-spacing:-1px}.atlas-hero h1 span{color:#d6f8ff}.atlas-hero p{max-width:620px;color:#e1f7ff;font-size:11px;line-height:1.7;margin:0}.atlas-hero-meta{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;color:#eafaff;font-size:9px;font-weight:800}.atlas-hero-art{height:150px;position:relative;z-index:1;display:flex;align-items:center;justify-content:center}.atlas-hero-art .nouri-svg{width:165px;height:155px;filter:drop-shadow(0 12px 15px #004b8055);animation:nouriFloat 4s ease-in-out infinite}.atlas-map-bubble{position:absolute;right:0;top:4px;padding:8px 11px;background:#fff;color:#2176a3;border-radius:12px 12px 2px 12px;font-size:9px;font-weight:900;transform:rotate(3deg)}
 .atlas-progress-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 14px;background:#fff;padding:15px 18px;border:1px solid #dceef8;border-radius:15px}.atlas-progress-row b,.atlas-progress-row small{display:block}.atlas-progress-row b{font-size:11px;color:#245b80}.atlas-progress-row small{font-size:9px;color:#8aa5b7;margin-top:3px}.atlas-progress-number{font-size:20px;color:#128cc7;font-weight:900}.atlas-progress-track{grid-column:1/-1;margin-top:7px}
-.atlas-chapter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.atlas-chapter{--chapter-bg:#e5f7ff;position:relative;overflow:hidden;background:#fff;border:1px solid #d8edf8;border-radius:19px;padding:17px;box-shadow:0 8px 23px #2c83b50b;transition:.2s}.atlas-chapter:hover{transform:translateY(-3px);box-shadow:0 13px 27px #2c83b51b}.atlas-violet{--chapter-bg:#eee9ff}.atlas-cyan{--chapter-bg:#ddfaff}.atlas-orange{--chapter-bg:#fff0df}.atlas-green{--chapter-bg:#e4f8eb}.atlas-pink{--chapter-bg:#ffedf5}.atlas-purple{--chapter-bg:#f0eaff}.atlas-yellow{--chapter-bg:#fff7d9}
+.atlas-chapter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.atlas-chapter{--chapter-bg:#e5f7ff;position:relative;overflow:hidden;background:#fff;border:1px solid #d8edf8;border-radius:19px;padding:17px;box-shadow:0 8px 23px #2c83b50b;transition:.2s}.atlas-chapter:hover{transform:translateY(-3px);box-shadow:0 13px 27px #2c83b51b}.atlas-violet{--chapter-bg:#eee9ff}.atlas-cyan{--chapter-bg:#ddfaff}.atlas-orange{--chapter-bg:#fff0df}.atlas-green{--chapter-bg:#e4f8eb}.atlas-pink{--chapter-bg:#ffedf5}.atlas-purple{--chapter-bg:#f0eaff}.atlas-yellow{--chapter-bg:#fff7d9}
 .atlas-chapter-top{display:flex;align-items:center;justify-content:space-between;gap:5px}.atlas-chapter-number{font-size:8px;font-weight:900;letter-spacing:1.2px;color:#7199b2}.atlas-state{font-size:7px;font-weight:900;letter-spacing:.5px;color:#8da6b8;background:#f1f7fa;padding:6px 8px;border-radius:99px}.atlas-state.done{background:#e5f9ee;color:#299866}.atlas-chapter-icon{width:49px;height:49px;border-radius:15px;background:var(--chapter-bg);display:grid;place-items:center;font-size:26px;margin:16px 0 11px}.atlas-chapter h3{font-size:15px;color:#174c75;margin:0 0 5px}.atlas-chapter-arabic{font-size:17px;color:#158ac2;min-height:29px}.atlas-chapter>p{font-size:10px;line-height:1.55;color:#819bad;min-height:31px;margin:8px 0 12px}.atlas-chapter-footer{display:flex;flex-wrap:wrap;gap:10px;padding:9px 0;border-top:1px solid #edf4f8;color:#7194aa;font-size:8px;font-weight:800}.atlas-card-actions{display:flex;gap:7px;margin-top:7px}.atlas-start{flex:1;border:0;border-radius:10px;padding:10px;background:linear-gradient(100deg,#0c91cb,#3988e5);color:white;font-size:9px;font-weight:900;display:flex;justify-content:center;align-items:center;gap:7px}.atlas-restart{width:37px;border:1px solid #d8edf8;border-radius:10px;background:#f5fbff;color:#2689bd;display:grid;place-items:center}.atlas-locked{background:repeating-linear-gradient(135deg,#f8fbfd,#f8fbfd 10px,#f2f7fa 10px,#f2f7fa 20px);opacity:.8}.atlas-locked .atlas-chapter-icon{background:#e8eef2}.atlas-state.locked{background:#e9eff3;color:#8b9eab}.atlas-locked-btn{width:100%;border:1px dashed #cbdbe5;border-radius:10px;padding:10px;background:#f5f8fa;color:#9aaebb;font-size:9px;font-weight:800}.atlas-note{display:flex;align-items:center;gap:12px;background:#e7f7ff;border:1px solid #cceeff;border-radius:14px;padding:13px 16px;color:#3c7698}.atlas-note>span{font-size:22px}.atlas-note p{font-size:10px;line-height:1.6;margin:0}.atlas-note b{color:#166b9b}
 .quiz-card-new{max-width:900px;margin:0 auto 28px;border-radius:23px;padding:clamp(20px,3vw,32px);border:1px solid #d9edf8;box-shadow:0 14px 35px #287db511;background:#fff}
 .quiz-question-label{font-size:8px;letter-spacing:1.8px;font-weight:900;color:#319acb;margin-top:23px}.quiz-card-new h2{font-size:20px;line-height:1.55;color:#184f77;margin:8px 0 12px}.quiz-card-new .question-arabic{padding:18px;border-radius:15px;background:#edf9ff;border:1px solid #d7f0fc;font-size:26px;text-align:center;color:#087fbd;margin-bottom:18px}
@@ -340,3 +340,94 @@ body,.app-shell{background:#f1faff}
 .quiz-guidance-note{margin-top:12px;padding:10px 13px;border-radius:12px;background:#eff8ff;color:#64849a;font-size:12px;line-height:1.55}
 .answer-feedback.bad{border-color:#f4d1cb}
 .answer-feedback.bad .feedback-icon{background:#fff0ed;color:#c65d4f}
+
+
+/* ===== V8: Qira'ah chapter deepening and quiz map layout ===== */
+.atlas-hero h1{max-width:760px}
+.atlas-read-link{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:transparent;color:#2388b9;font-size:9px;font-weight:900;padding:9px 4px 1px;cursor:pointer}
+.atlas-read-link:hover{color:#075f91;text-decoration:underline}
+.qiraah-page{display:flex;flex-direction:column;gap:16px}
+.qiraah-hero{display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:18px;position:relative;overflow:hidden;padding:25px 30px;border-radius:23px;background:linear-gradient(115deg,#0d82bd,#21b4d9 58%,#7187e8);color:#fff;box-shadow:0 14px 32px #128bc526}
+.qiraah-hero:after{content:"";position:absolute;width:320px;height:320px;right:95px;top:-250px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 35px #ffffff0b,0 0 0 70px #ffffff08}
+.qiraah-hero-copy,.qiraah-hero-art{position:relative;z-index:1}
+.qiraah-kicker,.qiraah-step{display:block;font-size:8px;letter-spacing:1.5px;font-weight:900;color:#d8f7ff}
+.qiraah-hero h1{font-size:30px;line-height:1.2;letter-spacing:-.8px;color:#fff;margin:10px 0 8px}
+.qiraah-hero h1 span{color:#d9f7ff}
+.qiraah-hero-copy>p{max-width:700px;font-size:11px;line-height:1.75;color:#e8faff;margin:0}
+.qiraah-hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.qiraah-hero-meta span{padding:7px 10px;border-radius:99px;background:#ffffff20;border:1px solid #ffffff2a;font-size:8px;font-weight:800;color:#f1fcff}
+.qiraah-hero-art{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+.qiraah-hero-icon{width:100px;height:100px;display:grid;place-items:center;border-radius:29px;background:#ffffff22;border:1px solid #ffffff55;box-shadow:0 12px 24px #004b8030;font-size:48px;transform:rotate(5deg)}
+.qiraah-hero-art>span{font-family:serif;font-size:19px;color:#fff;direction:rtl}
+.qiraah-reading-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.75fr);gap:14px;align-items:stretch}
+.qiraah-reading-card,.qiraah-focus-card,.qiraah-example-card,.qiraah-takeaway-card{background:#fff;border:1px solid #dceef8;border-radius:19px;padding:19px;box-shadow:0 8px 22px #277cb20a;min-width:0}
+.qiraah-card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.qiraah-card-heading h2{font-family:serif;font-size:21px;color:#17648e;margin:7px 0 3px}
+.qiraah-card-heading p{font-size:10px;line-height:1.6;color:#819bad;margin:0}
+.qiraah-step{color:#2b9ac8}
+.qiraah-audio-btn{display:flex;align-items:center;gap:6px;flex:0 0 auto;border:1px solid #ccebf8;border-radius:10px;padding:9px 11px;background:#f0faff;color:#1688bd;font-size:9px;font-weight:900;cursor:pointer}
+.qiraah-passage{margin-top:17px;padding:20px 18px;border-radius:15px;border:1px solid #d9effa;background:linear-gradient(135deg,#effaff,#f8fcff);color:#126f9e;font-size:25px;line-height:2.05;text-align:center}
+.qiraah-translation{margin-top:13px;padding:12px 14px;border-radius:12px;background:#f8fbfd}
+.qiraah-translation span{font-size:7px;letter-spacing:1.3px;font-weight:900;color:#8ba6b8}
+.qiraah-translation p{font-size:11px;line-height:1.7;color:#54758c;margin:5px 0 0}
+.qiraah-focus-card{display:flex;flex-direction:column;align-items:flex-start}
+.qiraah-focus-card>.qiraah-step{color:#2996c4}
+.qiraah-focus-icon{width:45px;height:45px;margin:14px 0 9px;display:grid;place-items:center;border-radius:14px;background:#e8f7ff;font-size:25px}
+.qiraah-focus-card h2{font-size:17px;color:#174c75;margin:0 0 7px}
+.qiraah-focus-arabic{font-size:18px;color:#158ac2;margin:0 0 10px}
+.qiraah-focus-card>p{font-size:10px;line-height:1.7;color:#7895a9;margin:0}
+.qiraah-focus-pill{display:flex;align-items:center;gap:6px;margin-top:auto;padding:8px 10px;border-radius:10px;background:#eef9ff;color:#1888b9;font-size:8px;font-weight:900}
+.qiraah-analysis-section{display:flex;flex-direction:column;gap:13px}
+.qiraah-section-heading{display:flex;align-items:center;justify-content:space-between}
+.qiraah-section-heading h2,.qiraah-example-heading h2,.qiraah-takeaway-card h2{font-size:18px;color:#174c75;margin:5px 0 3px;letter-spacing:-.3px}
+.qiraah-section-heading p{font-size:10px;color:#819bad;margin:0}
+.qiraah-heading-mark{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#fff4d9;color:#e3a82c;font-size:23px}
+.qiraah-analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qiraah-analysis-card{position:relative;min-width:0;padding:16px 16px 15px 54px;border:1px solid #dceef8;border-radius:16px;background:#fff;box-shadow:0 7px 18px #277cb208}
+.qiraah-analysis-number{position:absolute;left:15px;top:15px;width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#e8f7ff;color:#1689bd;font-size:9px;font-weight:900}
+.qiraah-analysis-card h3{font-size:12px;color:#1b5c83;margin:1px 0 6px}
+.qiraah-analysis-card p{font-size:10px;line-height:1.75;color:#7895a9;margin:0}
+.qiraah-example-card{background:linear-gradient(120deg,#fff,#f2fbff)}
+.qiraah-example-heading h2{margin-top:6px}
+.qiraah-example-content{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:16px;align-items:center;margin-top:12px}
+.qiraah-example-arabic{padding:17px 12px;border-radius:13px;background:#e8f7ff;color:#087fbd;text-align:center;font-size:24px;line-height:1.8}
+.qiraah-example-content p{font-size:10px;line-height:1.8;color:#67869a;margin:0}
+.qiraah-takeaway-card{display:grid;grid-template-columns:.7fr 1.3fr;gap:18px;align-items:center}
+.qiraah-takeaway-card h2{font-size:16px}
+.qiraah-takeaway-list{display:grid;gap:8px}
+.qiraah-takeaway-item{display:flex;align-items:flex-start;gap:9px}
+.qiraah-takeaway-item>span{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:7px;background:#e8f8ef;color:#299765}
+.qiraah-takeaway-item p{font-size:10px;line-height:1.6;color:#66869a;margin:2px 0 0}
+.qiraah-quiz-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 21px;border:1px solid #cfeafa;border-radius:18px;background:linear-gradient(110deg,#eaf8ff,#f4f4ff)}
+.qiraah-quiz-cta>div>span{font-size:7px;letter-spacing:1.5px;color:#2994c8;font-weight:900}
+.qiraah-quiz-cta h2{font-size:16px;color:#174c75;margin:5px 0}
+.qiraah-quiz-cta p{font-size:10px;color:#7895a9;margin:0}
+.qiraah-quiz-cta .btn{white-space:nowrap}
+@media(max-width:1100px){
+ .atlas-chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qiraah-reading-layout{grid-template-columns:1fr}
+ .qiraah-focus-card{display:grid;grid-template-columns:55px 1fr;column-gap:12px;align-items:center}
+ .qiraah-focus-card>.qiraah-step{grid-column:1/-1}
+ .qiraah-focus-icon{grid-row:2/5;margin:8px 0}
+ .qiraah-focus-card h2,.qiraah-focus-arabic,.qiraah-focus-card>p,.qiraah-focus-pill{grid-column:2}
+ .qiraah-focus-card h2{align-self:end}
+ .qiraah-focus-pill{margin-top:7px;justify-self:start}
+}
+@media(max-width:760px){
+ .atlas-chapter-grid{grid-template-columns:1fr}
+ .qiraah-hero{grid-template-columns:1fr;padding:20px}
+ .qiraah-hero h1{font-size:25px}
+ .qiraah-hero-art{flex-direction:row;justify-content:flex-start}
+ .qiraah-hero-icon{width:65px;height:65px;font-size:32px;border-radius:19px}
+ .qiraah-hero-art>span{font-size:16px}
+ .qiraah-card-heading{flex-direction:column}
+ .qiraah-passage{font-size:20px;padding:16px 11px}
+ .qiraah-analysis-grid{grid-template-columns:1fr}
+ .qiraah-example-content{grid-template-columns:1fr}
+ .qiraah-takeaway-card{grid-template-columns:1fr}
+ .qiraah-quiz-cta{flex-direction:column;align-items:stretch}
+ .qiraah-quiz-cta .btn{justify-content:center}
+ .qiraah-reading-card,.qiraah-focus-card,.qiraah-example-card,.qiraah-takeaway-card{padding:15px}
+ .qiraah-focus-card{grid-template-columns:45px 1fr}
+ .qiraah-focus-icon{width:42px;height:42px}
+}

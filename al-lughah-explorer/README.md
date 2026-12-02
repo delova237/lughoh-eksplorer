@@ -94,3 +94,13 @@ The GitHub repository currently contains both locations, and the Vercel project 
 - Incorrect response: displays the correct option and the question's explanation.
 - Distractor options are not individually analyzed.
 - The answer remains one-attempt-only; no visible "jawaban terkunci" message is shown.
+
+
+## V8 — Peta Kuis and Qira'ah chapter deepening
+- Renamed the Learning Atlas navigation/page to **Peta Kuis Nahwu**.
+- Desktop chapter cards use a four-column grid: Bab I–IV in the first row and Bab V–VIII in the second row.
+- Homepage review-card action **Buka bab ini** opens a dedicated **Qira'ah** page instead of the quiz map.
+- Qira'ah includes an Arabic reading passage with harakat, Indonesian translation, focused kaidah analysis, a worked example, and key takeaways for each of the eight chapters.
+- The Qira'ah page includes a browser text-to-speech control and a clear **Mulai Kuis Bab** action.
+- The Peta Kuis chapter cards also include a link to revisit the chapter's Qira'ah material.
+- Existing quiz questions, answers, progress schema, XP, Supabase synchronization, Istima, Kalam, and Mini Games are preserved.
