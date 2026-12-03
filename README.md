@@ -131,3 +131,12 @@ See `docs/V18-FULLSCREEN-BOARD-EXPLORER.md` for the current fullscreen behavior 
 - Papan 81 petak tetap interaktif, tetapi visual diperbarui mengikuti referensi: petak toska/krem membulat, latar taman cerah, ular SVG berwarna dengan bentuk melengkung dan wajah ramah, serta tangga kayu dengan anak tangga rapi.
 - Mekanik, nomor petak, giliran, kuis sebelum dadu, pemain 1–4, Bot AI, dan reward +20 XP dipertahankan.
 - Lihat `docs/V21-SNAKES-BOARD-ILLUSTRATION.md`.
+
+
+## V23 — MENU BELAJAR & BEDAH MATERI
+
+- Menambahkan menu langsung **Bedah Materi** berisi indeks delapan bab Nahwu dan halaman detail tiap bab.
+- Urutan menu murid: Beranda, Bedah Materi, Peta Kuis, Istima, Mini Games.
+- Hover menu berwarna biru muda dengan transisi dan fokus keyboard.
+- Menghapus istilah lama Pendalaman Materi dari tautan dan judul utama.
+- Perpindahan antarbagian dilakukan melalui menu; tombol latihan pada detail materi tetap menjadi aksi opsional, bukan alur Next berantai.

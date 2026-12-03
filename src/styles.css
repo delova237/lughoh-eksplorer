@@ -1345,3 +1345,116 @@ body,.app-shell{background:#f1faff}
 .mg-explorer-v22-tile .voxel-player-leg.left { left:25%; }
 .mg-explorer-v22-tile .voxel-player-leg.right { right:25%; }
 .mg-explorer-v22-tile:disabled { opacity:1; cursor:default; }
+
+
+/* V23 — direct learning navigation, soft blue hover, and Bedah Materi hub */
+.nav-link {
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.nav-link:hover:not(.active) {
+  background: #eaf5ff;
+  color: #236bb8;
+  box-shadow: inset 3px 0 0 #83c5f2;
+  transform: translateX(2px);
+}
+.nav-link:hover:not(.active) svg { color: #347fc6; }
+.nav-link.active {
+  background: #e4f1ff;
+  color: #1f65b2;
+  box-shadow: inset 3px 0 0 #4b9de2;
+}
+.nav-link:focus-visible {
+  outline: 3px solid #9dd2f7;
+  outline-offset: 2px;
+}
+.qiraah-hub-page { display:flex; flex-direction:column; gap:22px; }
+.qiraah-hub-hero {
+  display:grid; grid-template-columns:minmax(0,1fr) 190px; align-items:center; gap:20px;
+  position:relative; overflow:hidden; padding:27px 30px; border-radius:23px;
+  background:linear-gradient(115deg,#e8f5ff 0%,#eff9ff 56%,#f0efff 100%);
+  border:1px solid #d8ebfa; box-shadow:0 12px 28px #397db20c;
+}
+.qiraah-hub-copy { position:relative; z-index:1; }
+.qiraah-hub-hero .qiraah-kicker { color:#438fbd; }
+.qiraah-hub-hero h1 { margin:10px 0 8px; color:#1e4167; font-size:clamp(27px,3vw,36px); letter-spacing:-1px; }
+.qiraah-hub-hero h1 span { color:#258bc2; }
+.qiraah-hub-hero p { max-width:760px; margin:0; color:#64829d; font-size:12px; line-height:1.8; }
+.qiraah-hub-meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.qiraah-hub-meta span { padding:7px 10px; border:1px solid #d3e8f7; border-radius:999px; background:#ffffffb8; color:#4381aa; font-size:9px; font-weight:850; }
+.qiraah-hub-art { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
+.qiraah-hub-book {
+  width:112px; height:118px; display:grid; place-content:center; text-align:center; direction:rtl;
+  border:5px solid #fff; border-radius:15px 22px 22px 15px;
+  background:linear-gradient(145deg,#4a9dcc,#286eaa); color:#fff8df;
+  box-shadow:8px 9px 0 #d2e5f3, 0 14px 24px #2c6f9c25;
+  font-family:'Amiri',serif; font-size:23px; line-height:1.35; transform:rotate(5deg);
+}
+.qiraah-hub-art>span { color:#4d8cb2; font-family:'Amiri',serif; font-size:19px; direction:rtl; }
+.qiraah-hub-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.qiraah-hub-heading h2 { margin:5px 0 3px; color:#21476b; font-size:21px; }
+.qiraah-hub-heading p { margin:0; color:#8196a9; font-size:11px; line-height:1.6; }
+.qiraah-hub-count { flex:0 0 auto; padding:9px 12px; border-radius:11px; background:#eaf5ff; color:#3b83b9; font-size:10px; font-weight:950; }
+.qiraah-hub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.qiraah-hub-card {
+  min-width:0; padding:17px; border:1px solid #e0edf6; border-radius:17px; background:#fff;
+  box-shadow:0 7px 18px #2b6b9908; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.qiraah-hub-card:hover { transform:translateY(-3px); border-color:#b9dcf3; box-shadow:0 13px 25px #2b6b9912; }
+.qiraah-hub-card-top { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#91a5b7; font-size:9px; font-weight:900; letter-spacing:1px; }
+.qiraah-hub-card-icon { width:39px; height:39px; display:grid; place-items:center; border-radius:12px; background:#eef7ff; font-size:21px; }
+.qiraah-hub-card h3 { margin:12px 0 5px; color:#284c6d; font-size:15px; }
+.qiraah-hub-arabic { display:inline-block; max-width:100%; padding:5px 10px; border-radius:9px; background:#f0f8ff; color:#287daf; font-size:19px; }
+.qiraah-hub-card>p { min-height:42px; margin:10px 0 13px; color:#7a91a5; font-size:10px; line-height:1.7; }
+.qiraah-hub-card-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:11px; border-top:1px solid #edf3f7; }
+.qiraah-hub-card-footer>span { display:flex; align-items:center; gap:5px; color:#91a4b4; font-size:9px; font-weight:800; }
+.qiraah-hub-card-footer button {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 10px;
+  border:1px solid #cfe5f5; border-radius:9px; background:#f1f8ff; color:#267ab5;
+  font-size:9px; font-weight:900; cursor:pointer; transition:background .18s ease, transform .18s ease;
+}
+.qiraah-hub-card-footer button:hover { background:#e1f1ff; transform:translateY(-1px); }
+.qiraah-quiz-cta>div>span { color:#3b91c3; }
+@media(max-width:760px) {
+  .qiraah-hub-hero { grid-template-columns:1fr; padding:21px; }
+  .qiraah-hub-art { flex-direction:row; justify-content:flex-start; }
+  .qiraah-hub-book { width:65px; height:69px; border-width:3px; border-radius:10px 14px 14px 10px; font-size:14px; box-shadow:5px 6px 0 #d2e5f3,0 9px 15px #2c6f9c20; }
+  .qiraah-hub-art>span { font-size:16px; }
+  .qiraah-hub-grid { grid-template-columns:1fr; }
+  .qiraah-hub-heading { align-items:flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-link, .qiraah-hub-card, .qiraah-hub-card-footer button { transition:none; }
+}
+
+
+/* V24 — consistent, visible MENU BELAJAR hover and menu-led page flow */
+.sidebar .nav-link {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.sidebar .nav-link:hover {
+  background: #e8f4ff;
+  color: #1f69b3;
+  box-shadow: inset 3px 0 0 #78bdeb;
+  transform: translateX(2px);
+}
+.sidebar .nav-link:hover svg { color: #287fc4; }
+.sidebar .nav-link.active {
+  background: linear-gradient(100deg, #dcefff 0%, #edf7ff 100%);
+  color: #1e68ad;
+  box-shadow: inset 3px 0 0 #4a9ddd;
+}
+.sidebar .nav-link.active:hover {
+  background: linear-gradient(100deg, #cce8ff 0%, #e6f4ff 100%);
+  box-shadow: inset 3px 0 0 #2688cf, 0 4px 12px #398ac51a;
+  transform: translateX(2px);
+}
+.sidebar .nav-link:focus-visible {
+  outline: 3px solid #9dd2f7;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .nav-link { transition: none; }
+}
