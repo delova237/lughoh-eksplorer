@@ -106,3 +106,14 @@ The V17 implementation uses deterministic per-game/per-level content so question
 
 # V19 revision note
 Ular Tangga Arab is one pastel 81-tile board, no game levels; Explorer Map has three progressively unlocked voxel worlds. See `docs/V19-PASTEL-BOARD-AND-THREE-EXPLORER-WORLDS.md`.
+
+## V20 — Ikon, Nouri, autentikasi guru, dan dashboard pemantauan
+- Ikon guru dan murid menggunakan ilustrasi SVG yang berbeda secara bentuk, atribut, dan warna.
+- Logo header/sidebar/login/modal dan favicon diselaraskan dengan simbol maskot Nouri.
+- Login guru menggunakan email dan password saja, tanpa PIN. Password akun guru yang diminta adalah `lovacantik`; Supabase Auth memvalidasi kredensial dan role `teacher` pada profil.
+- Pendaftaran guru mandiri tidak dibuka. Akun guru yang sudah dibuat bisa login kembali dengan email/password.
+- Demo account bersifat sesi sementara, tidak menulis user/progres ke localStorage atau database; data contoh dashboard diberi label simulasi dan bukan daftar resmi.
+- Dashboard Guru hanya berisi pemantauan daftar murid, aktivitas, progres Nahwu/Istima, XP, dan riwayat materi/game. Menu kuis dan Mini Games tidak ditampilkan untuk guru.
+- Tambahan migrasi `supabase/migrations/20261203_teacher_dashboard.sql` untuk kolom email, backfill akun lama, trigger profil, dan Realtime.
+- Validasi V20: TSX transpilation passed; focused strict TypeScript check passed with temporary declarations; CSS brace balance passed. Full Vite build/browser playtest not verified because `npm install` timed out.
+- Catatan: password bersama `lovacantik` tetap perlu diatur pada Supabase Auth. Untuk produksi yang lebih aman, gunakan password unik per guru dan jangan jadikan pemeriksaan password di browser sebagai otorisasi; role tetap diverifikasi oleh Supabase.

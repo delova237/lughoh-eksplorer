@@ -117,3 +117,17 @@ See `docs/V18-FULLSCREEN-BOARD-EXPLORER.md` for the current fullscreen behavior 
 - Ular Tangga Arab: single 81-tile 9×9 pastel board, 1–4 named players, solo Bot AI, quiz-before-dice turn rule, ladder/snake effects, centered trophy celebration.
 - Explorer Map: three locked/unlocked voxel worlds (Easy home-to-school, Medium school-to-library/market, Hard city complex), with connected routes, fog reveal, collectible vocabulary, keyboard and touch joystick controls.
 - See `docs/V19-PASTEL-BOARD-AND-THREE-EXPLORER-WORLDS.md` for implementation and validation details.
+
+## V20 — Identitas, autentikasi, dan Dashboard Guru
+- Ikon Guru dan Murid kini berupa ilustrasi SVG berbeda: guru dewasa berkacamata/berkopiah membawa buku; murid lebih muda berseragam membawa buku/tas.
+- Logo sidebar, logo login, logo modal, dan favicon menggunakan ikon Nouri yang selaras.
+- Login guru menggunakan email + password saja (tanpa PIN), dengan role `teacher` yang diverifikasi dari profil Supabase. Password akun guru yang ditetapkan adalah `lovacantik` dan harus diatur pada akun melalui Supabase Auth.
+- Pendaftaran mandiri guru ditutup. Akun guru yang sudah dibuat dapat langsung login tanpa mendaftar ulang.
+- Demo guru/murid tanpa Supabase hanya berlaku selama sesi, tidak disimpan ke localStorage, dan tidak menulis progres ke database. Data contoh di dashboard demo diberi label simulasi dan bukan daftar murid resmi.
+- Dashboard Guru hanya menampilkan pemantauan: jumlah murid, aktivitas 7 hari, total XP, progres Nahwu/Istima, dan riwayat penyelesaian materi/game. Navigasi kuis dan Mini Games disembunyikan untuk guru.
+- Jalankan `supabase/migrations/20261203_teacher_dashboard.sql` pada SQL Editor agar kolom email profil dan pemantauan murid berjalan. Lihat `docs/V20-TEACHER-AUTH-AND-DASHBOARD.md` untuk langkah konfigurasi akun guru dan batasan keamanan.
+
+## V21 — Visual Ular Tangga Arab
+- Papan 81 petak tetap interaktif, tetapi visual diperbarui mengikuti referensi: petak toska/krem membulat, latar taman cerah, ular SVG berwarna dengan bentuk melengkung dan wajah ramah, serta tangga kayu dengan anak tangga rapi.
+- Mekanik, nomor petak, giliran, kuis sebelum dadu, pemain 1–4, Bot AI, dan reward +20 XP dipertahankan.
+- Lihat `docs/V21-SNAKES-BOARD-ILLUSTRATION.md`.
