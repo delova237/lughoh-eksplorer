@@ -841,41 +841,7 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
       <circle cx={p.x+ox} cy={p.y+oy} r=".55" className="ladder-cap"/><circle cx={q.x-ox} cy={q.y-oy} r=".55" className="ladder-cap"/>
      </g>
     })}
-    {Object.entries(snakes).map(([a,b],i)=>{
-     const p=boardPoint(Number(a)),q=boardPoint(b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
-     const side=i%2===0?1:-1,amp=Math.min(4.25,Math.max(2.75,len*.13)),phase=i%2?Math.PI*.22:0;
-     const start={x:p.x+side*.08,y:p.y+1.05};
-     const c1={x:p.x+dx*.16+nx*amp*side,y:p.y+dy*.16+ny*amp*side};
-     const c2={x:p.x+dx*.27+nx*amp*side,y:p.y+dy*.27+ny*amp*side};
-     const a1={x:p.x+dx*.38,y:p.y+dy*.38};
-     const c3={x:p.x+dx*.49-nx*amp*side,y:p.y+dy*.49-ny*amp*side};
-     const c4={x:p.x+dx*.60-nx*amp*side,y:p.y+dy*.60-ny*amp*side};
-     const a2={x:p.x+dx*.70,y:p.y+dy*.70};
-     const c5={x:p.x+dx*.81+nx*amp*.62*side,y:p.y+dy*.81+ny*amp*.62*side};
-     const c6={x:p.x+dx*.91+nx*amp*.62*side,y:p.y+dy*.91+ny*amp*.62*side};
-     const d=`M${start.x},${start.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${a1.x},${a1.y} S${c4.x},${c4.y} ${a2.x},${a2.y} S${c6.x},${c6.y} ${q.x},${q.y}`;
-     const theme=snakeThemes[i%snakeThemes.length],faceDir=side;
-     const spots=[.23,.48,.73].map((t,j)=>({x:p.x+dx*t+nx*Math.sin(t*Math.PI*2.5+phase)*amp*side,y:p.y+dy*t+ny*Math.sin(t*Math.PI*2.5+phase)*amp*side}));
-     return <g key={`snake-${a}`} className="mg-snake81-snake" filter="url(#snakeSoftShadow)">
-      <path className="snake-shadow" d={d}/>
-      <path className="snake-outline" d={d}/>
-      <path className="snake-body" d={d} style={{stroke:theme.body}}/>
-      <path className="snake-belly" d={d} style={{stroke:theme.belly}}/>
-      <path className="snake-gloss" d={d} style={{stroke:theme.shine}}/>
-      {spots.map((spot,j)=><circle key={j} className="snake-spot" cx={spot.x} cy={spot.y} r={j===1?.25:.2} style={{fill:theme.spot}}/>)}
-      <path className="snake-tail" d={`M${q.x-nx*.35},${q.y-ny*.35} Q${q.x},${q.y+.08} ${q.x+nx*.35},${q.y+ny*.35}`} />
-      <g className="snake-classic-face" transform={`translate(${p.x} ${p.y-.12}) scale(${faceDir},1)`}>
-       <ellipse className="snake-head" cx="0" cy="0" rx="1.68" ry="1.2" style={{fill:theme.body,stroke:theme.edge}}/>
-       <ellipse className="snake-snout" cx=".92" cy=".24" rx=".72" ry=".46" style={{fill:theme.body,stroke:theme.edge}}/>
-       <circle className="snake-eye-white" cx=".4" cy="-.46" r=".38"/><circle className="snake-eye-white" cx="1.08" cy="-.3" r=".31"/>
-       <circle className="snake-pupil" cx=".47" cy="-.42" r=".18"/><circle className="snake-pupil" cx="1.14" cy="-.28" r=".15"/>
-       <circle className="snake-eye-glint" cx=".42" cy="-.49" r=".06"/><circle className="snake-eye-glint" cx="1.1" cy="-.34" r=".05"/>
-       <path className="snake-mouth" d="M.78,.62 Q1.16,.82 1.48,.57"/>
-       <path className="snake-tongue" d="M1.55,.61 l.48,.12 m-.2,-.05 l.16,-.22 m-.16,.22 l.18,.2"/>
-       <path className="snake-head-shine" d="M-1.05,-.82 Q-.45,-1.28 .12,-1.08"/>
-      </g>
-     </g>
-    })}
+    <image href="/snake-board-overlay.png" x="0" y="0" width="100" height="100" preserveAspectRatio="none" className="mg-snake-board-overlay" aria-hidden="true"/>
    </svg>
    {board.map(n=><div key={n} className={`mg-snake99-cell ${(Math.floor((n-1)/cols)+(n-1)%cols)%2?'alt':''} ${ladders[n]?'ladder':''} ${snakes[n]?'snake':''} ${n===81?'finish':''} ${n===1?'start':''}`}><small>{n}</small>{ladders[n]&&<span className="mg-snake81-tile-mark up">↑</span>}{snakes[n]&&<span className="mg-snake81-tile-mark down">↓</span>}{n===81&&<strong>🏆</strong>}<div>{activeTokens(n)}</div></div>)}
    </div>

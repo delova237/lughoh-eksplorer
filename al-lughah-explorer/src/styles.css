@@ -1565,3 +1565,12 @@ body,.app-shell{background:#f1faff}
 .mg-snake81-snake .snake-mouth { fill:none; stroke:#713e46; stroke-width:.16; stroke-linecap:round; }
 .mg-snake81-snake .snake-tongue { fill:none; stroke:#d83d59; stroke-width:.2; stroke-linecap:round; stroke-linejoin:round; }
 .mg-snake81-snake .snake-head-shine { fill:none; stroke:#ffffffbd; stroke-width:.24; stroke-linecap:round; }
+
+
+
+/* V28 — realistic classic snakes integrated into the 81-tile board */
+.mg-snake81-stage .mg-snake99-board > svg .mg-snake-board-overlay {
+  pointer-events: none;
+  opacity: 1;
+  filter: drop-shadow(0 1px 1.5px rgba(72, 48, 28, .16));
+}

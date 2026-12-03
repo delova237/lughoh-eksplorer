@@ -140,3 +140,7 @@ See `docs/V18-FULLSCREEN-BOARD-EXPLORER.md` for the current fullscreen behavior 
 - Hover menu berwarna biru muda dengan transisi dan fokus keyboard.
 - Menghapus istilah lama Pendalaman Materi dari tautan dan judul utama.
 - Perpindahan antarbagian dilakukan melalui menu; tombol latihan pada detail materi tetap menjadi aksi opsional, bukan alur Next berantai.
+
+
+## Revisi V28 — Ular Tangga
+Ilustrasi ular klasik bersisik telah diintegrasikan langsung ke papan 81 petak menggunakan overlay PNG transparan (`public/snake-board-overlay.png`). Kepala dan ekor setiap ular disejajarkan dengan petak awal/akhir; angka petak dan bidak tetap berada di lapisan atas.
