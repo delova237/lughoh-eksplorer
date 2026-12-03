@@ -162,7 +162,7 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
 
 function LevelPicker({game,progress,onSelect}:{game:GameMeta;progress:GameProgress;onSelect:(level:number)=>void}){
  const completed=new Set(progress.completedLevels)
- if(game.id==='map')return <div className="mg-map-level-picker"><div className="mg-map-picker-intro"><span>🗺️</span><div><small>EXPLORE THREE WORLDS</small><h3>Pilih peta petualangan</h3><p>Selesaikan satu dunia untuk membuka dunia berikutnya.</p></div></div><div className="mg-map-level-grid">{[{n:1,name:'Rumah ke Sekolah',difficulty:'EASY',emoji:'🏠',desc:'Kenali benda di rumah, jalan lingkungan, dan ruang kelas.'},{n:2,name:'Sekolah ke Pasar',difficulty:'MEDIUM',emoji:'🏫',desc:'Jelajahi perpustakaan, kios, dan jalur pasar.'},{n:3,name:'Kompleks Kota',difficulty:'HARD',emoji:'🏙️',desc:'Jelajahi rumah, masjid, pasar, taman, dan sekolah.'}].map(item=>{const locked=item.n>progress.unlockedLevel,done=completed.has(item.n);return <button key={item.n} disabled={locked} className={`mg-map-level-card ${locked?'locked':''} ${done?'done':''}`} onClick={()=>onSelect(item.n)}><div className="mg-map-level-art"><span>{item.emoji}</span><b>{locked?'🔒':done?'✓':`0${item.n}`}</b></div><div className="mg-map-level-copy"><small>{item.difficulty} {locked?'· TERKUNCI':done?'· SELESAI':'· TERBUKA'}</small><strong>{item.name}</strong><p>{item.desc}</p></div><span className="mg-map-level-cta">{locked?'Selesaikan peta sebelumnya':done?'Mainkan lagi':'Jelajahi peta'} <ArrowRight size={14}/></span></button>})}</div><div className="mg-map-picker-progress"><b>{completed.size}/3 peta selesai</b><span>Setiap peta selesai memberikan +20 XP pertama kali.</span></div></div>
+ if(game.id==='map')return <div className="mg-map-level-picker"><div className="mg-map-picker-intro"><span>🗺️</span><div><small>EXPLORE THREE WORLDS</small><h3>Pilih peta petualangan</h3><p>Selesaikan satu dunia untuk membuka dunia berikutnya.</p></div></div><div className="mg-map-level-grid">{[{n:1,name:'Rumah ke Sekolah',difficulty:'EASY',emoji:'🏠',desc:'Kenali benda di rumah, jalan lingkungan, dan ruang kelas.'},{n:2,name:'Sekolah ke Pasar',difficulty:'MEDIUM',emoji:'🏫',desc:'Jelajahi perpustakaan, kios, dan jalur pasar.'},{n:3,name:'Kompleks Kota',difficulty:'HARD',emoji:'🏙️',desc:'Jelajahi rumah, masjid, pasar, taman, dan sekolah.'}].map(item=>{const locked=item.n>progress.unlockedLevel,done=completed.has(item.n);return <button key={item.n} disabled={locked} className={`mg-map-level-card ${locked?'locked':''} ${done?'done':''}`} onClick={()=>onSelect(item.n)}><div className="mg-map-level-art"><div className={`mg-map-voxel-scene scene-${item.n}`}><i className="voxel-cube grass">🌿</i><i className="voxel-cube house">🏠</i><i className="voxel-cube road">▦</i><i className="voxel-cube landmark">{item.n===1?'🏫':item.n===2?'🏪':'🕌'}</i></div><span>{item.emoji}</span><b>{locked?'🔒':done?'✓':`0${item.n}`}</b></div><div className="mg-map-level-copy"><small>{item.difficulty} {locked?'· TERKUNCI':done?'· SELESAI':'· TERBUKA'}</small><strong>{item.name}</strong><p>{item.desc}</p></div><span className="mg-map-level-cta">{locked?'Selesaikan peta sebelumnya':done?'Mainkan lagi':'Jelajahi peta'} <ArrowRight size={14}/></span></button>})}</div><div className="mg-map-picker-progress"><b>{completed.size}/3 peta selesai</b><span>Setiap peta selesai memberikan +20 XP pertama kali.</span></div></div>
  return <div className="mg-level-picker"><div className="mg-level-intro"><div className="mg-level-big-icon">{game.emoji}</div><div><span className="mg-kicker">20 LEVEL • 4 TINGKAT KESULITAN</span><h3>Pilih level petualanganmu</h3><p>Level terbuka satu per satu. Selesaikan level aktif untuk membuka tantangan berikutnya.</p></div></div><div className="mg-level-progress"><div><b>{progress.completedLevels.length} / 20 level selesai</b><strong>Level terbuka: {progress.unlockedLevel}</strong></div><div className="mg-card-track"><i style={{width:`${progress.completedLevels.length/20*100}%`}}/></div></div><div className="mg-level-groups">{[{name:'EASY',range:'1–5',cls:'easy',start:1,end:5},{name:'NORMAL',range:'6–10',cls:'normal',start:6,end:10},{name:'HARD',range:'11–15',cls:'hard',start:11,end:15},{name:'EXPERT',range:'16–20',cls:'expert',start:16,end:20}].map(group=><section className={`mg-level-group ${group.cls}`} key={group.name}><header><b>{group.name}</b><span>LEVEL {group.range}</span></header><div className="mg-level-grid">{Array.from({length:5},(_,i)=>group.start+i).map(n=>{const done=completed.has(n),locked=n>progress.unlockedLevel;return <button key={n} disabled={locked} className={`${done?'completed':''} ${locked?'locked':''}`} onClick={()=>onSelect(n)}>{locked?'🔒':done?'✓':n}</button>})}</div></section>)}</div><div className="mg-level-rules"><span>🟢 1–5 Easy</span><span>🔵 6–10 Normal</span><span>🟣 11–15 Hard</span><span>🟠 16–20 Expert</span><span>🏆 +20 XP untuk setiap level yang pertama kali diselesaikan</span></div></div>
 }
 
@@ -770,7 +770,7 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
  const finish=81,cols=9,rows=9
  const ladders:Record<number,number>={3:14,8:30,21:42,28:46,36:57,51:72,61:79}
  const snakes:Record<number,number>={17:7,32:19,48:26,64:43,77:55,80:62}
- const snakeColors=['#f28c9b','#8fc8a7','#8eb8e8','#c2a1e8','#e7b36f','#77c9c8']
+ const snakeColors=['#ff91a8','#8ed9b4','#a6c5ff','#c9a8f2','#ffc979','#7dd8d2']
  const [playerCount,setPlayerCount]=useState(1)
  const [nameInputs,setNameInputs]=useState(['Pemain 1','Pemain 2','Pemain 3','Pemain 4'])
  const [started,setStarted]=useState(false)
@@ -843,19 +843,28 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
     })}
     {Object.entries(snakes).map(([a,b],i)=>{
      const p=boardPoint(Number(a)),q=boardPoint(b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,side=i%2?1:-1;
-     const c1={x:p.x+dx*.18+nx*6*side,y:p.y+dy*.18+ny*6*side},c2={x:p.x+dx*.34-nx*6*side,y:p.y+dy*.34-ny*6*side},mid={x:p.x+dx*.5-nx*3*side,y:p.y+dy*.5-ny*3*side},c3={x:p.x+dx*.66+nx*6*side,y:p.y+dy*.66+ny*6*side},c4={x:p.x+dx*.84+nx*5.5*side,y:p.y+dy*.84+ny*5.5*side};
-     const d=`M${p.x},${p.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${mid.x},${mid.y} C${c3.x},${c3.y} ${c4.x},${c4.y} ${q.x},${q.y}`;
+     const amp=Math.min(7.2,Math.max(4.6,len*.17));
+     const c1={x:p.x+dx*.18+nx*amp*side,y:p.y+dy*.18+ny*amp*side},c2={x:p.x+dx*.34+nx*amp*side,y:p.y+dy*.34+ny*amp*side},mid={x:p.x+dx*.5-nx*amp*.72*side,y:p.y+dy*.5-ny*amp*.72*side},c3={x:p.x+dx*.66-nx*amp*side,y:p.y+dy*.66-ny*amp*side},c4={x:p.x+dx*.84+nx*amp*.65*side,y:p.y+dy*.84+ny*amp*.65*side};
+     const d=`M${p.x},${p.y+1.1} C${c1.x},${c1.y} ${c2.x},${c2.y} ${mid.x},${mid.y} C${c3.x},${c3.y} ${c4.x},${c4.y} ${q.x},${q.y}`;
      const color=snakeColors[i%snakeColors.length];
-     const spots=[.2,.38,.57,.76].map(t=>({x:p.x+dx*t+nx*Math.sin(t*Math.PI*2)*5.5*side,y:p.y+dy*t+ny*Math.sin(t*Math.PI*2)*5.5*side}));
+     const spots=[.18,.34,.51,.68,.83].map(t=>({x:p.x+dx*t+nx*Math.sin(t*Math.PI*2)*amp*.82*side,y:p.y+dy*t+ny*Math.sin(t*Math.PI*2)*amp*.82*side}));
      return <g key={`snake-${a}`} className="mg-snake81-snake" filter="url(#snakeSoftShadow)">
-      <path className="snake-outline" d={d}/><path className="snake-body" d={d} style={{stroke:color}}/><path className="snake-belly" d={d}/>
-      {spots.map((spot,j)=><ellipse key={j} className="snake-spot" cx={spot.x} cy={spot.y} rx=".48" ry=".82" transform={`rotate(${(i%2?35:-35)} ${spot.x} ${spot.y})`}/>)}
-      <ellipse className="snake-head" cx={p.x} cy={p.y} rx="2.45" ry="2.05" style={{fill:color}}/>
-      <ellipse className="snake-eye-white" cx={p.x-.72} cy={p.y-.55} rx=".55" ry=".68"/><ellipse className="snake-eye-white" cx={p.x+.72} cy={p.y-.55} rx=".55" ry=".68"/>
-      <circle className="snake-pupil" cx={p.x-.62} cy={p.y-.48} r=".23"/><circle className="snake-pupil" cx={p.x+.82} cy={p.y-.48} r=".23"/>
-      <circle className="snake-cheek" cx={p.x-1.42} cy={p.y+.38} r=".38"/><circle className="snake-cheek" cx={p.x+1.42} cy={p.y+.38} r=".38"/>
-      <path className="snake-smile" d={`M${p.x-.65},${p.y+.72} Q${p.x},${p.y+1.05} ${p.x+.65},${p.y+.72}`}/>
-      <path className="snake-tongue" d={`M${p.x},${p.y+1.75} q-.2,.7 -.65,.85 m.65,-.85 q.2,.7 .65,.85`}/>
+      <path className="snake-shadow" d={d}/><path className="snake-outline" d={d}/><path className="snake-body" d={d} style={{stroke:color}}/><path className="snake-belly" d={d}/><path className="snake-gloss" d={d}/>
+      {spots.map((spot,j)=><g key={j}><ellipse className="snake-spot" cx={spot.x} cy={spot.y} rx=".72" ry=".43"/><circle className="snake-spot-glint" cx={spot.x-.12} cy={spot.y-.12} r=".13"/></g>)}
+      <circle className="snake-tail-cap" cx={q.x} cy={q.y} r="1.35"/>
+      <g className="snake-toy-face" transform={`translate(${p.x} ${p.y})`}>
+       <ellipse className="snake-head-shadow" cx=".15" cy=".42" rx="3.65" ry="3.12"/>
+       <ellipse className="snake-head" cx="0" cy="0" rx="3.38" ry="2.9" style={{fill:color}}/>
+       <ellipse className="snake-muzzle" cx=".15" cy=".88" rx="1.82" ry=".88"/>
+       <ellipse className="snake-eye-white" cx="-1.05" cy="-.72" rx=".78" ry=".9"/><ellipse className="snake-eye-white" cx="1.05" cy="-.72" rx=".78" ry=".9"/>
+       <circle className="snake-pupil" cx="-.91" cy="-.66" r=".38"/><circle className="snake-pupil" cx="1.19" cy="-.66" r=".38"/>
+       <circle className="snake-eye-glint" cx="-.99" cy="-.81" r=".14"/><circle className="snake-eye-glint" cx="1.11" cy="-.81" r=".14"/>
+       <circle className="snake-cheek" cx="-2.12" cy=".55" r=".58"/><circle className="snake-cheek" cx="2.12" cy=".55" r=".58"/>
+       <circle className="snake-nostril" cx="-.34" cy=".79" r=".09"/><circle className="snake-nostril" cx=".42" cy=".79" r=".09"/>
+       <path className="snake-smile" d="M-.72,1.22 Q0,1.72 .76,1.2"/>
+       <path className="snake-head-shine" d="M-2.05,-1.72 Q-1.25,-2.55 -.25,-2.42"/>
+       <g className="snake-bow"><circle cx="-2.65" cy="-2.15" r=".55"/><circle cx="-1.8" cy="-2.15" r=".55"/><circle cx="-2.23" cy="-2.15" r=".28"/></g>
+      </g>
      </g>
     })}
    </svg>
@@ -890,34 +899,34 @@ const worldScenes:WorldScene[]=[
 type ExplorerTarget={id:string;row:number;col:number;emoji:string;arabic:string;meaning:string;note:string;area:string}
 type ExplorerWorld={title:string;route:string;difficulty:string;description:string;start:[number,number];targets:ExplorerTarget[]}
 const explorerWorlds:ExplorerWorld[]=[
- {title:'Rumah ke Sekolah',route:'RUMAH → JALAN LINGKUNGAN → SEKOLAH',difficulty:'EASY',description:'Mulai dari halaman rumah, susuri jalan lingkungan, lalu temukan benda di ruang kelas.',start:[4,1],targets:[
-  {id:'home-bed',row:2,col:2,emoji:'🛏️',arabic:'سَرِيرٌ',meaning:'Tempat tidur',note:'Benda di kamar untuk beristirahat.',area:'RUMAH'},
-  {id:'home-door',row:6,col:3,emoji:'🚪',arabic:'بَابٌ',meaning:'Pintu',note:'Jalan untuk masuk dan keluar rumah.',area:'RUMAH'},
-  {id:'road-car',row:4,col:6,emoji:'🚗',arabic:'سَيَّارَةٌ',meaning:'Mobil',note:'Kendaraan yang berjalan di jalan.',area:'JALAN'},
-  {id:'road-tree',row:4,col:9,emoji:'🌳',arabic:'شَجَرَةٌ',meaning:'Pohon',note:'Tumbuhan yang tumbuh di tepi jalan.',area:'JALAN'},
-  {id:'school-book',row:2,col:12,emoji:'📚',arabic:'كِتَابٌ',meaning:'Buku',note:'Benda untuk membaca dan belajar.',area:'SEKOLAH'},
-  {id:'school-board',row:6,col:12,emoji:'🧑‍🏫',arabic:'سَبُّورَةٌ',meaning:'Papan tulis',note:'Tempat guru menulis pelajaran.',area:'SEKOLAH'}]},
- {title:'Sekolah ke Pasar',route:'SEKOLAH → PERPUSTAKAAN → PASAR',difficulty:'MEDIUM',description:'Jelajahi area sekolah, masuk ke perpustakaan, lalu lanjutkan perjalanan ke pasar.',start:[4,1],targets:[
-  {id:'school-desk',row:2,col:2,emoji:'🪑',arabic:'مَكْتَبٌ',meaning:'Meja belajar',note:'Tempat siswa menulis dan membaca.',area:'SEKOLAH'},
-  {id:'school-bag',row:6,col:2,emoji:'🎒',arabic:'حَقِيبَةٌ',meaning:'Tas',note:'Untuk membawa perlengkapan belajar.',area:'SEKOLAH'},
-  {id:'library-book',row:2,col:7,emoji:'📚',arabic:'مَكْتَبَةٌ',meaning:'Perpustakaan',note:'Tempat membaca dan meminjam buku.',area:'PERPUSTAKAAN'},
-  {id:'library-pen',row:1,col:8,emoji:'✏️',arabic:'قَلَمٌ',meaning:'Pulpen',note:'Alat untuk menulis.',area:'PERPUSTAKAAN'},
-  {id:'market-apple',row:2,col:12,emoji:'🍎',arabic:'تُفَّاحٌ',meaning:'Apel',note:'Buah yang dijual di pasar.',area:'PASAR'},
-  {id:'market-seller',row:6,col:12,emoji:'🧑‍🌾',arabic:'بَائِعٌ',meaning:'Penjual',note:'Orang yang menjual barang.',area:'PASAR'},
-  {id:'market-money',row:4,col:10,emoji:'💵',arabic:'نُقُودٌ',meaning:'Uang',note:'Alat untuk membayar barang.',area:'JALAN KE PASAR'}]},
- {title:'Kompleks Kota',route:'RUMAH → MASJID → PASAR → SEKOLAH',difficulty:'HARD',description:'Jelajahi beberapa kawasan kota dan kumpulkan semua kosakata serta kalimat misi.',start:[4,1],targets:[
-  {id:'city-bed',row:2,col:2,emoji:'🛏️',arabic:'سَرِيرٌ',meaning:'Tempat tidur',note:'Benda di kamar untuk beristirahat.',area:'RUMAH'},
-  {id:'city-tree',row:4,col:5,emoji:'🌳',arabic:'شَجَرَةٌ',meaning:'Pohon',note:'Tumbuhan di tepi jalan kota.',area:'JALAN KOTA'},
-  {id:'city-quran',row:2,col:7,emoji:'📖',arabic:'مُصْحَفٌ',meaning:'Mushaf Al-Qur’an',note:'Kitab suci umat Islam.',area:'MASJID'},
-  {id:'city-prayer',row:1,col:8,emoji:'🧎',arabic:'سَجَّادَةٌ',meaning:'Sajadah',note:'Alas untuk melaksanakan salat.',area:'MASJID'},
-  {id:'city-apple',row:6,col:7,emoji:'🍎',arabic:'تُفَّاحٌ',meaning:'Apel',note:'Buah yang dijual di pasar.',area:'PASAR'},
-  {id:'city-seller',row:7,col:8,emoji:'🧑‍🌾',arabic:'بَائِعٌ',meaning:'Penjual',note:'Orang yang menjual barang.',area:'PASAR'},
-  {id:'city-book',row:2,col:12,emoji:'📚',arabic:'كِتَابٌ',meaning:'Buku',note:'Benda untuk membaca dan belajar.',area:'SEKOLAH'},
-  {id:'city-board',row:6,col:12,emoji:'🧑‍🏫',arabic:'سَبُّورَةٌ',meaning:'Papan tulis',note:'Tempat guru menulis pelajaran.',area:'SEKOLAH'}]}
+ {title:'Rumah ke Sekolah',route:'RUMAH → JALAN LINGKUNGAN → SEKOLAH',difficulty:'EASY',description:'Jelajahi halaman rumah, susuri jalan lingkungan, lalu temukan benda di ruang kelas.',start:[3,1],targets:[
+  {id:'home-bed',row:1,col:1,emoji:'🛏️',arabic:'سَرِيرٌ',meaning:'Tempat tidur',note:'Benda di kamar untuk beristirahat.',area:'RUMAH'},
+  {id:'home-door',row:5,col:2,emoji:'🚪',arabic:'بَابٌ',meaning:'Pintu',note:'Jalan untuk masuk dan keluar rumah.',area:'RUMAH'},
+  {id:'road-car',row:3,col:5,emoji:'🚗',arabic:'سَيَّارَةٌ',meaning:'Mobil',note:'Kendaraan yang berjalan di jalan.',area:'JALAN'},
+  {id:'road-tree',row:3,col:8,emoji:'🌳',arabic:'شَجَرَةٌ',meaning:'Pohon',note:'Tumbuhan yang tumbuh di tepi jalan.',area:'JALAN'},
+  {id:'school-book',row:1,col:11,emoji:'📚',arabic:'كِتَابٌ',meaning:'Buku',note:'Benda untuk membaca dan belajar.',area:'SEKOLAH'},
+  {id:'school-board',row:5,col:11,emoji:'🧑‍🏫',arabic:'سَبُّورَةٌ',meaning:'Papan tulis',note:'Tempat guru menulis pelajaran.',area:'SEKOLAH'}]},
+ {title:'Sekolah ke Pasar',route:'SEKOLAH → PERPUSTAKAAN → PASAR',difficulty:'MEDIUM',description:'Jelajahi halaman sekolah, masuk ke perpustakaan, lalu lanjutkan perjalanan ke pasar.',start:[3,1],targets:[
+  {id:'school-desk',row:1,col:1,emoji:'🪑',arabic:'مَكْتَبٌ',meaning:'Meja belajar',note:'Tempat siswa menulis dan membaca.',area:'SEKOLAH'},
+  {id:'school-bag',row:5,col:1,emoji:'🎒',arabic:'حَقِيبَةٌ',meaning:'Tas',note:'Untuk membawa perlengkapan belajar.',area:'SEKOLAH'},
+  {id:'library-book',row:1,col:6,emoji:'📚',arabic:'مَكْتَبَةٌ',meaning:'Perpustakaan',note:'Tempat membaca dan meminjam buku.',area:'PERPUSTAKAAN'},
+  {id:'library-pen',row:0,col:7,emoji:'✏️',arabic:'قَلَمٌ',meaning:'Pulpen',note:'Alat untuk menulis.',area:'PERPUSTAKAAN'},
+  {id:'market-apple',row:1,col:11,emoji:'🍎',arabic:'تُفَّاحٌ',meaning:'Apel',note:'Buah yang dijual di pasar.',area:'PASAR'},
+  {id:'market-seller',row:5,col:11,emoji:'🧑‍🌾',arabic:'بَائِعٌ',meaning:'Penjual',note:'Orang yang menjual barang.',area:'PASAR'},
+  {id:'market-money',row:3,col:8,emoji:'💵',arabic:'نُقُودٌ',meaning:'Uang',note:'Alat untuk membayar barang.',area:'JALAN KE PASAR'}]},
+ {title:'Kompleks Kota',route:'RUMAH → MASJID → PASAR → SEKOLAH',difficulty:'HARD',description:'Jelajahi kawasan kota yang saling terhubung dan kumpulkan semua kosakata serta kalimat misi.',start:[3,1],targets:[
+  {id:'city-bed',row:1,col:1,emoji:'🛏️',arabic:'سَرِيرٌ',meaning:'Tempat tidur',note:'Benda di kamar untuk beristirahat.',area:'RUMAH'},
+  {id:'city-tree',row:3,col:4,emoji:'🌳',arabic:'شَجَرَةٌ',meaning:'Pohon',note:'Tumbuhan di tepi jalan kota.',area:'JALAN KOTA'},
+  {id:'city-quran',row:1,col:6,emoji:'📖',arabic:'مُصْحَفٌ',meaning:'Mushaf Al-Qur’an',note:'Kitab suci umat Islam.',area:'MASJID'},
+  {id:'city-prayer',row:0,col:7,emoji:'🧎',arabic:'سَجَّادَةٌ',meaning:'Sajadah',note:'Alas untuk melaksanakan salat.',area:'MASJID'},
+  {id:'city-apple',row:5,col:6,emoji:'🍎',arabic:'تُفَّاحٌ',meaning:'Apel',note:'Buah yang dijual di pasar.',area:'PASAR'},
+  {id:'city-seller',row:6,col:7,emoji:'🧑‍🌾',arabic:'بَائِعٌ',meaning:'Penjual',note:'Orang yang menjual barang.',area:'PASAR'},
+  {id:'city-book',row:1,col:11,emoji:'📚',arabic:'كِتَابٌ',meaning:'Buku',note:'Benda untuk membaca dan belajar.',area:'SEKOLAH'},
+  {id:'city-board',row:5,col:11,emoji:'🧑‍🏫',arabic:'سَبُّورَةٌ',meaning:'Papan tulis',note:'Tempat guru menulis pelajaran.',area:'SEKOLAH'}]}
 ]
 function ExplorerWorldGame({level,onWin}:GameProps){
  const world=explorerWorlds[Math.max(0,Math.min(2,level-1))]
- const width=15,height=9
+ const width=13,height=7
  const [player,setPlayer]=useState<[number,number]>(world.start)
  const [seen,setSeen]=useState<string[]>([])
  const [collected,setCollected]=useState<string[]>([])
@@ -935,15 +944,21 @@ function ExplorerWorldGame({level,onWin}:GameProps){
  const nearby=!!target&&distance<=1
  const direction=target?(Math.abs(target.col-player[1])>=Math.abs(target.row-player[0])?(target.col>player[1]?'→ TIMUR':'← BARAT'):(target.row>player[0]?'↓ SELATAN':'↑ UTARA')):'SELESAI'
  const objectAt=new Map(world.targets.map(o=>[`${o.row}-${o.col}`,o]))
+ const landmarkSets:Record<number,{row:number;col:number;emoji:string;label:string;kind:string}[]>={
+  1:[{row:2,col:1,emoji:'🏠',label:'RUMAH',kind:'home'},{row:3,col:7,emoji:'🚗',label:'JALAN',kind:'road'},{row:3,col:11,emoji:'🏫',label:'SEKOLAH',kind:'school'}],
+  2:[{row:2,col:1,emoji:'🏫',label:'SEKOLAH',kind:'school'},{row:1,col:7,emoji:'📚',label:'PERPUS',kind:'library'},{row:3,col:11,emoji:'🏪',label:'PASAR',kind:'market'}],
+  3:[{row:2,col:1,emoji:'🏠',label:'RUMAH',kind:'home'},{row:1,col:7,emoji:'🕌',label:'MASJID',kind:'mosque'},{row:5,col:7,emoji:'🏪',label:'PASAR',kind:'market'},{row:3,col:11,emoji:'🏫',label:'SEKOLAH',kind:'school'}]
+ }
+ const landmarkAt=new Map((landmarkSets[level]||[]).map(item=>[`${item.row}-${item.col}`,item]))
  const isWalkable=(r:number,c:number)=>{
-  if(level===1)return (c>=1&&c<=3&&r>=2&&r<=6)||(r===4&&c>=4&&c<=10)||(c>=11&&c<=13&&r>=2&&r<=6)
-  if(level===2)return (c>=1&&c<=3&&r>=2&&r<=6)||(r===4&&c>=4&&c<=10)||(c>=6&&c<=8&&r>=1&&r<=3)||(c>=11&&c<=13&&r>=2&&r<=6)
-  return (c>=1&&c<=3&&r>=2&&r<=6)||(r===4&&c>=4&&c<=10)||(c>=6&&c<=8&&r>=1&&r<=3)||(c>=6&&c<=8&&r>=5&&r<=7)||(c>=11&&c<=13&&r>=2&&r<=6)
+  if(level===1)return (c>=0&&c<=2&&r>=1&&r<=5)||(r===3&&c>=3&&c<=9)||(c>=10&&c<=12&&r>=1&&r<=5)
+  if(level===2)return (c>=0&&c<=2&&r>=1&&r<=5)||(r===3&&c>=3&&c<=9)||(c>=5&&c<=7&&r>=0&&r<=2)||(c>=10&&c<=12&&r>=1&&r<=5)
+  return (c>=0&&c<=2&&r>=1&&r<=5)||(r===3&&c>=3&&c<=9)||(c>=5&&c<=7&&r>=0&&r<=2)||(c>=5&&c<=7&&r>=4&&r<=6)||(c>=10&&c<=12&&r>=1&&r<=5)
  }
  const zoneAt=(r:number,c:number)=>{
-  if(level===1){if(c<=3)return 'home';if(c>=11)return 'school';return 'road'}
-  if(level===2){if(c<=3)return 'school';if(c>=11)return 'market';if(r<=3&&c>=6&&c<=8)return 'library';return 'road'}
-  if(c<=3)return 'home';if(c>=11)return 'school';if(r<=3&&c>=6&&c<=8)return 'mosque';if(r>=5&&c>=6&&c<=8)return 'market';return 'road'
+  if(level===1){if(c<=2)return 'home';if(c>=10)return 'school';return 'road'}
+  if(level===2){if(c<=2)return 'school';if(c>=10)return 'market';if(r<=2&&c>=5&&c<=7)return 'library';return 'road'}
+  if(c<=2)return 'home';if(c>=10)return 'school';if(r<=2&&c>=5&&c<=7)return 'mosque';if(r>=4&&c>=5&&c<=7)return 'market';return 'road'
  }
  const zoneLabel=(zone:string)=>({home:'RUMAH',school:'SEKOLAH',road:'JALAN',library:'PERPUSTAKAAN',market:'PASAR',mosque:'MASJID'} as Record<string,string>)[zone]||'LINGKUNGAN'
  const zoneEmoji=(zone:string)=>({home:'🏠',school:'🏫',road:'🧱',library:'📚',market:'🏪',mosque:'🕌'} as Record<string,string>)[zone]||'🌿'
@@ -961,16 +976,16 @@ function ExplorerWorldGame({level,onWin}:GameProps){
  const collect=()=>{if(!active)return;const next=[...collected,active.id];setCollected(next);setActive(null);setToast(`${active.arabic} berarti ${active.meaning}. ${next.length===world.targets.length?'Semua target di peta ini terkumpul!':'Target berikutnya sudah ditandai.'}`);speakArabic(active.arabic);playFx('good');if(next.length===world.targets.length&&!winRef.current){winRef.current=true;window.setTimeout(()=>onWin(180+level*30+next.length*20),500)}}
  const reset=()=>{setPlayer(world.start);setCollected([]);setActive(null);setSteps(0);setSeen([]);winRef.current=false;setToast(`Peta dimulai ulang. Cari ${world.targets[0].meaning}.`)}
  const visible=new Set(seen)
- const cellContent=(r:number,c:number)=>{const key=`${r}-${c}`,obj=objectAt.get(key),found=obj&&collected.includes(obj.id),isPlayer=playerKey===key,zone=zoneAt(r,c);if(isPlayer)return <span className="mg-voxel-player">🧍</span>;if(obj&&visible.has(key))return <><span>{found?'✨':obj.emoji}</span><small>{found?'✓':'CARI'}</small></>;if(!isWalkable(r,c))return <><span>{(r+c)%2?'🌳':'🌼'}</span></>;if(!visible.has(key))return <span className="mg-voxel-fog">?</span>;return <><span>{zoneEmoji(zone)}</span><small>{zoneLabel(zone)}</small></>}
+ const cellContent=(r:number,c:number)=>{const key=`${r}-${c}`,obj=objectAt.get(key),found=obj&&collected.includes(obj.id),isPlayer=playerKey===key,zone=zoneAt(r,c),landmark=landmarkAt.get(key);if(isPlayer)return <span className="mg-voxel-player" aria-label="Karakter pemain"><i className="voxel-player-head"/><i className="voxel-player-body"/><i className="voxel-player-leg left"/><i className="voxel-player-leg right"/></span>;if(obj&&visible.has(key))return <><span className="mg-voxel-item">{found?'✨':obj.emoji}</span><small className={found?'voxel-found-label':'voxel-target-label'}>{found?'TERKUMPUL':'TARGET'}</small></>;if(landmark&&visible.has(key))return <><span className="mg-voxel-landmark">{landmark.emoji}</span><small>{landmark.label}</small></>;if(!isWalkable(r,c))return <span className="mg-voxel-nature">{(r+c)%3===0?'🌲':(r+c)%3===1?'🌳':'🌼'}</span>;if(!visible.has(key))return <span className="mg-voxel-fog">☁️</span>;if(zone==='road')return <><span className="mg-voxel-road-mark">···</span><small>JALAN</small></>;return <><span className="mg-voxel-ground">{zoneEmoji(zone)}</span><small>{zoneLabel(zone)}</small></>}
  const progress=collected.length/world.targets.length*100
  return <div className="mg-game-stage mg-explorer-world-stage"><div className="mg-explorer-world-heading"><div><small>WORLD {level} · {world.difficulty}</small><h3>{world.title}</h3><p>{world.description}</p></div><span>🧭 {collected.length}/{world.targets.length}</span></div><div className="mg-explorer-progress"><i style={{width:`${progress}%`}}/></div>
   <div className="mg-explorer-stats"><StatChip label="DUNIA" value={world.difficulty} icon="🗺️"/><StatChip label="TARGET" value={`${collected.length}/${world.targets.length}`} icon="🎯"/><StatChip label="LANGKAH" value={String(steps)} icon="👣"/></div>
-  <div className="mg-explorer-v19-layout"><div className="mg-explorer-v19-map-panel"><div className="mg-explorer-v19-route"><span>{world.route.split(' → ')[0]}</span><b>{world.route.split(' → ').slice(1).join('  →  ')}</b></div><div className="mg-explorer-v19-map" style={{gridTemplateColumns:`repeat(${width},minmax(0,1fr))`}}>{Array.from({length:height*width},(_,i)=>{const r=Math.floor(i/width),c=i%width,key=`${r}-${c}`,obj=objectAt.get(key),isPlayer=playerKey===key,found=obj&&collected.includes(obj.id),isTarget=obj?.id===target?.id,walkable=isWalkable(r,c),show=visible.has(key),zone=zoneAt(r,c);return <button key={key} className={`mg-explorer-v19-tile ${walkable?'walkable':'terrain'} zone-${zone} ${show?'revealed':'fog'} ${isPlayer?'player':''} ${found?'collected':''} ${isTarget&&show?'target':''}`} disabled={!walkable||active!==null||Math.abs(player[0]-r)+Math.abs(player[1]-c)!==1} onClick={()=>move(c-player[1],r-player[0])} aria-label={obj?`${obj.meaning} ${obj.area}`:`Peta ${r+1}, ${c+1}`}>{cellContent(r,c)}</button>})}</div><div className="mg-explorer-v19-map-key"><span>🧍 Karakter</span><span>⭐ Target</span><span>✨ Ditemukan</span><span>🌫️ Area belum dijelajahi</span></div></div>
+  <div className="mg-explorer-v19-layout"><div className="mg-explorer-v19-map-panel"><div className="mg-explorer-v22-map-banner"><div><small>VOXEL ADVENTURE WORLD</small><b>{world.route}</b></div><span>🧭 PETA JELAJAH</span></div><div className="mg-explorer-v19-map" style={{gridTemplateColumns:`repeat(${width},minmax(0,1fr))`}}>{Array.from({length:height*width},(_,i)=>{const r=Math.floor(i/width),c=i%width,key=`${r}-${c}`,obj=objectAt.get(key),isPlayer=playerKey===key,found=obj&&collected.includes(obj.id),isTarget=obj?.id===target?.id,walkable=isWalkable(r,c),show=visible.has(key),zone=zoneAt(r,c),landmark=landmarkAt.get(key);return <button key={key} className={`mg-explorer-v22-tile ${walkable?'walkable':'terrain'} zone-${zone} ${show?'revealed':'fog'} ${isPlayer?'player':''} ${found?'collected':''} ${isTarget&&show?'target':''} ${landmark&&show?`landmark landmark-${landmark.kind}`:''}`} disabled={!walkable||active!==null||Math.abs(player[0]-r)+Math.abs(player[1]-c)!==1} onClick={()=>move(c-player[1],r-player[0])} aria-label={obj?`${obj.meaning} ${obj.area}`:landmark?landmark.label:`Peta ${r+1}, ${c+1}`}>{cellContent(r,c)}</button>})}</div><div className="mg-explorer-v19-map-key"><span>🧍 Karakter</span><span>⭐ Target mufradat</span><span>🏠 Lokasi</span><span>✨ Sudah ditemukan</span><span>☁️ Kabut peta</span></div></div>
    <aside className="mg-explorer-v19-side"><div className="mg-explorer-v19-mission"><small>MISI BERIKUTNYA · {collected.length+1}/{world.targets.length}</small><b>{target?`Cari ${target.meaning}`:'Semua target ditemukan!'}</b><span className="mg-explorer-direction">{target?`Arah tujuan: ${direction}`:'Peta selesai'}</span>{target&&<span className="mg-explorer-target-area">Area tujuan: {target.area}</span>}</div><p className="mg-game-instruction">{toast}</p>
     <div className="mg-explorer-v19-controls"><div className="mg-joystick" ref={joystickRef} onPointerDown={beginJoystick} onPointerMove={e=>{if(joystickActive)updateJoystick(e)}} onPointerUp={endJoystick} onPointerCancel={endJoystick} aria-label="Joystick gerak"><span className="mg-joystick-ring">MOVE</span><i style={{transform:`translate(${stick.x*27}px,${stick.y*27}px)`}}/></div><button className="mg-explorer-action" onClick={interact} disabled={!nearby||!!active}>A<br/><small>AKSI</small></button></div>
     <div className="mg-explorer-v19-keyboard-note">PC: tombol panah atau WASD. HP: geser joystick, lalu tekan AKSI saat berada dekat objek.</div>
     {active&&<div className="mg-explorer-v19-found"><span>{active.emoji}</span><small>OBJEK DITEMUKAN · {active.area}</small><b dir="rtl" className="arabic">{active.arabic}</b><strong>{active.meaning}</strong><p>{active.note}</p><button className="mg-primary" onClick={collect}>Kumpulkan mufradat</button></div>}
-    <div className="mg-explorer-v19-collection"><b>KOLEKSI MUFRADAT</b>{world.targets.map((o,i)=><div key={o.id} className={collected.includes(o.id)?'found':''}><span>{collected.includes(o.id)?'✓':i===collected.length?'🎯':'○'}</span><p><strong>{collected.includes(o.id)?o.arabic:`Target ${i+1}`}</strong><small>{collected.includes(o.id)?o.meaning:o.area}</small></p></div>)}</div><button className="mg-text-button" onClick={reset}>Ulangi peta</button>
+    <div className="mg-explorer-v19-collection"><b>KOLEKSI MUFRADAT</b>{world.targets.map((o,i)=><div key={o.id} className={collected.includes(o.id)?'found':''}><span>{collected.includes(o.id)?'✓':i===collected.length?'🎯':'○'}</span><p><strong className={collected.includes(o.id)?'arabic':''} dir={collected.includes(o.id)?'rtl':'ltr'}>{collected.includes(o.id)?o.arabic:`Target ${i+1}`}</strong><small>{collected.includes(o.id)?o.meaning:o.area}</small></p></div>)}</div><button className="mg-text-button" onClick={reset}>Ulangi peta</button>
    </aside></div>
  </div>
 }
