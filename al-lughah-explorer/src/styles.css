@@ -1458,3 +1458,91 @@ body,.app-shell{background:#f1faff}
 @media (prefers-reduced-motion: reduce) {
   .sidebar .nav-link { transition: none; }
 }
+
+
+/* V25 — cute, slimmer snakes for Ular Tangga board */
+.mg-snake81-snake { overflow: visible; }
+.mg-snake81-snake .snake-shadow{
+  fill:none;
+  stroke:#4a6a5d1f;
+  stroke-width:4.25;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.mg-snake81-snake .snake-outline{
+  fill:none;
+  stroke:#ffffffef;
+  stroke-width:3.75;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.mg-snake81-snake .snake-body{
+  fill:none;
+  stroke-width:2.42;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.mg-snake81-snake .snake-belly{
+  fill:none;
+  stroke-width:.56;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:.96;
+}
+.mg-snake81-snake .snake-gloss{
+  fill:none;
+  stroke:#ffffffa6;
+  stroke-width:.42;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  opacity:.7;
+}
+.mg-snake81-snake .snake-patch{
+  opacity:.96;
+  stroke:#ffffffa8;
+  stroke-width:.12;
+}
+.mg-snake81-snake .snake-patch-dot{
+  opacity:.96;
+  stroke:#ffffff9c;
+  stroke-width:.08;
+}
+.mg-snake81-snake .snake-tail-cap{
+  stroke:#fff8ee;
+  stroke-width:.28;
+}
+.mg-snake81-snake .snake-head-shadow{ fill:#47625525; }
+.mg-snake81-snake .snake-head{
+  stroke-width:.34;
+  filter:drop-shadow(0 .8px .8px #4f706150);
+}
+.mg-snake81-snake .snake-muzzle{
+  opacity:.98;
+  stroke:#fff8ec;
+  stroke-width:.12;
+}
+.mg-snake81-snake .snake-eye-white{
+  fill:#fff;
+  stroke:#fff;
+  stroke-width:.12;
+}
+.mg-snake81-snake .snake-pupil{
+  fill:#2d4041;
+  stroke:#fff;
+  stroke-width:.08;
+}
+.mg-snake81-snake .snake-eye-glint{ fill:#fff; }
+.mg-snake81-snake .snake-cheek{ opacity:.84; }
+.mg-snake81-snake .snake-nostril{ fill:#967175; opacity:.78; }
+.mg-snake81-snake .snake-smile{
+  fill:none;
+  stroke:#855761;
+  stroke-width:.22;
+  stroke-linecap:round;
+}
+.mg-snake81-snake .snake-head-shine{
+  fill:none;
+  stroke:#ffffffd2;
+  stroke-width:.34;
+  stroke-linecap:round;
+}

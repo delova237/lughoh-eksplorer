@@ -770,7 +770,7 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
  const finish=81,cols=9,rows=9
  const ladders:Record<number,number>={3:14,8:30,21:42,28:46,36:57,51:72,61:79}
  const snakes:Record<number,number>={17:7,32:19,48:26,64:43,77:55,80:62}
- const snakeColors=['#ff91a8','#8ed9b4','#a6c5ff','#c9a8f2','#ffc979','#7dd8d2']
+ const snakeThemes=[{base:'#a9e8d5',outline:'#51b19c',belly:'#fff0d6',patchA:'#8bbaff',patchB:'#ffe27b',cheek:'#ffafc0',bow:'#ff9cc6'},{base:'#ffc6d6',outline:'#e689a7',belly:'#fff3dd',patchA:'#c9b6ff',patchB:'#fff08e',cheek:'#ff9db6',bow:'#ffb1d6'},{base:'#bfe6ff',outline:'#73afd5',belly:'#fff4df',patchA:'#a6efcf',patchB:'#ffe07c',cheek:'#ffbbcb',bow:'#ff9fc8'},{base:'#d7c8ff',outline:'#9d87e2',belly:'#fff0d9',patchA:'#96e6da',patchB:'#ffd97a',cheek:'#ffb0c4',bow:'#ffb2d6'},{base:'#ffd4ad',outline:'#de9b59',belly:'#fff2da',patchA:'#9dd6ff',patchB:'#fff086',cheek:'#ffb2c1',bow:'#ffabc9'},{base:'#c4f0e8',outline:'#5db7af',belly:'#fff4dc',patchA:'#9fc2ff',patchB:'#ffe58b',cheek:'#ffb5c7',bow:'#ffacd1'}]
  const [playerCount,setPlayerCount]=useState(1)
  const [nameInputs,setNameInputs]=useState(['Pemain 1','Pemain 2','Pemain 3','Pemain 4'])
  const [started,setStarted]=useState(false)
@@ -843,27 +843,39 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
     })}
     {Object.entries(snakes).map(([a,b],i)=>{
      const p=boardPoint(Number(a)),q=boardPoint(b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,side=i%2?1:-1;
-     const amp=Math.min(7.2,Math.max(4.6,len*.17));
-     const c1={x:p.x+dx*.18+nx*amp*side,y:p.y+dy*.18+ny*amp*side},c2={x:p.x+dx*.34+nx*amp*side,y:p.y+dy*.34+ny*amp*side},mid={x:p.x+dx*.5-nx*amp*.72*side,y:p.y+dy*.5-ny*amp*.72*side},c3={x:p.x+dx*.66-nx*amp*side,y:p.y+dy*.66-ny*amp*side},c4={x:p.x+dx*.84+nx*amp*.65*side,y:p.y+dy*.84+ny*amp*.65*side};
-     const d=`M${p.x},${p.y+1.1} C${c1.x},${c1.y} ${c2.x},${c2.y} ${mid.x},${mid.y} C${c3.x},${c3.y} ${c4.x},${c4.y} ${q.x},${q.y}`;
-     const color=snakeColors[i%snakeColors.length];
-     const spots=[.18,.34,.51,.68,.83].map(t=>({x:p.x+dx*t+nx*Math.sin(t*Math.PI*2)*amp*.82*side,y:p.y+dy*t+ny*Math.sin(t*Math.PI*2)*amp*.82*side}));
+     const amp=Math.min(6.05,Math.max(3.7,len*.145));
+     const c1={x:p.x+dx*.17+nx*amp*side,y:p.y+dy*.17+ny*amp*side},c2={x:p.x+dx*.34+nx*amp*.85*side,y:p.y+dy*.34+ny*amp*.85*side},mid={x:p.x+dx*.5-nx*amp*.62*side,y:p.y+dy*.5-ny*amp*.62*side},c3={x:p.x+dx*.67-nx*amp*.92*side,y:p.y+dy*.67-ny*amp*.92*side},c4={x:p.x+dx*.84+nx*amp*.56*side,y:p.y+dy*.84+ny*amp*.56*side};
+     const d=`M${p.x},${p.y+1.05} C${c1.x},${c1.y} ${c2.x},${c2.y} ${mid.x},${mid.y} C${c3.x},${c3.y} ${c4.x},${c4.y} ${q.x},${q.y}`;
+     const theme=snakeThemes[i%snakeThemes.length];
+     const angle=Math.atan2(dy,dx)*180/Math.PI;
+     const patches=[.22,.41,.62,.81].map((t,j)=>({x:p.x+dx*t+nx*Math.sin(t*Math.PI*2)*amp*.58*side,y:p.y+dy*t+ny*Math.sin(t*Math.PI*2)*amp*.58*side,rx:j%2?1.08:1.38,ry:j%2?.62:.82,fill:j%2?theme.patchA:theme.patchB,dot:j%2?theme.patchB:theme.patchA,rot:angle+(j%2?24:-18)}));
      return <g key={`snake-${a}`} className="mg-snake81-snake" filter="url(#snakeSoftShadow)">
-      <path className="snake-shadow" d={d}/><path className="snake-outline" d={d}/><path className="snake-body" d={d} style={{stroke:color}}/><path className="snake-belly" d={d}/><path className="snake-gloss" d={d}/>
-      {spots.map((spot,j)=><g key={j}><ellipse className="snake-spot" cx={spot.x} cy={spot.y} rx=".72" ry=".43"/><circle className="snake-spot-glint" cx={spot.x-.12} cy={spot.y-.12} r=".13"/></g>)}
-      <circle className="snake-tail-cap" cx={q.x} cy={q.y} r="1.35"/>
-      <g className="snake-toy-face" transform={`translate(${p.x} ${p.y})`}>
-       <ellipse className="snake-head-shadow" cx=".15" cy=".42" rx="3.65" ry="3.12"/>
-       <ellipse className="snake-head" cx="0" cy="0" rx="3.38" ry="2.9" style={{fill:color}}/>
-       <ellipse className="snake-muzzle" cx=".15" cy=".88" rx="1.82" ry=".88"/>
-       <ellipse className="snake-eye-white" cx="-1.05" cy="-.72" rx=".78" ry=".9"/><ellipse className="snake-eye-white" cx="1.05" cy="-.72" rx=".78" ry=".9"/>
-       <circle className="snake-pupil" cx="-.91" cy="-.66" r=".38"/><circle className="snake-pupil" cx="1.19" cy="-.66" r=".38"/>
-       <circle className="snake-eye-glint" cx="-.99" cy="-.81" r=".14"/><circle className="snake-eye-glint" cx="1.11" cy="-.81" r=".14"/>
-       <circle className="snake-cheek" cx="-2.12" cy=".55" r=".58"/><circle className="snake-cheek" cx="2.12" cy=".55" r=".58"/>
-       <circle className="snake-nostril" cx="-.34" cy=".79" r=".09"/><circle className="snake-nostril" cx=".42" cy=".79" r=".09"/>
-       <path className="snake-smile" d="M-.72,1.22 Q0,1.72 .76,1.2"/>
-       <path className="snake-head-shine" d="M-2.05,-1.72 Q-1.25,-2.55 -.25,-2.42"/>
-       <g className="snake-bow"><circle cx="-2.65" cy="-2.15" r=".55"/><circle cx="-1.8" cy="-2.15" r=".55"/><circle cx="-2.23" cy="-2.15" r=".28"/></g>
+      <path className="snake-shadow" d={d}/>
+      <path className="snake-outline" d={d} style={{stroke:theme.outline}}/>
+      <path className="snake-body" d={d} style={{stroke:theme.base}}/>
+      <path className="snake-belly" d={d} style={{stroke:theme.belly}}/>
+      <path className="snake-gloss" d={d}/>
+      {patches.map((patch,j)=><g key={j}>
+       <ellipse className="snake-patch" cx={patch.x} cy={patch.y} rx={patch.rx} ry={patch.ry} transform={`rotate(${patch.rot} ${patch.x} ${patch.y})`} style={{fill:patch.fill}}/>
+       <circle className="snake-patch-dot" cx={patch.x-(j%2?.48:.34)} cy={patch.y-(j%2?.18:.26)} r={j%2?.22:.18} style={{fill:patch.dot}}/>
+      </g>)}
+      <ellipse className="snake-tail-cap" cx={q.x} cy={q.y} rx="1.02" ry=".82" style={{fill:theme.belly}}/>
+      <g className="snake-toy-face" transform={`translate(${p.x} ${p.y-.05})`}>
+       <ellipse className="snake-head-shadow" cx=".14" cy=".4" rx="3.1" ry="2.68"/>
+       <ellipse className="snake-head" cx="0" cy="0" rx="2.88" ry="2.52" style={{fill:theme.base,stroke:theme.outline}}/>
+       <ellipse className="snake-muzzle" cx=".12" cy=".82" rx="1.56" ry=".78" style={{fill:theme.belly}}/>
+       <ellipse className="snake-eye-white" cx="-.86" cy="-.54" rx=".66" ry=".78"/><ellipse className="snake-eye-white" cx=".94" cy="-.54" rx=".66" ry=".78"/>
+       <circle className="snake-pupil" cx="-.75" cy="-.48" r=".32"/><circle className="snake-pupil" cx="1.04" cy="-.48" r=".32"/>
+       <circle className="snake-eye-glint" cx="-.82" cy="-.63" r=".11"/><circle className="snake-eye-glint" cx=".97" cy="-.63" r=".11"/>
+       <circle className="snake-cheek" cx="-1.8" cy=".46" r=".5" style={{fill:theme.cheek}}/><circle className="snake-cheek" cx="1.82" cy=".46" r=".5" style={{fill:theme.cheek}}/>
+       <circle className="snake-nostril" cx="-.26" cy=".72" r=".075"/><circle className="snake-nostril" cx=".35" cy=".72" r=".075"/>
+       <path className="snake-smile" d="M-.6,1.1 Q0,1.52 .66,1.08"/>
+       <path className="snake-head-shine" d="M-1.72,-1.46 Q-1.05,-2.05 -.18,-1.95"/>
+       {(i===0||i===2||i===4)&&<g className="snake-bow" transform="translate(-1.62 -1.84)">
+        <ellipse cx="-.52" cy="0" rx=".58" ry=".44" style={{fill:theme.bow,stroke:'#fff6fb',strokeWidth:.15}}/>
+        <ellipse cx=".52" cy="0" rx=".58" ry=".44" style={{fill:theme.bow,stroke:'#fff6fb',strokeWidth:.15}}/>
+        <circle cx="0" cy="0" r=".2" style={{fill:'#ffd9eb',stroke:'#fff',strokeWidth:.08}}/>
+       </g>}
       </g>
      </g>
     })}
