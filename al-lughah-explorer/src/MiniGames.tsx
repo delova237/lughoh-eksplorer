@@ -769,8 +769,8 @@ type BoardPlayer={name:string;color:string;isBot?:boolean}
 function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
  const finish=81,cols=9,rows=9
  const ladders:Record<number,number>={3:14,8:30,21:42,28:46,36:57,51:72,61:79}
- const snakes:Record<number,number>={17:7,32:19,48:26,64:43,77:55,80:62}
- const snakeThemes=[{base:'#a9e8d5',outline:'#51b19c',belly:'#fff0d6',patchA:'#8bbaff',patchB:'#ffe27b',cheek:'#ffafc0',bow:'#ff9cc6'},{base:'#ffc6d6',outline:'#e689a7',belly:'#fff3dd',patchA:'#c9b6ff',patchB:'#fff08e',cheek:'#ff9db6',bow:'#ffb1d6'},{base:'#bfe6ff',outline:'#73afd5',belly:'#fff4df',patchA:'#a6efcf',patchB:'#ffe07c',cheek:'#ffbbcb',bow:'#ff9fc8'},{base:'#d7c8ff',outline:'#9d87e2',belly:'#fff0d9',patchA:'#96e6da',patchB:'#ffd97a',cheek:'#ffb0c4',bow:'#ffb2d6'},{base:'#ffd4ad',outline:'#de9b59',belly:'#fff2da',patchA:'#9dd6ff',patchB:'#fff086',cheek:'#ffb2c1',bow:'#ffabc9'},{base:'#c4f0e8',outline:'#5db7af',belly:'#fff4dc',patchA:'#9fc2ff',patchB:'#ffe58b',cheek:'#ffb5c7',bow:'#ffacd1'}]
+ const snakes:Record<number,number>={17:7,32:19,48:26,70:50,75:56,80:62}
+ const snakeThemes=[{body:'#e94f5b',edge:'#a92f43',belly:'#ffc7b5',spot:'#a92f43',shine:'#ffd6c9'},{body:'#f09a43',edge:'#b96b2b',belly:'#ffe0a6',spot:'#b96b2b',shine:'#ffe7bd'},{body:'#d94b57',edge:'#9f2f42',belly:'#ffc8b8',spot:'#9f2f42',shine:'#ffd5c9'},{body:'#f2a34d',edge:'#c67531',belly:'#ffe2b0',spot:'#b96b2b',shine:'#fff0cc'},{body:'#e85b61',edge:'#ad3445',belly:'#ffd0bb',spot:'#a92f43',shine:'#ffe0d0'},{body:'#ed8840',edge:'#b95e2d',belly:'#ffe0ad',spot:'#a95a2d',shine:'#ffeac7'}]
  const [playerCount,setPlayerCount]=useState(1)
  const [nameInputs,setNameInputs]=useState(['Pemain 1','Pemain 2','Pemain 3','Pemain 4'])
  const [started,setStarted]=useState(false)
@@ -842,40 +842,37 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
      </g>
     })}
     {Object.entries(snakes).map(([a,b],i)=>{
-     const p=boardPoint(Number(a)),q=boardPoint(b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,side=i%2?1:-1;
-     const amp=Math.min(6.05,Math.max(3.7,len*.145));
-     const c1={x:p.x+dx*.17+nx*amp*side,y:p.y+dy*.17+ny*amp*side},c2={x:p.x+dx*.34+nx*amp*.85*side,y:p.y+dy*.34+ny*amp*.85*side},mid={x:p.x+dx*.5-nx*amp*.62*side,y:p.y+dy*.5-ny*amp*.62*side},c3={x:p.x+dx*.67-nx*amp*.92*side,y:p.y+dy*.67-ny*amp*.92*side},c4={x:p.x+dx*.84+nx*amp*.56*side,y:p.y+dy*.84+ny*amp*.56*side};
-     const d=`M${p.x},${p.y+1.05} C${c1.x},${c1.y} ${c2.x},${c2.y} ${mid.x},${mid.y} C${c3.x},${c3.y} ${c4.x},${c4.y} ${q.x},${q.y}`;
-     const theme=snakeThemes[i%snakeThemes.length];
-     const angle=Math.atan2(dy,dx)*180/Math.PI;
-     const patches=[.22,.41,.62,.81].map((t,j)=>({x:p.x+dx*t+nx*Math.sin(t*Math.PI*2)*amp*.58*side,y:p.y+dy*t+ny*Math.sin(t*Math.PI*2)*amp*.58*side,rx:j%2?1.08:1.38,ry:j%2?.62:.82,fill:j%2?theme.patchA:theme.patchB,dot:j%2?theme.patchB:theme.patchA,rot:angle+(j%2?24:-18)}));
+     const p=boardPoint(Number(a)),q=boardPoint(b),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+     const side=i%2===0?1:-1,amp=Math.min(4.25,Math.max(2.75,len*.13)),phase=i%2?Math.PI*.22:0;
+     const start={x:p.x+side*.08,y:p.y+1.05};
+     const c1={x:p.x+dx*.16+nx*amp*side,y:p.y+dy*.16+ny*amp*side};
+     const c2={x:p.x+dx*.27+nx*amp*side,y:p.y+dy*.27+ny*amp*side};
+     const a1={x:p.x+dx*.38,y:p.y+dy*.38};
+     const c3={x:p.x+dx*.49-nx*amp*side,y:p.y+dy*.49-ny*amp*side};
+     const c4={x:p.x+dx*.60-nx*amp*side,y:p.y+dy*.60-ny*amp*side};
+     const a2={x:p.x+dx*.70,y:p.y+dy*.70};
+     const c5={x:p.x+dx*.81+nx*amp*.62*side,y:p.y+dy*.81+ny*amp*.62*side};
+     const c6={x:p.x+dx*.91+nx*amp*.62*side,y:p.y+dy*.91+ny*amp*.62*side};
+     const d=`M${start.x},${start.y} C${c1.x},${c1.y} ${c2.x},${c2.y} ${a1.x},${a1.y} S${c4.x},${c4.y} ${a2.x},${a2.y} S${c6.x},${c6.y} ${q.x},${q.y}`;
+     const theme=snakeThemes[i%snakeThemes.length],faceDir=side;
+     const spots=[.23,.48,.73].map((t,j)=>({x:p.x+dx*t+nx*Math.sin(t*Math.PI*2.5+phase)*amp*side,y:p.y+dy*t+ny*Math.sin(t*Math.PI*2.5+phase)*amp*side}));
      return <g key={`snake-${a}`} className="mg-snake81-snake" filter="url(#snakeSoftShadow)">
       <path className="snake-shadow" d={d}/>
-      <path className="snake-outline" d={d} style={{stroke:theme.outline}}/>
-      <path className="snake-body" d={d} style={{stroke:theme.base}}/>
+      <path className="snake-outline" d={d}/>
+      <path className="snake-body" d={d} style={{stroke:theme.body}}/>
       <path className="snake-belly" d={d} style={{stroke:theme.belly}}/>
-      <path className="snake-gloss" d={d}/>
-      {patches.map((patch,j)=><g key={j}>
-       <ellipse className="snake-patch" cx={patch.x} cy={patch.y} rx={patch.rx} ry={patch.ry} transform={`rotate(${patch.rot} ${patch.x} ${patch.y})`} style={{fill:patch.fill}}/>
-       <circle className="snake-patch-dot" cx={patch.x-(j%2?.48:.34)} cy={patch.y-(j%2?.18:.26)} r={j%2?.22:.18} style={{fill:patch.dot}}/>
-      </g>)}
-      <ellipse className="snake-tail-cap" cx={q.x} cy={q.y} rx="1.02" ry=".82" style={{fill:theme.belly}}/>
-      <g className="snake-toy-face" transform={`translate(${p.x} ${p.y-.05})`}>
-       <ellipse className="snake-head-shadow" cx=".14" cy=".4" rx="3.1" ry="2.68"/>
-       <ellipse className="snake-head" cx="0" cy="0" rx="2.88" ry="2.52" style={{fill:theme.base,stroke:theme.outline}}/>
-       <ellipse className="snake-muzzle" cx=".12" cy=".82" rx="1.56" ry=".78" style={{fill:theme.belly}}/>
-       <ellipse className="snake-eye-white" cx="-.86" cy="-.54" rx=".66" ry=".78"/><ellipse className="snake-eye-white" cx=".94" cy="-.54" rx=".66" ry=".78"/>
-       <circle className="snake-pupil" cx="-.75" cy="-.48" r=".32"/><circle className="snake-pupil" cx="1.04" cy="-.48" r=".32"/>
-       <circle className="snake-eye-glint" cx="-.82" cy="-.63" r=".11"/><circle className="snake-eye-glint" cx=".97" cy="-.63" r=".11"/>
-       <circle className="snake-cheek" cx="-1.8" cy=".46" r=".5" style={{fill:theme.cheek}}/><circle className="snake-cheek" cx="1.82" cy=".46" r=".5" style={{fill:theme.cheek}}/>
-       <circle className="snake-nostril" cx="-.26" cy=".72" r=".075"/><circle className="snake-nostril" cx=".35" cy=".72" r=".075"/>
-       <path className="snake-smile" d="M-.6,1.1 Q0,1.52 .66,1.08"/>
-       <path className="snake-head-shine" d="M-1.72,-1.46 Q-1.05,-2.05 -.18,-1.95"/>
-       {(i===0||i===2||i===4)&&<g className="snake-bow" transform="translate(-1.62 -1.84)">
-        <ellipse cx="-.52" cy="0" rx=".58" ry=".44" style={{fill:theme.bow,stroke:'#fff6fb',strokeWidth:.15}}/>
-        <ellipse cx=".52" cy="0" rx=".58" ry=".44" style={{fill:theme.bow,stroke:'#fff6fb',strokeWidth:.15}}/>
-        <circle cx="0" cy="0" r=".2" style={{fill:'#ffd9eb',stroke:'#fff',strokeWidth:.08}}/>
-       </g>}
+      <path className="snake-gloss" d={d} style={{stroke:theme.shine}}/>
+      {spots.map((spot,j)=><circle key={j} className="snake-spot" cx={spot.x} cy={spot.y} r={j===1?.25:.2} style={{fill:theme.spot}}/>)}
+      <path className="snake-tail" d={`M${q.x-nx*.35},${q.y-ny*.35} Q${q.x},${q.y+.08} ${q.x+nx*.35},${q.y+ny*.35}`} />
+      <g className="snake-classic-face" transform={`translate(${p.x} ${p.y-.12}) scale(${faceDir},1)`}>
+       <ellipse className="snake-head" cx="0" cy="0" rx="1.68" ry="1.2" style={{fill:theme.body,stroke:theme.edge}}/>
+       <ellipse className="snake-snout" cx=".92" cy=".24" rx=".72" ry=".46" style={{fill:theme.body,stroke:theme.edge}}/>
+       <circle className="snake-eye-white" cx=".4" cy="-.46" r=".38"/><circle className="snake-eye-white" cx="1.08" cy="-.3" r=".31"/>
+       <circle className="snake-pupil" cx=".47" cy="-.42" r=".18"/><circle className="snake-pupil" cx="1.14" cy="-.28" r=".15"/>
+       <circle className="snake-eye-glint" cx=".42" cy="-.49" r=".06"/><circle className="snake-eye-glint" cx="1.1" cy="-.34" r=".05"/>
+       <path className="snake-mouth" d="M.78,.62 Q1.16,.82 1.48,.57"/>
+       <path className="snake-tongue" d="M1.55,.61 l.48,.12 m-.2,-.05 l.16,-.22 m-.16,.22 l.18,.2"/>
+       <path className="snake-head-shine" d="M-1.05,-.82 Q-.45,-1.28 .12,-1.08"/>
       </g>
      </g>
     })}

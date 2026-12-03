@@ -1546,3 +1546,22 @@ body,.app-shell{background:#f1faff}
   stroke-width:.34;
   stroke-linecap:round;
 }
+
+
+/* V26 — classic slender S-curve snakes, matching the supplied Snakes & Ladders reference */
+.mg-snake81-snake { overflow: visible; }
+.mg-snake81-snake .snake-shadow { fill:none; stroke:#304c4525; stroke-width:2.9; stroke-linecap:round; stroke-linejoin:round; }
+.mg-snake81-snake .snake-outline { fill:none; stroke:#fff9e9; stroke-width:2.25; stroke-linecap:round; stroke-linejoin:round; }
+.mg-snake81-snake .snake-body { fill:none; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round; }
+.mg-snake81-snake .snake-belly { fill:none; stroke-width:.32; stroke-linecap:round; stroke-linejoin:round; opacity:.9; }
+.mg-snake81-snake .snake-gloss { fill:none; stroke-width:.24; stroke-linecap:round; stroke-linejoin:round; opacity:.85; }
+.mg-snake81-snake .snake-spot { stroke:#ffffff80; stroke-width:.08; opacity:.8; }
+.mg-snake81-snake .snake-tail { fill:none; stroke:#fff8e8; stroke-width:.22; stroke-linecap:round; }
+.mg-snake81-snake .snake-head { stroke-width:.28; }
+.mg-snake81-snake .snake-snout { stroke-width:.2; }
+.mg-snake81-snake .snake-eye-white { fill:#fff; stroke:#fff; stroke-width:.1; }
+.mg-snake81-snake .snake-pupil { fill:#29383a; stroke:#fff; stroke-width:.06; }
+.mg-snake81-snake .snake-eye-glint { fill:#fff; }
+.mg-snake81-snake .snake-mouth { fill:none; stroke:#713e46; stroke-width:.16; stroke-linecap:round; }
+.mg-snake81-snake .snake-tongue { fill:none; stroke:#d83d59; stroke-width:.2; stroke-linecap:round; stroke-linejoin:round; }
+.mg-snake81-snake .snake-head-shine { fill:none; stroke:#ffffffbd; stroke-width:.24; stroke-linecap:round; }
