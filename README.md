@@ -108,3 +108,6 @@ The GitHub repository currently contains both locations, and the Vercel project 
 ## V17 update
 
 See `docs/V17-LEVEL-STABILITY-AND-GAME-REVISIONS.md` for the latest mini-game mechanics, stable per-level question content, and verification notes.
+
+## V18 mini-game update
+See `docs/V18-FULLSCREEN-BOARD-EXPLORER.md` for the current fullscreen behavior and the revised Board Adventure, Explorer Map, Stickman Dash, Memory Cards, and Word Hunt mechanics.

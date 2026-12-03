@@ -92,3 +92,13 @@ npm run build
 ## V17 — Level stability and mini-game refinements
 
 The V17 implementation uses deterministic per-game/per-level content so question sets and puzzle layouts remain unchanged when a learner exits to the home screen and re-enters the same level. It also refines Explorer Map, unlimited-flight Stickman Dash, Memory Cards, Word Hunt, Sentence Builder Easy, Board Adventure, and replaces Obby with Arabic Escape Room. See `docs/V17-LEVEL-STABILITY-AND-GAME-REVISIONS.md`.
+
+## V18 — Fullscreen and focused game mechanics
+- All mini-games request fullscreen when a learner starts a level, include a fullscreen/exit control, and use a viewport-sized fallback where the browser Fullscreen API is unavailable.
+- Ular Tangga Arab now uses 99 tiles, 1–4 named players (one-player mode versus Bot AI), a mandatory quiz before every die roll, automatic ladder/snake movement, and a large trophy celebration at tile 99.
+- Explorer Map is a connected voxel-style house → alley/road → school map with collectible vocabulary, fog-of-war, desktop Arrow/WASD controls, and mobile joystick/action controls.
+- Stickman Dash is a free-flight answer arena with four answer buttons; the character submits an answer by physically reaching/touching its button. Keyboard and mobile directional/jump controls are included.
+- Memory Cards retains stable per-level pairs, 3D flips, timer, move limit, streak, and hint; fullscreen font sizes are enlarged.
+- Word Hunt shows exactly five clues; every answer is guaranteed to be placed, validated against its stored path, and the hint reveals an answer's first letter.
+- Existing progress IDs, 20 levels, unlocks, and first-clear +20 XP behavior remain unchanged.
+- TSX transpilation passed; focused strict TypeScript check with temporary React/Lucide declarations passed; Word Hunt placement simulation passed for levels 1–20; CSS brace balance and ZIP integrity checked. Full Vite build and browser playtest remain unverified because npm install timed out.

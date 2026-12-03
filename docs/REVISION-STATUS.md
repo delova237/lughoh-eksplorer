@@ -53,3 +53,13 @@
 - Block Blast is now a timed survival mode on an 8×8 grid. Pressure rows rise from the bottom at level-scaled intervals; mine and locked blocks appear in pressure rows; cleared mine/bomb modifiers trigger 3×3 chain reactions; Arabic row/column modifiers clear horizontal or vertical lines; players lose when the board overflows or no piece can fit, and win by reaching the score target or surviving 60 seconds.
 - Existing first-clear +20 XP and 20-level progression are unchanged.
 - Validation: TSX transpilation syntax check passed; focused TypeScript check with temporary React/Lucide declarations passed; CSS brace-balance check passed. Full Vite build and browser interaction testing remain unverified because `npm install` timed out in this environment.
+
+## V18 — Fullscreen, 99-tile Board Adventure, Explorer Map and controls
+- All ten games request fullscreen when a level starts and expose an exit/fullscreen toggle; unsupported browsers use a viewport-sized fallback.
+- Ular Tangga Arab has a 99-tile 9×11 serpentine board, 1–4 named local players (one-player mode includes Bot AI), one required Arabic quiz before every die roll, wrong-answer turn passing, automatic ladder/snake effects, and a centered trophy celebration with +20 XP on a human win.
+- Explorer Map connects a voxel-style house, alley/road, and school map with six Arabic vocabulary collectibles, fog reveal, direction guidance, keyboard movement, mobile virtual joystick, and action button.
+- Stickman Dash is a free-flight arena with four answer buttons; keyboard or mobile directional controls move the stickman into a choice to submit it.
+- Memory Cards keeps stable per-level pair sets and uses 3D flips, timer, move cap, streak scoring, and a hint.
+- Word Hunt shows five clues per level, guarantees all five answer paths are placed in the grid, validates the exact path, and highlights the first letter when using Hint.
+- Existing game progress IDs, 20-level unlock system, and first-clear +20 XP logic remain unchanged.
+- TSX transpilation and focused TypeScript check passed; Word Hunt placement simulation passed for levels 1–20; CSS braces and root/nested source synchronization passed. Full Vite build and browser playtest remain unverified because dependency installation timed out.
