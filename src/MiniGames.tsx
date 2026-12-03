@@ -15,7 +15,7 @@ type Pair = {ar:string;id:string;kind?:string}
 type GameMeta = {id:string;name:string;tag:string;emoji:string;desc:string;color:string;genre:string}
 
 const games:GameMeta[] = [
- {id:'snakes',name:'Ular Tangga Arab',tag:'BOARD ADVENTURE',emoji:'🐍',desc:'Satu papan pastel 9×9 berisi 81 petak. Jawab kuis, lempar dadu, naiki tangga, dan hindari ular.',color:'mint',genre:'Board game'},
+ {id:'snakes',name:'Ular Tangga Arab',tag:'BOARD ADVENTURE',emoji:'🐍',desc:'Satu papan pastel 10×10 berisi 100 petak. Jawab kuis, lempar dadu 3D, naiki tangga, dan hindari ular.',color:'mint',genre:'Board game'},
  {id:'map',name:'Explorer Map',tag:'TREASURE MAP',emoji:'🗺️',desc:'Jelajahi tiga dunia blok: rumah ke sekolah, sekolah ke pasar/perpustakaan, dan kompleks kota.',color:'blue',genre:'Exploration'},
  {id:'match',name:'Word Match',tag:'PAIR THE WORDS',emoji:'🧩',desc:'Cocokkan mufradat dan arti. Salah merah sebentar, benar menambah poin tanpa game over.',color:'lavender',genre:'Puzzle'},
  {id:'stickman',name:'Stickman Dash',tag:'PARTY CHALLENGE',emoji:'🏃',desc:'Terbang dan arahkan stickman untuk menyentuh tombol jawaban A, B, C, atau D.',color:'coral',genre:'Educational runner'},
@@ -767,9 +767,11 @@ function makeBoardQuiz(level:number,tile:number,kind:'ladder'|'snake'):BoardQuiz
 }
 type BoardPlayer={name:string;color:string;isBot?:boolean}
 function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
- const finish=81,cols=9,rows=9
- const ladders:Record<number,number>={3:14,8:30,21:42,28:46,36:57,51:72,61:79}
- const snakes:Record<number,number>={17:7,32:19,48:26,70:50,75:56,80:62}
+ const finish=100,cols=10,rows=10
+ // Tangga dan ular disusun untuk papan 10x10, tanpa titik awal/akhir yang bertabrakan.
+ const ladders:Record<number,number>={13:27,41:60,43:57,74:94,81:99,85:96}
+ // Kepala-ekor mengikuti posisi enam ilustrasi ular pada overlay papan.
+ const snakes:Record<number,number>={19:8,35:21,68:29,83:66,92:72,98:79}
  const snakeThemes=[{body:'#e94f5b',edge:'#a92f43',belly:'#ffc7b5',spot:'#a92f43',shine:'#ffd6c9'},{body:'#f09a43',edge:'#b96b2b',belly:'#ffe0a6',spot:'#b96b2b',shine:'#ffe7bd'},{body:'#d94b57',edge:'#9f2f42',belly:'#ffc8b8',spot:'#9f2f42',shine:'#ffd5c9'},{body:'#f2a34d',edge:'#c67531',belly:'#ffe2b0',spot:'#b96b2b',shine:'#fff0cc'},{body:'#e85b61',edge:'#ad3445',belly:'#ffd0bb',spot:'#a92f43',shine:'#ffe0d0'},{body:'#ed8840',edge:'#b95e2d',belly:'#ffe0ad',spot:'#a95a2d',shine:'#ffeac7'}]
  const [playerCount,setPlayerCount]=useState(1)
  const [nameInputs,setNameInputs]=useState(['Pemain 1','Pemain 2','Pemain 3','Pemain 4'])
@@ -787,15 +789,15 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
  const [wrongChoice,setWrongChoice]=useState<number|null>(null)
  const [message,setMessage]=useState('Jawab kuis terlebih dahulu untuk membuka dadu.')
  const winGuard=useRef(false)
- const quiz=useMemo(()=>limitQuestion(questionFor(1,turnSerial+1),4,`snakes-81-${turnSerial}`),[turnSerial])
+ const quiz=useMemo(()=>limitQuestion(questionFor(1,turnSerial+1),4,`snakes-100-${turnSerial}`),[turnSerial])
  const current=players[turn]
  const isBot=!!current?.isBot
  const board=Array.from({length:rows},(_,row)=>{const fromBottom=rows-1-row;return Array.from({length:cols},(_,col)=>fromBottom%2===0?fromBottom*cols+col+1:fromBottom*cols+(cols-col))}).flat()
  const boardPoint=(n:number)=>{const fromBottom=Math.floor((n-1)/cols),offset=(n-1)%cols,col=fromBottom%2===0?offset:cols-1-offset,row=rows-1-fromBottom;return {x:(col+.5)*100/cols,y:(row+.5)*100/rows}}
  const setPosition=(index:number,value:number)=>{const next=[...positionsRef.current];next[index]=value;positionsRef.current=next;setPositions(next)}
  const advanceTurn=()=>{if(!players.length)return;const next=(turn+1)%players.length;setTurn(next);setTurnSerial(v=>v+1);setPhase('quiz');setWrongChoice(null);setMessage(`Giliran ${players[next].name}. Jawab satu kuis untuk membuka dadu.`)}
- const finishGame=(index:number)=>{if(winGuard.current)return;winGuard.current=true;setWinner(index);setPhase(players[index]?.isBot?'lost':'won');setRolling(false);setMessage(`${players[index]?.name||'Pemain'} mencapai petak 81!`);playFx('good');if(!players[index]?.isBot)window.setTimeout(()=>onWin(score+180),1500)}
- const animateTo=(index:number,target:number,done:()=>void)=>{let cursor=positionsRef.current[index];const step=()=>{if(cursor>=target){done();return}cursor+=1;setPosition(index,cursor);window.setTimeout(step,62)};step()}
+ const finishGame=(index:number)=>{if(winGuard.current)return;winGuard.current=true;setWinner(index);setPhase(players[index]?.isBot?'lost':'won');setRolling(false);setMessage(`${players[index]?.name||'Pemain'} mencapai petak 100!`);playFx('good');if(!players[index]?.isBot)window.setTimeout(()=>onWin(score+180),2600)}
+ const animateTo=(index:number,target:number,done:()=>void)=>{let cursor=positionsRef.current[index];const step=()=>{if(cursor===target){done();return}cursor+=Math.sign(target-cursor);setPosition(index,cursor);window.setTimeout(step,62)};step()}
  const afterLanding=(index:number,tile:number)=>{
   if(tile>=finish){finishGame(index);return}
   if(ladders[tile]){const destination=ladders[tile];setMessage(`Bagus! ${players[index].name} naik tangga dari ${tile} ke ${destination}.`);playFx('good');window.setTimeout(()=>animateTo(index,destination,()=>{if(destination>=finish)finishGame(index);else advanceTurn()}),240);return}
@@ -805,7 +807,7 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
  const rollDice=()=>{
   if(phase!=='roll'||rolling||!current)return
   setPhase('moving');setRolling(true);const n=1+Math.floor(Math.random()*6);setDice(n);playFx('dice')
-  window.setTimeout(()=>{const start=positionsRef.current[turn],target=Math.min(finish,start+n);setMessage(`${current.name} mendapat angka ${n}. Bidak bergerak...`);animateTo(turn,target,()=>{setRolling(false);if(target>=finish)finishGame(turn);else afterLanding(turn,target)})},520)
+  window.setTimeout(()=>{setRolling(false);const start=positionsRef.current[turn],target=Math.min(finish,start+n);setMessage(`${current.name} mendapat angka ${n}. Bidak bergerak...`);animateTo(turn,target,()=>{if(target>=finish)finishGame(turn);else afterLanding(turn,target)})},520)
  }
  const answerQuiz=(index:number)=>{
   if(phase!=='quiz'||isBot)return
@@ -821,12 +823,15 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
  useEffect(()=>{if(!started||phase!=='quiz'||!isBot)return;const timer=window.setTimeout(()=>{const correct=seededRandom(`snakes-bot-quiz-${turnSerial}`)()>.22;if(correct){setPhase('roll');setMessage('Bot menjawab kuis dengan benar dan menyiapkan dadu.')}else{setMessage('Bot salah menjawab. Gilirannya terlewat.');advanceTurn()}},900);return()=>clearTimeout(timer)},[started,phase,isBot,turnSerial])
  useEffect(()=>{if(!started||phase!=='roll'||!isBot)return;const timer=window.setTimeout(()=>rollDice(),650);return()=>clearTimeout(timer)},[started,phase,isBot,turn,turnSerial])
  const activeTokens=(tile:number)=>players.map((player,i)=>positions[i]===tile?<span key={`${player.name}-${i}`} className="mg-snake99-token" style={{background:player.color}} title={player.name}>{i+1}</span>:null)
- if(!started)return <div className="mg-game-stage mg-snake81-stage"><div className="mg-snake81-intro"><span className="mg-snake81-mark">🐍</span><div><small>BOARD ADVENTURE</small><h3>Ular Tangga Arab</h3><p>Satu papan utama · 81 petak · jawab kuis sebelum melempar dadu</p></div></div><div className="mg-snake99-setup"><h3>Siapa yang akan bermain?</h3><div className="mg-snake99-count">{[1,2,3,4].map(n=><button key={n} className={playerCount===n?'active':''} onClick={()=>setPlayerCount(n)}>{n}<small>{n===1?'Pemain + Bot':`${n} pemain`}</small></button>)}</div><div className="mg-snake99-names">{Array.from({length:playerCount},(_,i)=><label key={i}>Nama Pemain {i+1}<input value={nameInputs[i]} maxLength={18} onChange={e=>setNameInputs(old=>old.map((v,j)=>j===i?e.target.value:v))} placeholder={`Pemain ${i+1}`}/></label>)}</div>{playerCount===1&&<p className="mg-snake99-bot-note">Mode satu pemain akan ditemani Bot AI.</p>}<button className="mg-primary mg-snake99-start" onClick={startGame}>Mulai papan <ArrowRight size={16}/></button></div></div>
- return <div className="mg-game-stage mg-snake81-stage"><div className="mg-snake81-heading"><div><small>BOARD ADVENTURE</small><h3>Ular Tangga Arab</h3><p>81 petak · jawab kuis → lempar dadu → naik tangga atau turun ular</p></div><span className="mg-snake81-finish-pill">🏁 PETAK 81</span></div>
-  <div className="mg-snake99-stats"><StatChip label="PAPAN" value="81 PETAK" icon="🎲"/><StatChip label="GILIRAN" value={current?.name||'—'} icon="👣"/><StatChip label="DADU" value={String(dice)} icon="🎲"/><StatChip label="POIN" value={String(score)} icon="⭐"/></div>
+ const dicePips:Record<number,number[]>={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}
+ const diceTransforms:Record<number,string>={1:'rotateX(0deg) rotateY(0deg)',2:'rotateX(-90deg) rotateY(0deg)',3:'rotateX(0deg) rotateY(-90deg)',4:'rotateX(0deg) rotateY(90deg)',5:'rotateX(90deg) rotateY(0deg)',6:'rotateX(0deg) rotateY(180deg)'}
+ const diceFace=(value:number)=><div className={`mg-snake-dice-face face-${value}`} key={value}>{Array.from({length:9},(_,i)=><i key={i} className={dicePips[value].includes(i)?'pip on':'pip'}/>)}</div>
+ if(!started)return <div className="mg-game-stage mg-snake81-stage"><div className="mg-snake81-intro"><span className="mg-snake81-mark">🐍</span><div><small>BOARD ADVENTURE</small><h3>Ular Tangga Arab</h3><p>Satu papan utama · 100 petak · jawab kuis sebelum melempar dadu</p></div></div><div className="mg-snake99-setup"><h3>Siapa yang akan bermain?</h3><div className="mg-snake99-count">{[1,2,3,4].map(n=><button key={n} className={playerCount===n?'active':''} onClick={()=>setPlayerCount(n)}>{n}<small>{n===1?'Pemain + Bot':`${n} pemain`}</small></button>)}</div><div className="mg-snake99-names">{Array.from({length:playerCount},(_,i)=><label key={i}>Nama Pemain {i+1}<input value={nameInputs[i]} maxLength={18} onChange={e=>setNameInputs(old=>old.map((v,j)=>j===i?e.target.value:v))} placeholder={`Pemain ${i+1}`}/></label>)}</div>{playerCount===1&&<p className="mg-snake99-bot-note">Mode satu pemain akan ditemani Bot AI.</p>}<button className="mg-primary mg-snake99-start" onClick={startGame}>Mulai papan <ArrowRight size={16}/></button></div></div>
+ return <div className="mg-game-stage mg-snake81-stage"><div className="mg-snake81-heading"><div><small>BOARD ADVENTURE</small><h3>Ular Tangga Arab</h3><p>100 petak · jawab kuis → lempar dadu → naik tangga atau turun ular</p></div><span className="mg-snake81-finish-pill">🏁 PETAK 100</span></div>
+  <div className="mg-snake99-stats"><StatChip label="PAPAN" value="100 PETAK" icon="🎲"/><StatChip label="GILIRAN" value={current?.name||'—'} icon="👣"/><StatChip label="DADU" value={String(dice)} icon="🎲"/><StatChip label="POIN" value={String(score)} icon="⭐"/></div>
   <div className="mg-snake99-layout"><div className="mg-snake99-board-wrap mg-snake-illustrated-wrap">
    <div className="mg-snake-board-ribbon"><span>🐍 ULAR TANGGA</span><small>Petualangan kosakata Arab</small></div>
-   <div className="mg-snake99-board-top"><b>🌱 START · 1</b><b>FINISH · 81 🏆</b></div>
+   <div className="mg-snake99-board-top"><b>🌱 START · 1</b><b>FINISH · 100 🏆</b></div>
    <div className="mg-snake99-board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <defs>
      <filter id="snakeSoftShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation=".65"/><feOffset dy=".45"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -843,19 +848,25 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
     })}
     <image href="/snake-board-overlay.png" x="0" y="0" width="100" height="100" preserveAspectRatio="none" className="mg-snake-board-overlay" aria-hidden="true"/>
    </svg>
-   {board.map(n=><div key={n} className={`mg-snake99-cell ${(Math.floor((n-1)/cols)+(n-1)%cols)%2?'alt':''} ${ladders[n]?'ladder':''} ${snakes[n]?'snake':''} ${n===81?'finish':''} ${n===1?'start':''}`}><small>{n}</small>{ladders[n]&&<span className="mg-snake81-tile-mark up">↑</span>}{snakes[n]&&<span className="mg-snake81-tile-mark down">↓</span>}{n===81&&<strong>🏆</strong>}<div>{activeTokens(n)}</div></div>)}
+   {board.map(n=><div key={n} className={`mg-snake99-cell ${(Math.floor((n-1)/cols)+(n-1)%cols)%2?'alt':''} ${ladders[n]?'ladder':''} ${snakes[n]?'snake':''} ${n===100?'finish':''} ${n===1?'start':''}`}><small>{n}</small>{ladders[n]&&<span className="mg-snake81-tile-mark up">↑</span>}{snakes[n]&&<span className="mg-snake81-tile-mark down">↓</span>}{n===100&&<strong>🏆</strong>}<div>{activeTokens(n)}</div></div>)}
    </div>
    <div className="mg-snake99-legend"><span>🪜 Tangga: naik</span><span>🐍 Ular: turun</span>{players.map((player,i)=><span key={`${player.name}-${i}`}><i style={{background:player.color}}/>{player.name}</span>)}</div>
-  </div><aside className="mg-snake99-side"><div className="mg-snake99-player-list">{players.map((player,i)=><div key={`${player.name}-${i}`} className={turn===i?'active':''}><i style={{background:player.color}}/><span><b>{player.name}</b><small>Petak {positions[i]||1}</small></span><strong>{Math.round((positions[i]||1)/81*100)}%</strong></div>)}</div>
+  </div><aside className="mg-snake99-side"><div className="mg-snake99-player-list">{players.map((player,i)=><div key={`${player.name}-${i}`} className={turn===i?'active':''}><i style={{background:player.color}}/><span><b>{player.name}</b><small>Petak {positions[i]||1}</small></span><strong>{Math.round((positions[i]||1)/100*100)}%</strong></div>)}</div>
     <div className="mg-snake99-turn"><span>{isBot?'🤖 BOT AI':`GILIRAN ${current?.name||''}`}</span><p>{message}</p></div>
+    <div className={`mg-snake-dice-panel ${phase!=='roll'&&!rolling?'locked':''}`} aria-label={`Dadu ${dice}, ${phase==='quiz'?'terkunci':'siap'}`}>
+     <div className={`mg-snake-dice-scene ${rolling?'rolling':''}`}><div className="mg-snake-dice-cube" style={rolling?undefined:{transform:diceTransforms[dice]}}>
+      {diceFace(1)}{diceFace(2)}{diceFace(3)}{diceFace(4)}{diceFace(5)}{diceFace(6)}
+     </div></div>
+     <div className="mg-snake-dice-meta"><small>DADU 3D</small><b>{phase==='quiz'?'TERKUNCI':rolling?'BERPUTAR':phase==='roll'?'SIAP DILEMPAR':phase==='moving'?'BIDAK BERGERAK':'SELESAI'}</b><span>{phase==='quiz'?'Jawab kuis untuk membuka dadu':rolling?'Dadu sedang berputar':phase==='roll'?'Jawaban benar, dadu terbuka':phase==='moving'?'Bidak bergerak sesuai angka dadu':'Permainan selesai'}</span></div>
+    </div>
     {phase==='quiz'&&<div className="mg-snake99-quiz"><small>1 SOAL SEBELUM LEMPAR DADU</small><p>{quiz.prompt}</p><b dir="rtl" className="arabic">{quiz.arabic}</b><div>{quiz.options.map((option,i)=><button key={i} disabled={isBot} className={wrongChoice===i?'wrong':''} onClick={()=>answerQuiz(i)}><span>{String.fromCharCode(65+i)}</span>{option}</button>)}</div>{isBot&&<em>Bot sedang menjawab otomatis...</em>}</div>}
     {phase==='roll'&&!isBot&&<button className="mg-primary mg-snake99-roll" onClick={rollDice} disabled={rolling}>🎲 {rolling?'Dadu berputar...':'Benar! Lempar dadu'}</button>}
     {phase==='roll'&&isBot&&<p className="mg-snake99-bot-note">Bot menjawab benar. Dadu akan dilempar otomatis.</p>}
     {phase==='moving'&&<div className="mg-snake99-wait">{rolling?'🎲 Dadu berputar dan bidak bergerak...':'Giliran sedang diproses...'}</div>}
-    {phase==='lost'&&<FailurePanel title="Bot lebih dulu mencapai petak 81!" detail="Permainan selesai. Coba lagi dan kumpulkan poin kuis." onRetry={reset}/>}
+    {phase==='lost'&&<FailurePanel title="Bot lebih dulu mencapai petak 100!" detail="Permainan selesai. Coba lagi dan kumpulkan poin kuis." onRetry={reset}/>}
     {phase!=='won'&&<button className="mg-text-button" onClick={reset}>Mulai ulang papan</button>}
    </aside></div>
-  {phase==='won'&&<div className="mg-snake99-victory-overlay"><div className="mg-snake99-victory"><div className="mg-snake99-confetti">✦ ✧ ✦ ✧ ✦ ✧ ✦</div><span>🏆</span><h3>{players[winner??0]?.name} MENANG!</h3><b>+20 XP</b><p>Petak 81 berhasil dicapai. Selamat!</p><div className="mg-snake99-confetti">✧ ✦ ✧ ✦ ✧ ✦ ✧</div></div></div>}
+  {phase==='won'&&<div className="mg-snake99-victory-overlay"><div className="mg-snake99-victory"><div className="mg-snake99-confetti">✦ ✧ ✦ ✧ ✦ ✧ ✦</div><span>🏆</span><h3>SELAMAT, ANDA MENANG!</h3><b>+20 XP</b><p>{players[winner??0]?.name} berhasil mencapai petak 100. Selamat!</p><div className="mg-snake99-confetti">✧ ✦ ✧ ✦ ✧ ✦ ✧</div></div></div>}
  </div>
 }
 
