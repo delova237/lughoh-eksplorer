@@ -63,3 +63,10 @@
 - Word Hunt shows five clues per level, guarantees all five answer paths are placed in the grid, validates the exact path, and highlights the first letter when using Hint.
 - Existing game progress IDs, 20-level unlock system, and first-clear +20 XP logic remain unchanged.
 - TSX transpilation and focused TypeScript check passed; Word Hunt placement simulation passed for levels 1–20; CSS braces and root/nested source synchronization passed. Full Vite build and browser playtest remain unverified because dependency installation timed out.
+
+
+## V19 — Pastel 81-tile Board and Three Explorer Worlds
+- Ular Tangga Arab is now one main 9×9 board numbered 1–81, with no in-game level picker. The board uses pastel rounded tiles, clean ladder rails/rungs, and smooth friendly snakes. Player setup supports 1–4 named players; solo mode adds Bot AI. Every turn requires one Arabic quiz before the die unlocks; wrong answers skip the roll. A human win shows a centered trophy celebration and uses the existing first-clear +20 XP callback.
+- Explorer Map now has three dedicated worlds with progressive locking: Easy (home → school, 6 targets), Medium (school → library → market, 7 targets), and Hard (city complex, 8 targets). Each world is a connected 15×9 voxel-style map with fog reveal, object interactions, directional guidance, keyboard/WASD controls, touch joystick, and action button. Completing one map unlocks the next and awards first-clear +20 XP.
+- Existing IDs `snakes` and `map` are retained. Snake progress is capped to one board record and Explorer Map to three map records; other games retain their 20-level progression.
+- Validation: TSX transpilation has zero syntax diagnostics; focused TypeScript check passed with temporary React/Lucide declarations (strict null checks enabled, JSX contextual `noImplicitAny` disabled); board model contains 81 unique tiles; every Explorer target is reachable in all three maps; CSS brace balance passed. Full Vite build and browser playtest remain unverified because `npm install` timed out.

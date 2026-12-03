@@ -6,7 +6,7 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 
 - **Beranda:** sapaan personal, streak, XP, pencapaian, progres bab, kuis terakhir, dan ulasan ringkas materi Nahwu.
 - **Learning Atlas:** tepat delapan bab Nahwu aktif, masing-masing 20 soal unik (160 soal), empat opsi jawaban, analisis setiap opsi, dan penguncian jawaban setelah dipilih.
-- **Mini Games:** sepuluh permainan dengan 20 level independen per game (total 200 level). Level dibuka bertahap dari Easy sampai Expert dan progres setiap game tersimpan terpisah.
+- **Mini Games:** sepuluh permainan dengan progres tersimpan. Ular Tangga Arab memakai satu papan utama 81 petak; Explorer Map memiliki tiga dunia (Easy, Medium, Hard) yang terbuka bertahap; delapan game lainnya mempertahankan progres 20 level.
 - **Istima:** delapan bab mengikuti Learning Atlas, masing-masing 10 soal audio (80 soal), empat opsi A–D, jawaban terkunci, dan analisis hanya untuk jawaban benar. Audio Arab mencoba pemutaran MP3 online dan memakai suara Arab perangkat sebagai fallback; layanan online tidak resmi dapat mengalami pembatasan.
 - **Kalam:** menu dan fungsi Kalam telah dihapus dari aplikasi sesuai revisi.
 - **Akun murid/guru:** Supabase untuk autentikasi dan sinkronisasi progres jika dikonfigurasi; mode demo lokal tersedia untuk pratinjau.
@@ -24,8 +24,8 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 
 ## Sepuluh Mini Games
 
-1. **Ular Tangga Arab (Board Adventure)** — papan 8×8 untuk level 1–10 dan 10×10 untuk level 11–20, dadu animasi, gerak bidak petak demi petak, lawan Bot AI atau dua pemain, kuis mufradat/Nahwu di dasar tangga dan kepala ular. Jawaban benar membantu naik atau selamat; jawaban salah membuat bidak mundur atau meluncur.
-2. **Explorer Map (Treasure Map)** — jelajahi peta 2D bertema rumah, sekolah, masjid, dan pasar. Gerakkan karakter dengan tombol arah/keyboard, buka area berkabut, dekati objek, berinteraksi, lalu pelajari mufradat dan kalimat Arab.
+1. **Ular Tangga Arab (Board Adventure)** — satu papan pastel 9×9 bernomor 1–81 tanpa level. Pilih 1–4 pemain dan nama; mode satu pemain menambahkan Bot AI. Setiap giliran wajib menjawab satu kuis sebelum dadu terbuka. Jawaban salah melewatkan giliran; tangga menaikkan bidak dan ular menurunkannya.
+2. **Explorer Map (Treasure Map)** — tiga peta voxel yang terhubung dan terbuka bertahap: Easy rumah ke sekolah, Medium sekolah ke perpustakaan/pasar, Hard kompleks kota. Jelajahi objek, buka area berkabut, dan kumpulkan mufradat dengan tombol panah/WASD atau joystick HP.
 3. **Word Match (Pair the Words)** — cocokkan dua kolom kartu Arab dan arti Indonesia. Pasangan benar berubah hijau dan menambah poin; pasangan salah berkedip merah lalu permainan berlanjut tanpa game over atau timer.
 4. **Stickman Dash (Party Challenge)** — stickman berlari pada lintasan, pertanyaan tampil di atas, dan tiga platform dengan opsi jawaban berada pada ketinggian berbeda. Pemain berpindah jalur lalu melompat untuk memilih jawaban; jawaban salah mengurangi nyawa.
 5. **Block Blast (Block Puzzle)** — papan grid 8×8 berisi balok kata Arab. Drag/drop atau pilih balok lalu tempatkan pada satu baris dari kanan ke kiri untuk membentuk kalimat; baris yang membentuk target akan meledak dan menambah skor.
@@ -35,7 +35,7 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 9. **Word Hunt (Word Search)** — kotak huruf Arab acak dengan petunjuk arti dan kalimat rumpang. Tarik garis mendatar, menurun, atau diagonal untuk menemukan mufradat; kata yang ditemukan di-highlight dan dicoret dari daftar.
 10. **Sentence Builder (Build a Sentence)** — susun balok kata dari kanan ke kiri dengan tap/drag, undo, dan clear. Easy memiliki tiga ronde pemula: أَذْهَبُ إِلَى الْمَدْرَسَةِ, قَرَأَ الْوَلَدُ الْكِتَابَ, dan الْبَيْتُ كَبِيرٌ; level berikutnya meningkatkan struktur dan pengecoh.
 
-Setiap game memiliki level 1–20. Level 1–5 Easy, 6–10 Normal, 11–15 Hard, dan 16–20 Expert. Level berikutnya terbuka setelah level aktif diselesaikan. +20 XP diberikan ketika setiap level selesai untuk pertama kali; mengulang level yang sudah selesai tidak memberi XP ganda.
+Delapan Mini Games memakai level 1–20 dengan tingkat Easy, Normal, Hard, dan Expert. Explorer Map memiliki tiga peta Easy, Medium, dan Hard yang terbuka setelah peta sebelumnya selesai. Ular Tangga Arab hanya memiliki satu papan utama. +20 XP diberikan saat tantangan selesai untuk pertama kali; mengulang tantangan yang sudah selesai tidak memberi XP ganda.
 
 ## Jalankan di komputer
 
@@ -111,3 +111,9 @@ See `docs/V17-LEVEL-STABILITY-AND-GAME-REVISIONS.md` for the latest mini-game me
 
 ## V18 mini-game update
 See `docs/V18-FULLSCREEN-BOARD-EXPLORER.md` for the current fullscreen behavior and the revised Board Adventure, Explorer Map, Stickman Dash, Memory Cards, and Word Hunt mechanics.
+
+
+## V19 — Pastel Board and Explorer Worlds
+- Ular Tangga Arab: single 81-tile 9×9 pastel board, 1–4 named players, solo Bot AI, quiz-before-dice turn rule, ladder/snake effects, centered trophy celebration.
+- Explorer Map: three locked/unlocked voxel worlds (Easy home-to-school, Medium school-to-library/market, Hard city complex), with connected routes, fog reveal, collectible vocabulary, keyboard and touch joystick controls.
+- See `docs/V19-PASTEL-BOARD-AND-THREE-EXPLORER-WORLDS.md` for implementation and validation details.

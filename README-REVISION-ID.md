@@ -102,3 +102,7 @@ The V17 implementation uses deterministic per-game/per-level content so question
 - Word Hunt shows exactly five clues; every answer is guaranteed to be placed, validated against its stored path, and the hint reveals an answer's first letter.
 - Existing progress IDs, 20 levels, unlocks, and first-clear +20 XP behavior remain unchanged.
 - TSX transpilation passed; focused strict TypeScript check with temporary React/Lucide declarations passed; Word Hunt placement simulation passed for levels 1–20; CSS brace balance and ZIP integrity checked. Full Vite build and browser playtest remain unverified because npm install timed out.
+
+
+# V19 revision note
+Ular Tangga Arab is one pastel 81-tile board, no game levels; Explorer Map has three progressively unlocked voxel worlds. See `docs/V19-PASTEL-BOARD-AND-THREE-EXPLORER-WORLDS.md`.
