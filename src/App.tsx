@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Activity, ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, ChevronRight, CircleHelp, Clock3, Compass, Crown, Flame, GraduationCap, Headphones, Home, LogOut, Menu, Play, Presentation, RotateCcw, ShieldCheck, Sparkles, Star, Trophy, Volume2, X, Zap } from 'lucide-react'
 import { getQuestions, themes } from './data'
 import { qiraahLessons } from './qiraahData'
+import { qiraahDeepContent } from './qiraahDeepData'
 import MiniGames, { type GameProgress } from './MiniGames'
 import Istima from './Istima'
 import { isCloudEnabled, supabase } from './supabase'
@@ -32,7 +33,7 @@ export default function App(){
  useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='student'){setCloudReady(true);return}let alive=true;setCloudReady(false);client.from('student_progress').select('progress').eq('user_id',user.id).maybeSingle().then(({data,error})=>{if(!alive)return;if(!error){if(data?.progress?.schemaVersion===2)setProgress(touchStreak({...defaultProgress,...data.progress,istimaCompleted:data.progress.istimaCompleted||[],gameProgress:data.progress.gameProgress||{}}));else setProgress(touchStreak(defaultProgress))}setCloudReady(true)});return()=>{alive=false}},[user?.id]);
  useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='student'||!cloudReady)return;const timer=window.setTimeout(()=>{client.from('student_progress').upsert({user_id:user.id,progress,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.warn('Progress sync:',error.message)})},500);return()=>window.clearTimeout(timer)},[progress,user,cloudReady]);
  useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='teacher'||user.id.startsWith('demo-')){setTeacherRows([]);setTeacherLoading(false);setTeacherError('');return}let alive=true;setTeacherLoading(true);const load=async()=>{const {data,error}=await client.from('profiles').select('id,full_name,email,role,created_at,student_progress(progress,updated_at)').eq('role','student').order('full_name',{ascending:true});if(!alive)return;if(error){setTeacherError(error.message);setTeacherRows([])}else{setTeacherError('');setTeacherRows((data||[]).map((profile:any)=>{const record=Array.isArray(profile.student_progress)?profile.student_progress[0]:profile.student_progress;return {user_id:profile.id,profiles:{full_name:profile.full_name||'Murid',email:profile.email||null},progress:record?.progress||defaultProgress,updated_at:record?.updated_at||null,created_at:profile.created_at||null}}))}setTeacherLoading(false)};load();const channel=client.channel('teacher-progress-live').on('postgres_changes',{event:'*',schema:'public',table:'student_progress'},load).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},load).subscribe();return()=>{alive=false;client.removeChannel(channel)}},[user?.id,user?.role]);
- const activeTheme=themes.find(t=>t.id===themeId)!; const qiraahLesson=qiraahLessons.find(t=>t.id===themeId)!; const questions=useMemo(()=>getQuestions(themeId),[themeId]); const question=questions[questionIndex];
+ const activeTheme=themes.find(t=>t.id===themeId)!; const qiraahLesson=qiraahLessons.find(t=>t.id===themeId)!; const qiraahDeep=qiraahDeepContent.find(t=>t.id===themeId)!; const questions=useMemo(()=>getQuestions(themeId),[themeId]); const question=questions[questionIndex];
  const updateProgress=(fn:(p:Progress)=>Progress)=>setProgress(p=>fn(p))
  const enterQuiz=(id:number)=>{const answered=Array.from({length:20},(_,i)=>progress.answers[`${id}-${i+1}`]!==undefined);const firstOpen=answered.findIndex(v=>!v);const next=firstOpen<0?19:firstOpen;setThemeId(id);setQuestionIndex(next);setSelected(progress.answers[`${id}-${next+1}`]??null);setPage('quiz')}
  const restartChapter=(id:number)=>{if(!window.confirm(`Mulai ulang Bab ${id}? Jawaban pada percobaan ini akan direset, tetapi XP yang pernah diperoleh tetap tersimpan.`))return;updateProgress(p=>{const answers={...p.answers};Object.keys(answers).forEach(k=>{if(k.startsWith(`${id}-`))delete answers[k]});return {...p,answers,completed:p.completed.filter(x=>x!==id),activeTheme:id,activeQuestion:0}});setThemeId(id);setQuestionIndex(0);setSelected(null);setPage('quiz')}
@@ -127,15 +128,15 @@ export default function App(){
  </div>}
  {page==='qiraah'&&<div className="qiraah-hub-page">
   <section className="qiraah-hub-hero">
-   <div className="qiraah-hub-copy"><span className="qiraah-kicker">مَرْجِعُ النَّحْوِ • NAHWU LEARNING GUIDE</span><h1>Bedah <span>Materi</span></h1><p>Pelajari konsep Nahwu secara terstruktur melalui delapan bab. Pilih bab yang ingin dibaca; kamu dapat berpindah ke Peta Kuis, Istima, atau Mini Games langsung melalui MENU BELAJAR.</p><div className="qiraah-hub-meta"><span>8 bab Nahwu</span><span>Ringkasan konsep</span><span>Contoh berharakat</span></div></div>
+   <div className="qiraah-hub-copy"><span className="qiraah-kicker">مَرْجِعُ النَّحْوِ • NAHWU LEARNING GUIDE</span><h1>Bedah <span>Materi</span></h1><p>Jadikan halaman ini sebagai referensi belajar mandiri. Setiap bab memuat teori, kaidah, tabel i'rab, lima contoh kalimat berharakat lengkap dengan terjemahan dan analisis, serta catatan penting sebelum kamu berlatih di Peta Kuis.</p><div className="qiraah-hub-meta"><span>8 bab Nahwu</span><span>40 contoh berharakat</span><span>Teori, i'rab, dan fawaid</span></div></div>
    <div className="qiraah-hub-art"><div className="qiraah-hub-book">كِتَابُ<br/>النَّحْوِ</div><span>اِقْرَأْ وَافْهَمْ</span></div>
   </section>
-  <div className="qiraah-hub-heading"><div><span className="qiraah-step">PILIH TOPIK</span><h2>Materi Nahwu</h2><p>Setiap bab berisi pengantar, bacaan, bedah kaidah, contoh, dan rangkuman.</p></div><span className="qiraah-hub-count">08 BAB</span></div>
+  <div className="qiraah-hub-heading"><div><span className="qiraah-step">PILIH TOPIK</span><h2>Materi Nahwu</h2><p>Pilih bab untuk membaca penjelasan lengkap, tabel kaidah, contoh kalimat, dan catatan pengecualian.</p></div><span className="qiraah-hub-count">08 BAB</span></div>
   <div className="qiraah-hub-grid">
    {themes.map((t,i)=>{const lesson=qiraahLessons.find(item=>item.id===t.id);return <article className={`qiraah-hub-card qiraah-hub-${t.color}`} key={t.id}>
     <div className="qiraah-hub-card-top"><span className="qiraah-hub-card-icon">{t.icon}</span><span>BAB {["I","II","III","IV","V","VI","VII","VIII"][i]}</span></div>
     <h3>{t.title}</h3><div className="qiraah-hub-arabic arabic" dir="rtl">{t.arabic}</div>
-    <p>{t.summary}</p><div className="qiraah-hub-card-footer"><span><BookOpen size={14}/> {lesson?.analysis.length||0} bagian bedah</span><button onClick={()=>openQiraah(t.id,'qiraah')}>Pelajari bab <ArrowRight size={15}/></button></div>
+    <p>{t.summary}</p><div className="qiraah-hub-card-footer"><span><BookOpen size={14}/> {qiraahDeepContent.find(item=>item.id===t.id)?.examples.length||0} contoh</span><button onClick={()=>openQiraah(t.id,'qiraah')}>Pelajari bab <ArrowRight size={15}/></button></div>
    </article>})}
   </div>
  </div>}
@@ -143,41 +144,53 @@ export default function App(){
    <button className="back-link" onClick={()=>go(qiraahReturnTo)}><ArrowLeft size={16}/> Kembali ke {qiraahReturnTo==='dashboard'?'Beranda':qiraahReturnTo==='curriculum'?'Peta Kuis':'Bedah Materi'}</button>
    <section className="qiraah-hero">
     <div className="qiraah-hero-copy">
-     <span className="qiraah-kicker">مَرْجِعُ النَّحْوِ • BEDAH MATERI • BAB {["I","II","III","IV","V","VI","VII","VIII"][themeId-1]}</span>
+     <span className="qiraah-kicker">مَرْجِعُ النَّحْوِ • BEDAH MATERI • BAB { ["I","II","III","IV","V","VI","VII","VIII"][themeId-1] }</span>
      <h1>Bedah Materi <span>{activeTheme.title}</span></h1>
      <p>{qiraahLesson.intro}</p>
-     <div className="qiraah-hero-meta"><span>📖 Bacaan berharakat</span><span>🔎 Bedah kaidah</span><span>💡 Rangkuman materi</span></div>
+     <div className="qiraah-hero-meta"><span>Teori terstruktur</span><span>5 contoh berharakat</span><span>Analisis i'rab</span><span>Fawaid & pengecualian</span></div>
     </div>
-    <div className="qiraah-hero-art"><div className="qiraah-hero-icon">{activeTheme.icon}</div><span>اقْرَأْ وَافْهَمْ</span></div>
+    <div className="qiraah-hero-art"><div className="qiraah-hero-icon">{activeTheme.icon}</div><span>اِقْرَأْ وَافْهَمْ</span></div>
    </section>
    <div className="qiraah-reading-layout">
     <article className="qiraah-reading-card">
-     <div className="qiraah-card-heading"><div><span className="qiraah-step">01 • BACAAN</span><h2>اقْرَأْ النَّصَّ الْآتِيَ</h2><p>Baca teks berikut secara perlahan dan perhatikan susunan katanya.</p></div><button className="qiraah-audio-btn" onClick={()=>playArabic(qiraahLesson.passage)}><Volume2 size={15}/> Dengarkan</button></div>
-     <div className="qiraah-passage arabic" dir="rtl">{qiraahLesson.passage}</div>
-     <div className="qiraah-translation"><span>MAKNA BACAAN</span><p>{qiraahLesson.translation}</p></div>
+     <div className="qiraah-card-heading"><div><span className="qiraah-step">01 • BACAAN PEMANTIK</span><h2>اقْرَأْ النَّصَّ الْآتِيَ</h2><p>Baca teks berikut secara perlahan. Perhatikan kata-kata yang menjadi contoh kaidah pada bab ini.</p></div><button className="qiraah-audio-btn" onClick={()=>playArabic(qiraahLesson.passage)}><Volume2 size={16}/> Dengarkan</button></div>
+     <div className="qiraah-passage arabic" dir="rtl" lang="ar">{qiraahLesson.passage}</div>
+     <div className="qiraah-translation"><span>TERJEMAHAN BACAAN</span><p>{qiraahLesson.translation}</p></div>
     </article>
     <aside className="qiraah-focus-card">
      <span className="qiraah-step">FOKUS BAB</span>
      <div className={`qiraah-focus-icon ${activeTheme.color}`}>{activeTheme.icon}</div>
      <h2>{activeTheme.title}</h2>
-     <div className="qiraah-focus-arabic arabic" dir="rtl">{activeTheme.arabic}</div>
-     <p>{activeTheme.summary}</p>
-     <div className="qiraah-focus-pill"><Sparkles size={14}/> {qiraahLesson.focus}</div>
+     <div className="qiraah-focus-arabic arabic" dir="rtl" lang="ar">{activeTheme.arabic}</div>
+     <p>{activeTheme.description}</p>
+     <div className="qiraah-focus-pill"><Sparkles size={15}/> {qiraahLesson.focus}</div>
     </aside>
    </div>
-   <section className="qiraah-analysis-section">
-    <div className="qiraah-section-heading"><div><span className="qiraah-step">02 • ANALISIS KAIDAH</span><h2>Bedah kaidah satu per satu</h2><p>Perhatikan fungsi kata dan hubungan antarkata pada bacaan.</p></div><span className="qiraah-heading-mark">✦</span></div>
-    <div className="qiraah-analysis-grid">{qiraahLesson.analysis.map((item,i)=><article className="qiraah-analysis-card" key={item.title}><span className="qiraah-analysis-number">{String(i+1).padStart(2,'0')}</span><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div>
+   <section className="qiraah-theory-section">
+    <div className="qiraah-section-heading"><div><span className="qiraah-step">02 • TEORI / النَّظَرِيَّةُ</span><h2>Definisi dan kaidah dasar</h2><p>Pahami konsep utamanya terlebih dahulu sebelum mengamati contoh.</p></div><span className="qiraah-heading-mark">📘</span></div>
+    <article className="qiraah-definition-box"><span>DEFINISI</span><p>{qiraahDeep.definition}</p></article>
+    <div className="qiraah-theory-grid">{qiraahDeep.theory.map((item,i)=><article className="qiraah-theory-card" key={item.title}><span className="qiraah-analysis-number">{String(i+1).padStart(2,'0')}</span><h3>{item.title}</h3><p>{item.detail}</p></article>)}</div>
+    <article className="qiraah-rule-table-card"><div className="qiraah-table-heading"><div><span className="qiraah-step">RINGKASAN KAIDAH</span><h3>Posisi dan hukum i'rab</h3></div><span>جَدْوَلُ الْقَوَاعِدِ</span></div><div className="qiraah-table-scroll"><table className="qiraah-rule-table"><thead><tr><th>Unsur</th><th>Fungsi</th><th>Hukum / i'rab</th></tr></thead><tbody>{qiraahDeep.ruleTable.map((row,i)=><tr key={`${row.term}-${i}`}><td>{row.term}</td><td>{row.function}</td><td>{row.irab}</td></tr>)}</tbody></table></div></article>
    </section>
-   <section className="qiraah-example-card">
-    <div className="qiraah-example-heading"><span className="qiraah-step">03 • CONTOH KUNCI</span><h2>{qiraahLesson.exampleTitle}</h2></div>
-    <div className="qiraah-example-content"><div className="qiraah-example-arabic arabic" dir="rtl">{qiraahLesson.example}</div><p>{qiraahLesson.exampleExplanation}</p></div>
+   <section className="qiraah-examples-section">
+    <div className="qiraah-section-heading"><div><span className="qiraah-step">03 • AT-TAFṢĪL / التَّفْصِيلُ</span><h2>Contoh kalimat dan analisis</h2><p>Setiap kalimat dilengkapi harakat, terjemahan, penjelasan fungsi kata, dan kedudukan i'rab.</p></div><span className="qiraah-example-count">{qiraahDeep.examples.length} CONTOH</span></div>
+    <div className="qiraah-examples-grid">{qiraahDeep.examples.map((example,i)=><article className="qiraah-example-card qiraah-example-detailed" key={`${themeId}-${i}`}>
+      <div className="qiraah-example-top"><span>CONTOH {String(i+1).padStart(2,'0')}</span><b>{example.focus}</b></div>
+      <div className="qiraah-example-arabic arabic" dir="rtl" lang="ar">{example.arabic}</div>
+      <div className="qiraah-example-translation"><span>TERJEMAHAN</span><p>{example.translation}</p></div>
+      <div className="qiraah-example-analysis"><span>BEDAH SUSUNAN</span><p>{example.analysis}</p></div>
+      <div className="qiraah-table-scroll"><table className="qiraah-parts-table"><thead><tr><th>Kata / frasa</th><th>Fungsi Nahwu</th><th>Kedudukan i'rab</th></tr></thead><tbody>{example.parts.map((part,j)=><tr key={`${part.term}-${j}`}><td className="arabic" dir="rtl" lang="ar">{part.term}</td><td>{part.function}</td><td>{part.irab}</td></tr>)}</tbody></table></div>
+     </article>)}</div>
+   </section>
+   <section className="qiraah-fawaid-section">
+    <div className="qiraah-section-heading"><div><span className="qiraah-step">04 • FAWĀ'ID / الْفَوَائِدُ</span><h2>Catatan penting dan pengecualian</h2><p>Perhatikan hal-hal berikut agar tidak keliru ketika menerapkan kaidah.</p></div><span className="qiraah-fawaid-mark">!</span></div>
+    <div className="qiraah-fawaid-list">{qiraahDeep.fawaid.map((note,i)=><article className="qiraah-fawaid-item" key={i}><span>{String(i+1).padStart(2,'0')}</span><p>{note}</p></article>)}</div>
    </section>
    <section className="qiraah-takeaway-card">
-    <div><span className="qiraah-step">04 • RANGKUMAN</span><h2>Hal penting yang perlu diingat</h2></div>
-    <div className="qiraah-takeaway-list">{qiraahLesson.takeaways.map((item,i)=><div className="qiraah-takeaway-item" key={item}><span><Check size={15}/></span><p>{item}</p></div>)}</div>
+    <div><span className="qiraah-step">05 • KHULĀṢAH / الْخُلَاصَةُ</span><h2>Rangkuman yang perlu diingat</h2></div>
+    <div className="qiraah-takeaway-list">{qiraahLesson.takeaways.map((item,i)=><div className="qiraah-takeaway-item" key={item}><span><Check size={16}/></span><p>{item}</p></div>)}</div>
    </section>
-   <section className="qiraah-quiz-cta"><div><span>AKSI OPSIONAL • LATIHAN BAB</span><h2>Ingin menguji pemahaman Bab {["I","II","III","IV","V","VI","VII","VIII"][themeId-1]}?</h2><p>Kerjakan 20 soal untuk mengukur pemahamanmu tentang {activeTheme.title}.</p></div><button className="btn btn-primary btn-lg" onClick={()=>enterQuiz(themeId)}>Mulai Kuis Bab {["I","II","III","IV","V","VI","VII","VIII"][themeId-1]} <ArrowRight size={17}/></button></section>
+   <section className="qiraah-quiz-cta"><div><span>LANGKAH BERIKUTNYA • PETA KUIS</span><h2>Sudah memahami materi Bab { ["I","II","III","IV","V","VI","VII","VIII"][themeId-1] }?</h2><p>Uji pemahamanmu melalui 20 soal pilihan ganda tentang {activeTheme.title}. Kamu dapat kembali membaca materi kapan saja.</p></div><button className="btn btn-primary btn-lg" onClick={()=>enterQuiz(themeId)}>Mulai Kuis Bab { ["I","II","III","IV","V","VI","VII","VIII"][themeId-1] } <ArrowRight size={17}/></button></section>
   </div>}
 {page==='quiz'&&question&&<><div className="quiz-top"><button className="back-link" onClick={()=>go('curriculum')}><X size={17}/> Keluar dari kuis</button><div className="quiz-progress-label">{activeTheme.title} <b>SOAL {questionIndex+1} / 20</b></div></div><div className="quiz-progress"><span style={{width:`${(questionIndex+1)/20*100}%`}}/></div><div className="quiz-card quiz-card-new"><div className="quiz-type"><span>{question.type==='application'?'APLIKASI & ANALISIS KAIDAH':'PEMAHAMAN KONSEP NAHWU'}</span><span><Zap size={14}/> +10 XP</span></div><div className="quiz-question-label">PERTANYAAN {String(questionIndex+1).padStart(2,'0')}</div><h2>{question.prompt}</h2><div className="question-arabic arabic" dir="rtl">{question.arabic}</div><div className="answer-list">{question.options.map((o,i)=><button key={i} disabled={currentAnswer!==undefined} className={`answer-option ${currentAnswer!==undefined&&currentAnswer===i?(currentAnswer===question.answer?'correct':'wrong'):currentAnswer!==undefined&&i===question.answer?'reveal-correct':''}`} onClick={()=>chooseAnswer(i)}><span className="option-letter">{String.fromCharCode(65+i)}</span><span className={/[\u0600-\u06FF]/.test(o)?'arabic':''}>{o}</span>{currentAnswer===i?(currentAnswer===question.answer?<Check size={18}/>:<X size={18}/>):currentAnswer!==undefined&&i===question.answer?<Check size={18}/>:null}</button>)}</div>{currentAnswer!==undefined&&<motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className={`answer-feedback ${currentAnswer===question.answer?'good':'bad'}`}>
   <div className="feedback-icon">{currentAnswer===question.answer?<Check/>:<CircleHelp/>}</div>
