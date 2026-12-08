@@ -24,3 +24,5 @@
 /* Word Hunt: tampilan ramah untuk Easy */
 .mg-word-grid.easy-grid .mg-word-cell{font-size:clamp(26px,6vw,44px);font-family:'Amiri',serif}
 .mg-hunt-plain{font-size:30px;font-weight:900;font-family:'Amiri',serif;color:#1c7ed6}
+.ng-world{position:absolute;left:0;top:0;will-change:transform}.ng-fb{min-height:24px;font-size:20px;font-weight:800;color:#e8590c}.ng-arena{aspect-ratio:16/10}
+.ng-path{left:44%}
