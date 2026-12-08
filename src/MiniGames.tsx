@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clock3, RotateCcw, Star, X } from 'lucide-react'
 import { getQuestions, type Question } from './data'
+import { LapanganGame, EscapeGame } from './NewGames'
 
 export type GameProgress = {
   unlockedLevel: number
@@ -16,12 +17,12 @@ type GameMeta = {id:string;name:string;tag:string;emoji:string;desc:string;color
 
 const games:GameMeta[] = [
  {id:'snakes',name:'Ular Tangga Arab',tag:'BOARD ADVENTURE',emoji:'🐍',desc:'Satu papan pastel 10×10 berisi 100 petak. Jawab kuis, lempar dadu 3D, naiki tangga, dan hindari ular.',color:'mint',genre:'Board game'},
- {id:'map',name:'Explorer Map',tag:'TREASURE MAP',emoji:'🗺️',desc:'Jelajahi tiga dunia blok: rumah ke sekolah, sekolah ke pasar/perpustakaan, dan kompleks kota.',color:'blue',genre:'Exploration'},
+ {id:'map',name:'Explorer Map',tag:'TREASURE MAP',emoji:'🗺️',desc:'Jelajahi lapangan bertema: Rumah, Sekolah, Pasar, Rumah Sakit, Masjid & Taman. Cari dan kumpulkan mufradat!',color:'blue',genre:'Exploration'},
  {id:'match',name:'Word Match',tag:'PAIR THE WORDS',emoji:'🧩',desc:'Cocokkan mufradat dan arti. Salah merah sebentar, benar menambah poin tanpa game over.',color:'lavender',genre:'Puzzle'},
  {id:'stickman',name:'Stickman Dash',tag:'PARTY CHALLENGE',emoji:'🏃',desc:'Terbang dan arahkan stickman untuk menyentuh tombol jawaban A, B, C, atau D.',color:'coral',genre:'Educational runner'},
  {id:'blast',name:'Block Blast',tag:'BLOCK PUZZLE',emoji:'🧱',desc:'Tarik balok kata Arab ke papan 8×8 untuk membentuk kalimat dari kanan ke kiri.',color:'yellow',genre:'Sentence puzzle'},
  {id:'world',name:'Tebak Gambar',tag:'PICTURE GUESS',emoji:'🖼️',desc:'Gabungkan petunjuk gambar dan tebak kalimat Arab berharakat yang tepat.',color:'green',genre:'Picture quiz'},
- {id:'obby',name:'Arabic Escape Room',tag:'ESCAPE THE ROOM',emoji:'🗝️',desc:'Buka lima ruang dengan menemukan benda, kosakata, dan petunjuk bahasa Arab.',color:'pink',genre:'Vocabulary adventure'},
+ {id:'obby',name:'Arabic Escape Room',tag:'ESCAPE THE ROOM',emoji:'🗝️',desc:'Periksa benda di ruangan, pecahkan teka-teki Arab, temukan kode, lalu buka pintu sebelum waktu habis.',color:'pink',genre:'Vocabulary adventure'},
  {id:'memory',name:'Memory Cards',tag:'MEMORY MATCH',emoji:'🃏',desc:'Buka kartu dengan flip 3D. Cocokkan mufradat dan pasangan kaidah dengan timer serta batas langkah.',color:'lavender',genre:'Memory puzzle'},
  {id:'hunt',name:'Word Hunt',tag:'WORD SEARCH',emoji:'🔎',desc:'Baca kalimat petunjuk, lalu tarik garis pada kotak huruf untuk membentuk mufradat.',color:'mint',genre:'Word search'},
  {id:'builder',name:'Sentence Builder',tag:'BUILD A SENTENCE',emoji:'✍️',desc:'Susun kalimat dengan lebih banyak kata, balok pengecoh, dan struktur Nahwu bertahap.',color:'blue',genre:'Sentence puzzle'}
@@ -97,7 +98,7 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
  const [isFullscreen,setIsFullscreen]=useState(false)
  const selected=games.find(g=>g.id===selectedGame)
  const rawSaved=selectedGame?(gameProgress[selectedGame]||createGameProgress()):createGameProgress()
- const selectedMax=selectedGame==='snakes'?1:selectedGame==='map'?3:20
+ const selectedMax=selectedGame==='snakes'?1:selectedGame==='map'?5:20
  const saved:GameProgress={...rawSaved,unlockedLevel:Math.max(1,Math.min(selectedMax,rawSaved.unlockedLevel)),completedLevels:rawSaved.completedLevels.filter(n=>n<=selectedMax)}
  const enterGameFullscreen=()=>{
   const el=modalRef.current as (HTMLElement & {webkitRequestFullscreen?:()=>Promise<void>|void})|null
@@ -119,7 +120,7 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
   if(!selectedGame||playingLevel===null||winGuard.current)return
   winGuard.current=true
   const current=gameProgress[selectedGame]||createGameProgress()
-  const maxLevel=selectedGame==='snakes'?1:selectedGame==='map'?3:20
+  const maxLevel=selectedGame==='snakes'?1:selectedGame==='map'?5:20
   const completedLevels=Array.from(new Set([...current.completedLevels,playingLevel])).filter(n=>n<=maxLevel).sort((a,b)=>a-b)
   const next:GameProgress={unlockedLevel:Math.max(1,Math.min(maxLevel,Math.max(current.unlockedLevel,playingLevel+1))),completedLevels,bestScore:Math.max(current.bestScore,score)}
   const reward=current.completedLevels.includes(playingLevel)?0:20
@@ -127,19 +128,19 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
   setResult({level:playingLevel,score,reward})
  }
  const retry=()=>{if(playingLevel!==null)startLevel(playingLevel)}
- const nextLevel=()=>{const maxLevel=selectedGame==='map'?3:selectedGame==='snakes'?1:20;if(playingLevel!==null&&playingLevel<maxLevel)startLevel(playingLevel+1)}
+ const nextLevel=()=>{const maxLevel=selectedGame==='map'?5:selectedGame==='snakes'?1:20;if(playingLevel!==null&&playingLevel<maxLevel)startLevel(playingLevel+1)}
  const backToLevels=()=>{leaveGameFullscreen();setResult(null);winGuard.current=false;if(selectedGame!=='snakes')setPlayingLevel(null)}
  const close=()=>{leaveGameFullscreen();setSelectedGame(null);setPlayingLevel(null);setResult(null);winGuard.current=false}
  const renderGame=(id:string,level:number)=>{
   const props:GameProps={level,onWin:finishLevel,onExit:close,onEnterFullscreen:enterGameFullscreen}
   switch(id){
    case 'snakes':return <SnakesAdventureGame {...props}/>
-   case 'map':return <ExplorerWorldGame {...props}/>
+   case 'map':return <LapanganGame {...props} unlocked={saved.unlockedLevel}/>
    case 'match':return <WordMatchPairsGame {...props}/>
    case 'stickman':return <StickmanJumpRunnerGame {...props}/>
    case 'blast':return <BlockBlastArabicGame {...props}/>
    case 'world':return <PictureSentenceGame {...props}/>
-   case 'obby':return <ArabicEscapeRoomGame {...props}/>
+   case 'obby':return <EscapeGame {...props}/>
    case 'memory':return <MemoryPairsGame {...props}/>
    case 'hunt':return <WordHuntGridGame {...props}/>
    case 'builder':return <SentenceBuilderGame {...props}/>
@@ -149,11 +150,11 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
  return <div className="minigames-page">
   <div className="mg-hub-hero"><div><span className="mg-hub-kicker">🎮 PLAY • LEARN • LEVEL UP</span><h1>Mini Games <span>Adventure!</span></h1><p>Sepuluh permainan belajar bahasa Arab dengan tantangan dan progres yang tersimpan.</p><div className="mg-hub-count"><b>10</b> permainan <span>•</span> <b>3</b> peta eksplorasi <span>•</span> <b>+20 XP</b> setiap tantangan selesai</div></div><div className="mg-hub-mascot">{mascot}<span>Nouri siap bermain!</span></div></div>
   <div className="mg-hub-section"><div><span className="mg-kicker">PILIH PETUALANGAN</span><h2>Game zone</h2><p>Progres setiap permainan tersimpan secara terpisah.</p></div><div className="mg-level-legend"><span className="legend-dot easy"/> Easy <span className="legend-dot normal"/> Medium <span className="legend-dot hard"/> Hard <span className="legend-dot expert"/> Expert</div></div>
-  <div className="mg-games-grid">{games.map((g,i)=>{const p0=gameProgress[g.id]||createGameProgress(),max=g.id==='snakes'?1:g.id==='map'?3:20,p={...p0,unlockedLevel:Math.max(1,Math.min(max,p0.unlockedLevel)),completedLevels:p0.completedLevels.filter(n=>n<=max)},percent=Math.round(p.completedLevels.length/max*100);return <button key={g.id} className={`mg-game-card ${g.color}`} onClick={()=>openGame(g.id)}><div className="mg-card-top"><span className="mg-game-emoji">{g.emoji}</span><span className="mg-game-index">{String(i+1).padStart(2,'0')}</span></div><small>{g.tag}</small><h3>{g.name}</h3><p>{g.desc}</p><div className="mg-card-progress"><div><b>{g.id==='snakes'?'Papan utama':g.id==='map'?`Peta ${p.unlockedLevel}/3`:`Level ${p.unlockedLevel}/20`}</b><span>{p.completedLevels.length}/{max} {g.id==='snakes'?'papan':g.id==='map'?'peta':'selesai'} · Rekor {p.bestScore}</span></div><div className="mg-card-track"><i style={{width:`${percent}%`}}/></div></div><span className="mg-play-link">{g.id==='snakes'?'Mainkan papan':g.id==='map'?'Pilih peta':'Pilih level'} <ArrowRight size={14}/></span></button>})}</div>
+  <div className="mg-games-grid">{games.map((g,i)=>{const p0=gameProgress[g.id]||createGameProgress(),max=g.id==='snakes'?1:g.id==='map'?5:20,p={...p0,unlockedLevel:Math.max(1,Math.min(max,p0.unlockedLevel)),completedLevels:p0.completedLevels.filter(n=>n<=max)},percent=Math.round(p.completedLevels.length/max*100);return <button key={g.id} className={`mg-game-card ${g.color}`} onClick={()=>openGame(g.id)}><div className="mg-card-top"><span className="mg-game-emoji">{g.emoji}</span><span className="mg-game-index">{String(i+1).padStart(2,'0')}</span></div><small>{g.tag}</small><h3>{g.name}</h3><p>{g.desc}</p><div className="mg-card-progress"><div><b>{g.id==='snakes'?'Papan utama':g.id==='map'?`Peta ${p.unlockedLevel}/3`:`Level ${p.unlockedLevel}/20`}</b><span>{p.completedLevels.length}/{max} {g.id==='snakes'?'papan':g.id==='map'?'peta':'selesai'} · Rekor {p.bestScore}</span></div><div className="mg-card-track"><i style={{width:`${percent}%`}}/></div></div><span className="mg-play-link">{g.id==='snakes'?'Mainkan papan':g.id==='map'?'Pilih peta':'Pilih level'} <ArrowRight size={14}/></span></button>})}</div>
   {selected&&<div className="mg-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section ref={modalRef} className={`mg-modal ${fullscreenFallback?'fullscreen-fallback':''}`} role="dialog" aria-modal="true" aria-label={selected.name}>
    <header className="mg-modal-head"><div><span className="mg-kicker">{selected.tag} • {selected.genre.toUpperCase()}</span><h2>{selected.emoji} {selected.name}</h2></div><button onClick={close} aria-label="Tutup permainan"><X size={18}/></button></header>
    <div className="mg-modal-content">
-    {playingLevel===null?<LevelPicker game={selected} progress={saved} onSelect={startLevel}/>:result?<LevelResult level={result.level} score={result.score} reward={result.reward} total={selected.id==='snakes'?1:selected.id==='map'?3:20} unit={selected.id==='snakes'?'PAPAN':selected.id==='map'?'PETA':'LEVEL'} finishedText={selected.id==='snakes'?'🏆 Papan utama selesai!':selected.id==='map'?'🗺️ Semua peta eksplorasi selesai!':undefined} onNext={nextLevel} onRetry={retry} onLevels={backToLevels}/>:renderGame(selected.id,playingLevel)}
+    {playingLevel===null?<LevelPicker game={selected} progress={saved} onSelect={startLevel}/>:result?<LevelResult level={result.level} score={result.score} reward={result.reward} total={selected.id==='snakes'?1:selected.id==='map'?5:20} unit={selected.id==='snakes'?'PAPAN':selected.id==='map'?'PETA':'LEVEL'} finishedText={selected.id==='snakes'?'🏆 Papan utama selesai!':selected.id==='map'?'🗺️ Semua peta eksplorasi selesai!':undefined} onNext={nextLevel} onRetry={retry} onLevels={backToLevels}/>:renderGame(selected.id,playingLevel)}
    </div>
    <footer className="mg-modal-foot"><button className="mg-secondary" onClick={()=>{if(selected.id==='snakes')close();else if(playingLevel!==null||result)backToLevels();else close()}}><ArrowLeft size={15}/>{selected.id==='snakes'?'Semua permainan':playingLevel!==null||result?(selected.id==='map'?'Daftar peta':'Daftar level'):'Semua permainan'}</button>{playingLevel!==null&&<><span className="mg-footer-level">{selected.id==='snakes'?'PAPAN UTAMA':selected.id==='map'?`PETA ${playingLevel} / 3`:`LEVEL ${playingLevel} / 20`}</span><button className="mg-fullscreen-button" onClick={toggleGameFullscreen} aria-label={isFullscreen||fullscreenFallback?'Keluar layar penuh':'Masuk layar penuh'}>{isFullscreen||fullscreenFallback?'⤢ Keluar layar penuh':'⛶ Layar penuh'}</button></>}<button className="mg-secondary" onClick={close}>Tutup <X size={14}/></button></footer>
   </section></div>}
@@ -162,7 +163,7 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
 
 function LevelPicker({game,progress,onSelect}:{game:GameMeta;progress:GameProgress;onSelect:(level:number)=>void}){
  const completed=new Set(progress.completedLevels)
- if(game.id==='map')return <div className="mg-map-level-picker"><div className="mg-map-picker-intro"><span>🗺️</span><div><small>EXPLORE THREE WORLDS</small><h3>Pilih peta petualangan</h3><p>Selesaikan satu dunia untuk membuka dunia berikutnya.</p></div></div><div className="mg-map-level-grid">{[{n:1,name:'Rumah ke Sekolah',difficulty:'EASY',emoji:'🏠',desc:'Kenali benda di rumah, jalan lingkungan, dan ruang kelas.'},{n:2,name:'Sekolah ke Pasar',difficulty:'MEDIUM',emoji:'🏫',desc:'Jelajahi perpustakaan, kios, dan jalur pasar.'},{n:3,name:'Kompleks Kota',difficulty:'HARD',emoji:'🏙️',desc:'Jelajahi rumah, masjid, pasar, taman, dan sekolah.'}].map(item=>{const locked=item.n>progress.unlockedLevel,done=completed.has(item.n);return <button key={item.n} disabled={locked} className={`mg-map-level-card ${locked?'locked':''} ${done?'done':''}`} onClick={()=>onSelect(item.n)}><div className="mg-map-level-art"><div className={`mg-map-voxel-scene scene-${item.n}`}><i className="voxel-cube grass">🌿</i><i className="voxel-cube house">🏠</i><i className="voxel-cube road">▦</i><i className="voxel-cube landmark">{item.n===1?'🏫':item.n===2?'🏪':'🕌'}</i></div><span>{item.emoji}</span><b>{locked?'🔒':done?'✓':`0${item.n}`}</b></div><div className="mg-map-level-copy"><small>{item.difficulty} {locked?'· TERKUNCI':done?'· SELESAI':'· TERBUKA'}</small><strong>{item.name}</strong><p>{item.desc}</p></div><span className="mg-map-level-cta">{locked?'Selesaikan peta sebelumnya':done?'Mainkan lagi':'Jelajahi peta'} <ArrowRight size={14}/></span></button>})}</div><div className="mg-map-picker-progress"><b>{completed.size}/3 peta selesai</b><span>Setiap peta selesai memberikan +20 XP pertama kali.</span></div></div>
+ if(game.id==='map')return <div className="mg-map-level-picker"><div className="mg-map-picker-intro"><span>🗺️</span><div><small>JELAJAHI LIMA BILIK</small><h3>Pilih peta petualangan</h3><p>Kumpulkan semua mufradat di satu bilik untuk membuka bilik berikutnya 🔓.</p></div></div><div className="mg-map-level-grid">{[{n:1,name:'Rumah',difficulty:'EASY',emoji:'🏠',desc:'Pintu, jendela, tempat tidur, kunci, dan lampu.'},{n:2,name:'Sekolah',difficulty:'EASY',emoji:'🏫',desc:'Buku, pulpen, papan tulis, tas, perpustakaan.'},{n:3,name:'Pasar',difficulty:'MEDIUM',emoji:'🏪',desc:'Buah, roti, ikan, susu, dan telur.'},{n:4,name:'Rumah Sakit',difficulty:'MEDIUM',emoji:'🏥',desc:'Dokter, perawat, obat, dan ambulans.'},{n:5,name:'Masjid & Taman',difficulty:'HARD',emoji:'🕌',desc:'Masjid, pohon, bunga, burung, air, bola.'}].map(item=>{const locked=item.n>progress.unlockedLevel,done=completed.has(item.n);return <button key={item.n} disabled={locked} className={`mg-map-level-card ${locked?'locked':''} ${done?'done':''}`} onClick={()=>onSelect(item.n)}><div className="mg-map-level-art"><div className={`mg-map-voxel-scene scene-${item.n}`}><i className="voxel-cube grass">🌿</i><i className="voxel-cube house">🏠</i><i className="voxel-cube road">▦</i><i className="voxel-cube landmark">{item.emoji}</i></div><span>{item.emoji}</span><b>{locked?'🔒':done?'✓':`0${item.n}`}</b></div><div className="mg-map-level-copy"><small>{item.difficulty} {locked?'· TERKUNCI':done?'· SELESAI':'· TERBUKA'}</small><strong>{item.name}</strong><p>{item.desc}</p></div><span className="mg-map-level-cta">{locked?'Selesaikan peta sebelumnya':done?'Mainkan lagi':'Jelajahi peta'} <ArrowRight size={14}/></span></button>})}</div><div className="mg-map-picker-progress"><b>{completed.size}/3 peta selesai</b><span>Setiap peta selesai memberikan +20 XP pertama kali.</span></div></div>
  return <div className="mg-level-picker"><div className="mg-level-intro"><div className="mg-level-big-icon">{game.emoji}</div><div><span className="mg-kicker">20 LEVEL • 4 TINGKAT KESULITAN</span><h3>Pilih level petualanganmu</h3><p>Level terbuka satu per satu. Selesaikan level aktif untuk membuka tantangan berikutnya.</p></div></div><div className="mg-level-progress"><div><b>{progress.completedLevels.length} / 20 level selesai</b><strong>Level terbuka: {progress.unlockedLevel}</strong></div><div className="mg-card-track"><i style={{width:`${progress.completedLevels.length/20*100}%`}}/></div></div><div className="mg-level-groups">{[{name:'EASY',range:'1–5',cls:'easy',start:1,end:5},{name:'NORMAL',range:'6–10',cls:'normal',start:6,end:10},{name:'HARD',range:'11–15',cls:'hard',start:11,end:15},{name:'EXPERT',range:'16–20',cls:'expert',start:16,end:20}].map(group=><section className={`mg-level-group ${group.cls}`} key={group.name}><header><b>{group.name}</b><span>LEVEL {group.range}</span></header><div className="mg-level-grid">{Array.from({length:5},(_,i)=>group.start+i).map(n=>{const done=completed.has(n),locked=n>progress.unlockedLevel;return <button key={n} disabled={locked} className={`${done?'completed':''} ${locked?'locked':''}`} onClick={()=>onSelect(n)}>{locked?'🔒':done?'✓':n}</button>})}</div></section>)}</div><div className="mg-level-rules"><span>🟢 1–5 Easy</span><span>🔵 6–10 Normal</span><span>🟣 11–15 Hard</span><span>🟠 16–20 Expert</span><span>🏆 +20 XP untuk setiap level yang pertama kali diselesaikan</span></div></div>
 }
 
@@ -614,28 +615,22 @@ const huntBank:HuntWord[]=[
 const arabicLetters=Array.from('ابتثجحخدذرزسشصضطظعغفقكلمنهوي')
 const stripHarakat=(s:string)=>s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')
 function makeWordSearch(level:number){
- const size=15+Math.floor((level-1)/10)
- const pool=level<=5?huntBank.slice(0,12):level<=10?huntBank.slice(3,15):level<=15?huntBank.slice(6,18):huntBank.slice(10)
+ const easy=level<=5,size=easy?(level<=2?7:8):15+Math.floor((level-1)/10)
+ const pool=easy?huntBank.filter(w=>Array.from(stripHarakat(w.word)).length<=5).slice(0,12):level<=10?huntBank.slice(3,15):level<=15?huntBank.slice(6,18):huntBank.slice(10)
  const eligible=pool.filter(w=>Array.from(stripHarakat(w.word)).length<=size)
- const chosen=seededShuffle(eligible,`word-hunt-five-${level}`).slice(0,5)
- const grid:string[][]=Array.from({length:size},()=>Array(size).fill(''))
- const placed:HuntWord[]=[]
- const dirs:[[number,number],...Array<[number,number]>]=[[0,1],[1,0],[1,1],[0,-1],[-1,1]]
- let placementFailed=false
- for(let index=0;index<5;index++){
-  const target=chosen[index]||huntBank[index],chars=Array.from(stripHarakat(target.word))
-  const candidates:{r:number;c:number;dr:number;dc:number}[]=[]
-  for(const [dr,dc] of dirs)for(let r=0;r<size;r++)for(let c=0;c<size;c++){const er=r+dr*(chars.length-1),ec=c+dc*(chars.length-1);if(er>=0&&er<size&&ec>=0&&ec<size)candidates.push({r,c,dr,dc})}
-  const ordered=seededShuffle(candidates,`word-hunt-safe-path-${level}-${index}-${target.word}`)
-  const spot=ordered.find(({r,c,dr,dc})=>chars.every((ch,i)=>!grid[r+dr*i][c+dc*i]||grid[r+dr*i][c+dc*i]===ch))
-  if(!spot){placementFailed=true;break}
-  const path=chars.map((_,i)=>`${spot.r+spot.dr*i}-${spot.c+spot.dc*i}`)
-  chars.forEach((ch,i)=>{grid[spot.r+spot.dr*i][spot.c+spot.dc*i]=ch})
-  placed.push({...target,path})
- }
- // Deterministic emergency layout: one dedicated row per clue, so all five answers always fit.
- if(placementFailed||placed.length!==5){for(let r=0;r<size;r++)grid[r].fill('');placed.length=0;chosen.forEach((target,index)=>{const chars=Array.from(stripHarakat(target.word)),row=index*2;const path=chars.map((_,i)=>`${row}-${i}`);chars.forEach((ch,i)=>{grid[row][i]=ch});placed.push({...target,path})})}
- const fill=seededRandom(`word-hunt-fill-fixed-${level}`)
+ const dirs:[number,number][]=easy?[[0,-1],[1,0]]:[[0,1],[1,0],[1,1],[0,-1],[-1,1]]
+ const build=(attempt:number)=>{
+  const chosen=seededShuffle(eligible,`word-hunt-five-${level}-${attempt}`).slice(0,5)
+  const grid:string[][]=Array.from({length:size},()=>Array(size).fill(''));const placed:HuntWord[]=[]
+  for(const target of chosen){const chars=Array.from(stripHarakat(target.word)),cand:{r:number;c:number;dr:number;dc:number}[]=[]
+   for(const [dr,dc] of dirs)for(let r=0;r<size;r++)for(let c=0;c<size;c++){const er=r+dr*(chars.length-1),ec=c+dc*(chars.length-1);if(er>=0&&er<size&&ec>=0&&ec<size)cand.push({r,c,dr,dc})}
+   const spot=seededShuffle(cand,`wh-${level}-${attempt}-${target.word}`).find(({r,c,dr,dc})=>chars.every((ch,i)=>!grid[r+dr*i][c+dc*i]||grid[r+dr*i][c+dc*i]===ch))
+   if(!spot)return null
+   chars.forEach((ch,i)=>{grid[spot.r+spot.dr*i][spot.c+spot.dc*i]=ch});placed.push({...target,path:chars.map((_,i)=>`${spot.r+spot.dr*i}-${spot.c+spot.dc*i}`)})}
+  return placed.length===5?{grid,placed}:null}
+ let res=null as ReturnType<typeof build>;for(let a=0;a<40&&!res;a++)res=build(a)
+ if(!res){const grid:string[][]=Array.from({length:size},()=>Array(size).fill('')),placed:HuntWord[]=[];eligible.slice(0,5).forEach((t,row)=>{const chars=Array.from(stripHarakat(t.word));chars.forEach((ch,i)=>{grid[row][size-1-i]=ch});placed.push({...t,path:chars.map((_,i)=>`${row}-${size-1-i}`)})});res={grid,placed}}
+ const {grid,placed}=res,fill=seededRandom(`word-hunt-fill-fixed-${level}`)
  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!grid[r][c])grid[r][c]=arabicLetters[Math.floor(fill()*arabicLetters.length)]
  return {grid,targets:placed}
 }
@@ -676,7 +671,7 @@ function WordHuntGame({level,onWin}:GameProps){
   {expired?<FailurePanel title="Waktu pencarian habis" detail={`Kamu menemukan ${found.length}/${puzzle.targets.length} kata. Gunakan hint dan bonus waktu pada percobaan berikutnya.`} onRetry={retry}/>:<>
    <div className="mg-hunt-stats"><StatChip label="KATA DITEMUKAN" value={`${found.length}/${puzzle.targets.length}`} icon="🔎"/><StatChip label="WAKTU" value={`${time}s`} icon="⏱️"/><StatChip label="SKOR" value={String(score)} icon="⭐"/></div>
    <div className="mg-hunt-powerups"><button disabled={!powerups.hint||found.length===puzzle.targets.length} onClick={useHint}>💡 Hint cahaya {powerups.hint?'· 1':'· habis'}</button><button disabled={!powerups.time} onClick={addTime}>⏳ +10 detik {powerups.time?'· 1':'· habis'}</button></div>
-   <div className="mg-hunt-layout"><div className="mg-word-grid" style={{gridTemplateColumns:`repeat(${puzzle.grid.length},minmax(0,1fr))`}} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointerStart.current=null}}>{puzzle.grid.map((row,r)=>row.map((letter,c)=><button key={`${r}-${c}`} data-hunt-cell="true" data-row={r} data-col={c} className={`mg-word-cell ${highlighted.includes(`${r}-${c}`)?'found-letter':''} ${hinted.includes(`${r}-${c}`)?'hint-letter':''} ${start?.[0]===r&&start?.[1]===c?'selected':''}`} onClick={()=>{if(skipClick.current){skipClick.current=false;return}choose(r,c)}}>{letter}</button>))}</div><aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><b className="mg-side-label">DAFTAR PETUNJUK</b><div className="mg-hunt-clues">{puzzle.targets.map(t=><div key={t.word} className={found.includes(t.word)?'found':''}><span>{found.includes(t.word)?'✓':'◇'}</span><p><b>{t.clue}</b><small className="mg-hunt-sentence" dir="rtl">{t.sentence}</small><small>{found.includes(t.word)?t.word:'Tarik huruf untuk membentuk mufradat'}</small></p></div>)}</div><div className="mg-hint-box">Lengkapi kalimat Arab yang rumpang: pahami petunjuk artinya, lalu tarik garis pada kotak huruf untuk membentuk mufradat yang tepat. Kata bisa mendatar, tegak, atau diagonal.</div></aside></div>
+   <div className="mg-hunt-layout"><div className={`mg-word-grid ${level<=5?'easy-grid':''}`} style={{gridTemplateColumns:`repeat(${puzzle.grid.length},minmax(0,1fr))`}} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointerStart.current=null}}>{puzzle.grid.map((row,r)=>row.map((letter,c)=><button key={`${r}-${c}`} data-hunt-cell="true" data-row={r} data-col={c} className={`mg-word-cell ${highlighted.includes(`${r}-${c}`)?'found-letter':''} ${hinted.includes(`${r}-${c}`)?'hint-letter':''} ${start?.[0]===r&&start?.[1]===c?'selected':''}`} onClick={()=>{if(skipClick.current){skipClick.current=false;return}choose(r,c)}}>{letter}</button>))}</div><aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><b className="mg-side-label">DAFTAR PETUNJUK</b><div className="mg-hunt-clues">{puzzle.targets.map(t=><div key={t.word} className={found.includes(t.word)?'found':''}><span>{found.includes(t.word)?'✓':'◇'}</span><p><span className="mg-hunt-plain" dir="rtl">{level<=5?stripHarakat(t.word)+' = '+t.meaning:''}</span><b>{t.clue}</b><small className="mg-hunt-sentence" dir="rtl">{t.sentence}</small><small>{found.includes(t.word)?t.word:'Tarik huruf untuk membentuk mufradat'}</small></p></div>)}</div><div className="mg-hint-box">Lengkapi kalimat Arab yang rumpang: pahami petunjuk artinya, lalu tarik garis pada kotak huruf untuk membentuk mufradat yang tepat. Kata bisa mendatar, tegak, atau diagonal.</div></aside></div>
    {floating&&<div className="mg-floating-reward">{floating}</div>}
   </>}
  </div>
@@ -1206,9 +1201,9 @@ function WordHuntGridGame({level,onWin}:GameProps){
  const onPointerDown=(e:ReactPointerEvent<HTMLDivElement>)=>{const target=(e.target as HTMLElement).closest('[data-hunt-cell]') as HTMLElement|null;if(!target)return;e.currentTarget.setPointerCapture(e.pointerId);pointerStart.current=[Number(target.dataset.row),Number(target.dataset.col)]}
  const onPointerUp=(e:ReactPointerEvent<HTMLDivElement>)=>{const from=pointerStart.current;pointerStart.current=null;if(!from)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-hunt-cell]') as HTMLElement|null;if(!target)return;const to:[number,number]=[Number(target.dataset.row),Number(target.dataset.col)];if(from[0]!==to[0]||from[1]!==to[1]){skipClick.current=true;completeSelection(from,to);window.setTimeout(()=>{skipClick.current=false},0)}}
  const retry=()=>{setFound([]);setHighlighted([]);setHinted([]);setStart(null);setScore(0);setFloating('');setToast('Mulai lagi. Temukan lima mufradat tersembunyi!')}
- return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`WORD SEARCH • 5 petunjuk tetap • kotak huruf Arab ${puzzle.grid.length}×${puzzle.grid.length} • drag mendatar, menurun, atau diagonal`}/>
+ return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`WORD SEARCH • 5 petunjuk tetap • kotak huruf Arab ${puzzle.grid.length}×${puzzle.grid.length} • ${level<=5?'cukup tarik mendatar atau menurun':'drag mendatar, menurun, atau diagonal'}`}/>
   <div className="mg-hunt-stats"><StatChip label="KATA DITEMUKAN" value={`${found.length}/${puzzle.targets.length}`} icon="🔎"/><StatChip label="SKOR" value={String(score)} icon="⭐"/><StatChip label="PETUNJUK TERSISA" value={String(puzzle.targets.length-found.length)} icon="📚"/></div>
-  <div className="mg-hunt-powerups"><button onClick={useHint} disabled={found.length===puzzle.targets.length}>💡 Hint huruf awal</button><span className="mg-hunt-clue-count">5 PETUNJUK • SEMUA JAWABAN ADA DI PAPAN</span></div><div className="mg-hunt-layout"><div className="mg-word-grid" style={{gridTemplateColumns:`repeat(${puzzle.grid.length},minmax(0,1fr))`}} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointerStart.current=null}}>{puzzle.grid.map((row,r)=>row.map((letter,c)=><button key={`${r}-${c}`} data-hunt-cell="true" data-row={r} data-col={c} className={`mg-word-cell ${highlighted.includes(`${r}-${c}`)?'found-letter':''} ${hinted.includes(`${r}-${c}`)?'hint-letter':''} ${start?.[0]===r&&start?.[1]===c?'selected':''}`} onClick={()=>{if(skipClick.current){skipClick.current=false;return}choose(r,c)}}>{letter}</button>))}</div><aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><b className="mg-side-label">PETUNJUK KALIMAT</b><div className="mg-hunt-clues">{puzzle.targets.map(t=><div key={t.word} className={found.includes(t.word)?'found':''}><span>{found.includes(t.word)?'✓':'◇'}</span><p><b>{t.clue}</b><small className="mg-hunt-sentence" dir="rtl">{t.sentence}</small><small>{found.includes(t.word)?t.word:'Temukan kata yang melengkapi kalimat'}</small></p></div>)}</div><div className="mg-hint-box">Tarik huruf dari awal ke akhir kata. Kata dapat tersusun mendatar, menurun, atau diagonal. Setelah ditemukan, petunjuk akan dicoret.</div></aside></div>
+  <div className="mg-hunt-powerups"><button onClick={useHint} disabled={found.length===puzzle.targets.length}>💡 Hint huruf awal</button><span className="mg-hunt-clue-count">5 PETUNJUK • SEMUA JAWABAN ADA DI PAPAN</span></div><div className="mg-hunt-layout"><div className="mg-word-grid" style={{gridTemplateColumns:`repeat(${puzzle.grid.length},minmax(0,1fr))`}} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointerStart.current=null}}>{puzzle.grid.map((row,r)=>row.map((letter,c)=><button key={`${r}-${c}`} data-hunt-cell="true" data-row={r} data-col={c} className={`mg-word-cell ${highlighted.includes(`${r}-${c}`)?'found-letter':''} ${hinted.includes(`${r}-${c}`)?'hint-letter':''} ${start?.[0]===r&&start?.[1]===c?'selected':''}`} onClick={()=>{if(skipClick.current){skipClick.current=false;return}choose(r,c)}}>{letter}</button>))}</div><aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><b className="mg-side-label">PETUNJUK KALIMAT</b><div className="mg-hunt-clues">{puzzle.targets.map(t=><div key={t.word} className={found.includes(t.word)?'found':''}><span>{found.includes(t.word)?'✓':'◇'}</span><p><b>{t.clue}</b><small className="mg-hunt-sentence" dir="rtl">{t.sentence}</small><small>{found.includes(t.word)?t.word:'Temukan kata yang melengkapi kalimat'}</small></p></div>)}</div><div className="mg-hint-box">Tarik huruf dari awal ke akhir kata. {level<=5?'Di tahap Easy kata hanya mendatar atau menurun.':'Kata dapat tersusun mendatar, menurun, atau diagonal.'} Setelah ditemukan, petunjuk akan dicoret.</div></aside></div>
   {floating&&<div className="mg-floating-reward">{floating}</div>}<button className="mg-text-button" onClick={retry}>Ulangi pencarian</button>
  </div>
 }
