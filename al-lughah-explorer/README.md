@@ -48,27 +48,26 @@ npm run dev
 
 Buka URL lokal yang diberikan Vite.
 
-## Akun demo
+## Mode demo dan akun resmi
 
-Mode demo aktif jika file `.env` belum diisi.
-
-- Murid: `murid@allughah.id`
-- Guru: `guru@allughah.id`
-- Kata sandi keduanya: `belajar123`
-
-Akun demo hanya untuk pratinjau lokal. Data demo tidak dibagikan antarpengguna/perangkat.
+- Mode Demo dibuka melalui tombol **Coba sebagai murid demo** pada layar login. Demo tidak membutuhkan kredensial publik.
+- Progres Demo hanya berada di memori sesi browser dan tidak ditulis ke `localStorage`, tabel `student_progress`, atau daftar murid resmi.
+- Login dan pendaftaran akun murid resmi menggunakan Supabase Auth. Murid yang sudah terdaftar dapat langsung login kembali dengan email dan kata sandinya.
+- Login Guru hanya menerima `adminguru.lughoheksplorer@gmail.com`, kata sandi baru akun Guru yang dikelola Supabase Auth, dan PIN Guru yang diverifikasi di database. Tidak ada kredensial Guru demo.
 
 ## Mengaktifkan Supabase
 
 1. Buat project di Supabase.
-2. Buka SQL Editor dan jalankan seluruh isi `supabase/schema.sql`.
+2. Buka SQL Editor dan jalankan seluruh isi `supabase/schema.sql` (atau jalankan migrasi yang sesuai pada project yang sudah berjalan).
 3. Buat file `.env`.
 4. Isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`.
 5. Jalankan ulang `npm run dev`.
-6. Buat akun murid dari halaman daftar.
-7. Untuk akun guru, buat akun terlebih dahulu, lalu promosikan role melalui SQL Editor sesuai petunjuk pada `supabase/schema.sql`.
+6. Buat akun murid dari halaman daftar; akun murid lama tetap dapat login menggunakan akun yang sudah terdaftar.
+7. Buat/siapkan satu akun Guru dengan email `adminguru.lughoheksplorer@gmail.com` pada Supabase Auth dan atur kata sandi baru yang kuat melalui Supabase Auth.
+8. Jalankan `supabase/migrations/20261210_teacher_single_email_pin.sql` di SQL Editor.
+9. Atur role profil Guru dan konfigurasi hash PIN sesuai petunjuk pada `docs/V31-TEACHER-AUTH-AND-MONITORING.md` dan `supabase/configure-teacher-pin.example.sql`.
 
-Jangan pernah menaruh `service_role` key di frontend. Gunakan hanya anon/publishable key.
+Jangan pernah menaruh `service_role` key, kata sandi akun Guru, atau PIN Guru di frontend/repository. Gunakan hanya anon/publishable key pada aplikasi browser.
 
 ## Catatan kaidah
 
@@ -118,14 +117,13 @@ See `docs/V18-FULLSCREEN-BOARD-EXPLORER.md` for the current fullscreen behavior 
 - Explorer Map: three locked/unlocked voxel worlds (Easy home-to-school, Medium school-to-library/market, Hard city complex), with connected routes, fog reveal, collectible vocabulary, keyboard and touch joystick controls.
 - See `docs/V19-PASTEL-BOARD-AND-THREE-EXPLORER-WORLDS.md` for implementation and validation details.
 
-## V20 — Identitas, autentikasi, dan Dashboard Guru
-- Ikon Guru dan Murid kini berupa ilustrasi SVG berbeda: guru dewasa berkacamata/berkopiah membawa buku; murid lebih muda berseragam membawa buku/tas.
-- Logo sidebar, logo login, logo modal, dan favicon menggunakan ikon Nouri yang selaras.
-- Login guru menggunakan email + password saja (tanpa PIN), dengan role `teacher` yang diverifikasi dari profil Supabase. Password akun guru yang ditetapkan adalah `lovacantik` dan harus diatur pada akun melalui Supabase Auth.
-- Pendaftaran mandiri guru ditutup. Akun guru yang sudah dibuat dapat langsung login tanpa mendaftar ulang.
-- Demo guru/murid tanpa Supabase hanya berlaku selama sesi, tidak disimpan ke localStorage, dan tidak menulis progres ke database. Data contoh di dashboard demo diberi label simulasi dan bukan daftar murid resmi.
-- Dashboard Guru hanya menampilkan pemantauan: jumlah murid, aktivitas 7 hari, total XP, progres Nahwu/Istima, dan riwayat penyelesaian materi/game. Navigasi kuis dan Mini Games disembunyikan untuk guru.
-- Jalankan `supabase/migrations/20261203_teacher_dashboard.sql` pada SQL Editor agar kolom email profil dan pemantauan murid berjalan. Lihat `docs/V20-TEACHER-AUTH-AND-DASHBOARD.md` untuk langkah konfigurasi akun guru dan batasan keamanan.
+## V20 — Identitas dan Dashboard Guru (versi awal)
+- Ikon Guru dan Murid menggunakan ilustrasi SVG yang berbeda; logo aplikasi diselaraskan dengan maskot Nouri.
+- Ketentuan autentikasi awal V20 telah digantikan oleh V31. Untuk login Guru, gunakan email resmi tunggal, kata sandi yang dikelola Supabase Auth, dan PIN yang diverifikasi melalui database.
+- Mode Demo hanya berjalan di memori sesi dan tidak menulis progres ke penyimpanan lokal maupun database.
+- Dashboard Guru hanya menampilkan pemantauan progres murid; menu bermain kuis dan Mini Games tidak tersedia bagi Guru.
+- Lihat `docs/V31-TEACHER-AUTH-AND-MONITORING.md` untuk konfigurasi terkini.
+
 
 ## V21 — Visual Ular Tangga Arab
 - Papan 81 petak tetap interaktif, tetapi visual diperbarui mengikuti referensi: petak toska/krem membulat, latar taman cerah, ular SVG berwarna dengan bentuk melengkung dan wajah ramah, serta tangga kayu dengan anak tangga rapi.
@@ -144,3 +142,17 @@ See `docs/V18-FULLSCREEN-BOARD-EXPLORER.md` for the current fullscreen behavior 
 
 ## Revisi V28 — Ular Tangga
 Ilustrasi ular klasik bersisik telah diintegrasikan langsung ke papan 81 petak menggunakan overlay PNG transparan (`public/snake-board-overlay.png`). Kepala dan ekor setiap ular disejajarkan dengan petak awal/akhir; angka petak dan bidak tetap berada di lapisan atas.
+
+## V31 — Autentikasi Tunggal Guru dan Pemantauan
+- Email Guru tunggal: `adminguru.lughoheksplorer@gmail.com`.
+- Kata sandi khusus diverifikasi Supabase Auth; PIN diverifikasi menggunakan hash bcrypt melalui RPC database.
+- Mode Demo dipisahkan dari akun resmi dan tidak tersimpan ke laporan progres.
+- Dashboard Guru hanya memuat daftar murid resmi, XP, progres Nahwu/Istima', dan riwayat latihan.
+- Lihat `docs/V31-TEACHER-AUTH-AND-MONITORING.md` dan `supabase/migrations/20261210_teacher_single_email_pin.sql`.
+
+## V32 — Adventure UI dan maskot Nouri
+- Rombak visual lintas halaman menjadi dunia petualangan edukasi dengan sidebar teal, latar biru-mint, kartu statistik 3D, tombol timbul, dan kartu bab berwarna.
+- Mengganti karakter kunang-kunang biru dengan maskot lebah penjelajah Nouri yang sama pada sidebar, sapaan, profil, kotak XP, login, Bedah Materi, Peta Kuis, Istima', Mini Games, dan dashboard guru.
+- Favicon, Apple touch icon, dan identitas tab browser menggunakan Nouri.
+- Autentikasi Guru V31, mode demo, progres murid, data materi, kuis, dan mekanik mini games dipertahankan.
+- Rincian: `docs/V32-ADVENTURE-UI-NOURI-BEE.md`.
