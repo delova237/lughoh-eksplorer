@@ -29,7 +29,7 @@ export default function App(){
  useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='student'||user.id.startsWith('demo-')){setCloudReady(true);return}let alive=true;setCloudReady(false);client.from('student_progress').select('progress').eq('user_id',user.id).maybeSingle().then(({data,error})=>{if(!alive)return;if(!error){if(data?.progress?.schemaVersion===2)setProgress(touchStreak({...defaultProgress,...data.progress,istimaCompleted:data.progress.istimaCompleted||[],gameProgress:data.progress.gameProgress||{}}));else setProgress(touchStreak(defaultProgress))}setCloudReady(true)});return()=>{alive=false}},[user?.id]);
  useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='student'||user.id.startsWith('demo-')||!cloudReady)return;const timer=window.setTimeout(()=>{client.from('student_progress').upsert({user_id:user.id,progress,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.warn('Progress sync:',error.message)})},500);return()=>window.clearTimeout(timer)},[progress,user,cloudReady]);
  useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='teacher'||user.id.startsWith('demo-')){setTeacherRows([]);setTeacherLoading(false);setTeacherError('');return}let alive=true;setTeacherLoading(true);const load=async()=>{const {data,error}=await client.from('profiles').select('id,full_name,email,role,created_at,student_progress(progress,updated_at)').eq('role','student').order('full_name',{ascending:true});if(!alive)return;if(error){setTeacherError(error.message);setTeacherRows([])}else{setTeacherError('');setTeacherRows((data||[]).map((profile:any)=>{const record=Array.isArray(profile.student_progress)?profile.student_progress[0]:profile.student_progress;return {user_id:profile.id,profiles:{full_name:profile.full_name||'Murid',email:profile.email||null},progress:record?.progress||defaultProgress,updated_at:record?.updated_at||null,created_at:profile.created_at||null}}))}setTeacherLoading(false)};load();const channel=client.channel('teacher-progress-live').on('postgres_changes',{event:'*',schema:'public',table:'student_progress'},load).on('postgres_changes',{event:'*',schema:'public',table:'profiles'},load).subscribe();return()=>{alive=false;client.removeChannel(channel)}},[user?.id,user?.role]);
- const activeTheme=themes.find(t=>t.id===themeId)!; const qiraahLesson=qiraahLessons.find(t=>t.id===themeId)!; const qiraahDeep=qiraahDeepContent.find(t=>t.id===themeId)!; const questions=useMemo(()=>getQuestions(themeId),[themeId]); const question=questions[questionIndex];
+ const activeTheme=themes.find(t=>t.id===themeId)!; const qiraahLesson=qiraahLessons.find(t=>t.id===themeId)!; const qiraahDeep=qiraahDeepContent.find(t=>t.id===themeId)!; const questions=useMemo(()=>getQuestions(themeId),[themeId]); const question=questions[questionIndex]; const answeredQuestionCount=questions.filter(item=>progress.answers[`${themeId}-${item.id}`]!==undefined).length;
  const updateProgress=(fn:(p:Progress)=>Progress)=>setProgress(p=>fn(p))
  const enterQuiz=(id:number)=>{const answered=Array.from({length:20},(_,i)=>progress.answers[`${id}-${i+1}`]!==undefined);const firstOpen=answered.findIndex(v=>!v);const next=firstOpen<0?19:firstOpen;setThemeId(id);setQuestionIndex(next);setSelected(progress.answers[`${id}-${next+1}`]??null);setPage('quiz')}
  const restartChapter=(id:number)=>{if(!window.confirm(`Mulai ulang Bab ${id}? Jawaban pada percobaan ini akan direset, tetapi XP yang pernah diperoleh tetap tersimpan.`))return;updateProgress(p=>{const answers={...p.answers};Object.keys(answers).forEach(k=>{if(k.startsWith(`${id}-`))delete answers[k]});return {...p,answers,completed:p.completed.filter(x=>x!==id),activeTheme:id,activeQuestion:0}});setThemeId(id);setQuestionIndex(0);setSelected(null);setPage('quiz')}
@@ -80,8 +80,9 @@ export default function App(){
  const startDemo=()=>{setAuthOpen(false);setAuthError('');setTeacherPin('');setProgress(defaultProgress);setCloudReady(true);setUser({id:'demo-student-session',name:'Murid Demo',email:'demo-session@local',role:'student'});setPage('dashboard')}
  const logout=async()=>{const client=supabase;if(client&&!user?.id.startsWith('demo-'))await client.auth.signOut();setTeacherPin('');setUser(null);setProgress(readProgress());setCloudReady(true);setPage('home')}
  const chooseAnswer=(idx:number)=>{const key=`${themeId}-${question.id}`;if(progress.answers[key]!==undefined)return;setSelected(idx);updateProgress(p=>{if(p.answers[key]!==undefined)return p;const answers={...p.answers,[key]:idx};const earned=[...p.earned];let xp=p.xp;if(idx===question.answer&&!earned.includes(key)){earned.push(key);xp+=10}return {...p,answers,earned,xp,activeTheme:themeId,activeQuestion:questionIndex}})}
- const nextQuestion=()=>{if(questionIndex<19){setQuestionIndex(i=>i+1);setSelected(null);updateProgress(p=>({...p,activeTheme:themeId,activeQuestion:questionIndex+1}))}else{updateProgress(p=>({...p,completed:p.completed.includes(themeId)?p.completed:[...p.completed,themeId],activeTheme:null,activeQuestion:0,xp:p.xp+(p.completed.includes(themeId)?0:25)}));setPage('result')}}
- const prevQuestion=()=>{if(questionIndex>0){setQuestionIndex(i=>i-1);setSelected(null)}}
+ const goToQuestion=(index:number)=>{const target=questions[index];if(!target)return;setQuestionIndex(index);setSelected(progress.answers[`${themeId}-${target.id}`]??null);updateProgress(p=>({...p,activeTheme:themeId,activeQuestion:index}))}
+ const nextQuestion=()=>{if(questionIndex<questions.length-1){goToQuestion(questionIndex+1)}else{if(answeredQuestionCount<questions.length)return;updateProgress(p=>({...p,completed:p.completed.includes(themeId)?p.completed:[...p.completed,themeId],activeTheme:null,activeQuestion:0,xp:p.xp+(p.completed.includes(themeId)?0:25)}));setPage('result')}}
+ const prevQuestion=()=>{if(questionIndex>0)goToQuestion(questionIndex-1)}
  const currentAnswer=progress.answers[`${themeId}-${question?.id}`];
  const playArabic=(text:string)=>{if(!('speechSynthesis'in window)){alert('Fitur suara otomatis tidak tersedia di browser ini.');return}window.speechSynthesis.cancel();const utter=new SpeechSynthesisUtterance(text);utter.lang='ar-SA';utter.rate=.82;window.speechSynthesis.speak(utter)}
  const navItems=user?.role==='teacher'?[{id:'teacher',label:'Pantau Murid',icon:GraduationCap}]:[{id:'dashboard',label:'Beranda',icon:Home},{id:'qiraah',label:'Bedah Materi',icon:BookOpen},{id:'curriculum',label:'Peta Kuis',icon:Compass},{id:'istima',label:'Istima',icon:Headphones},{id:'game',label:'Mini Games',icon:Sparkles}]
@@ -199,21 +200,61 @@ export default function App(){
    </section>
    <section className="qiraah-quiz-cta"><div><span>LANGKAH BERIKUTNYA • PETA KUIS</span><h2>Sudah memahami materi Bab { ["I","II","III","IV","V","VI","VII","VIII"][themeId-1] }?</h2><p>Uji pemahamanmu melalui 20 soal pilihan ganda tentang {activeTheme.title}. Kamu dapat kembali membaca materi kapan saja.</p></div><button className="btn btn-primary btn-lg" onClick={()=>enterQuiz(themeId)}>Mulai Kuis Bab { ["I","II","III","IV","V","VI","VII","VIII"][themeId-1] } <ArrowRight size={17}/></button></section>
   </div>}
-{page==='quiz'&&question&&<><div className="quiz-top"><button className="back-link" onClick={()=>go('curriculum')}><X size={17}/> Keluar dari kuis</button><div className="quiz-progress-label">{activeTheme.title} <b>SOAL {questionIndex+1} / 20</b></div></div><div className="quiz-progress"><span style={{width:`${(questionIndex+1)/20*100}%`}}/></div><div className="quiz-card quiz-card-new"><div className="quiz-type"><span>{question.type==='application'?'APLIKASI & ANALISIS KAIDAH':'PEMAHAMAN KONSEP NAHWU'}</span><span><Zap size={14}/> +10 XP</span></div><div className="quiz-question-label">PERTANYAAN {String(questionIndex+1).padStart(2,'0')}</div><h2>{question.prompt}</h2><div className="question-arabic arabic" dir="rtl">{question.arabic}</div><div className="answer-list">{question.options.map((o,i)=><button key={i} disabled={currentAnswer!==undefined} className={`answer-option ${currentAnswer!==undefined&&currentAnswer===i?(currentAnswer===question.answer?'correct':'wrong'):currentAnswer!==undefined&&i===question.answer?'reveal-correct':''}`} onClick={()=>chooseAnswer(i)}><span className="option-letter">{String.fromCharCode(65+i)}</span><span className={/[\u0600-\u06FF]/.test(o)?'arabic':''}>{o}</span>{currentAnswer===i?(currentAnswer===question.answer?<Check size={18}/>:<X size={18}/>):currentAnswer!==undefined&&i===question.answer?<Check size={18}/>:null}</button>)}</div>{currentAnswer!==undefined&&<motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className={`answer-feedback ${currentAnswer===question.answer?'good':'bad'}`}>
-  <div className="feedback-icon">{currentAnswer===question.answer?<Check/>:<CircleHelp/>}</div>
-  <div>
-    <b>{currentAnswer===question.answer
-      ? 'BENAR! Jawaban kamu tepat. +10 XP'
-      : <>BELUM TEPAT. Jawaban yang benar: {String.fromCharCode(65+question.answer)}. <span className={/[؀-ۿ]/.test(question.options[question.answer])?'arabic':''}>{question.options[question.answer]}</span></>}
-    </b>
-    <p>{question.explanation}</p>
+{page==='quiz'&&question&&<div className="quiz-adventure-page">
+  <div className="quiz-top">
+   <button type="button" className="quiz-map-return" onClick={()=>go('curriculum')}><ArrowLeft size={17}/> Kembali ke Peta Kuis</button>
+   <div className="quiz-progress-label"><span>{activeTheme.title}</span><b>SOAL {questionIndex+1} / {questions.length}</b></div>
   </div>
-</motion.div>}
-<div className="quiz-guidance-note">{currentAnswer===undefined
-  ? 'Pilih satu jawaban dengan teliti.'
-  : 'Pelajari analisis jawaban yang benar sebelum melanjutkan.'}
-</div>
-<div className="quiz-actions"><button className="btn btn-outline" onClick={prevQuestion} disabled={questionIndex===0}><ArrowLeft size={16}/> Sebelumnya</button><button className="btn btn-primary" onClick={nextQuestion} disabled={currentAnswer===undefined}>{questionIndex===19?'Selesaikan evaluasi':'Lanjut'} <ArrowRight size={16}/></button></div></div></>}
+  <div className="quiz-progress"><span style={{width:`${(questionIndex+1)/questions.length*100}%`}}/></div>
+  <nav className="quiz-question-nav" aria-label="Navigasi nomor soal">
+   <div className="quiz-question-nav-head">
+    <div><span className="quiz-question-nav-kicker">🧭 NAVIGASI PETUALANGAN</span><strong>Pilih nomor soal</strong></div>
+    <span className="quiz-question-nav-count">{answeredQuestionCount}/{questions.length} TERJAWAB</span>
+   </div>
+   <div className="quiz-question-legend" aria-label="Keterangan status soal">
+    <span><i className="quiz-legend-dot is-active"/>Aktif</span>
+    <span><i className="quiz-legend-dot is-answered"/>Terjawab</span>
+    <span><i className="quiz-legend-dot is-unanswered"/>Belum dijawab</span>
+   </div>
+   <div className="quiz-question-grid">
+    {questions.map((item,index)=>{
+     const isAnswered=progress.answers[`${themeId}-${item.id}`]!==undefined;
+     const isActive=index===questionIndex;
+     return <button type="button" key={item.id} className={`quiz-question-jump ${isActive?'is-active':isAnswered?'is-answered':'is-unanswered'}`} aria-label={`Soal ${index+1}, ${isActive?'sedang dibuka':isAnswered?'sudah dijawab':'belum dijawab'}`} aria-current={isActive?'step':undefined} onClick={()=>goToQuestion(index)}>
+      <span>{index+1}</span>{isAnswered&&<span className="quiz-question-jump-check" aria-hidden="true">✓</span>}
+     </button>
+    })}
+   </div>
+  </nav>
+  <div className="quiz-card quiz-card-new">
+   <div className="quiz-type"><span>{question.type==='application'?'APLIKASI & ANALISIS KAIDAH':'PEMAHAMAN KONSEP NAHWU'}</span><span><Zap size={14}/> +10 XP</span></div>
+   <div className="quiz-question-label">PERTANYAAN {String(questionIndex+1).padStart(2,'0')}</div>
+   <h2>{question.prompt}</h2>
+   <div className="question-arabic arabic" dir="rtl" lang="ar">{question.arabic}</div>
+   <div className="answer-list">{question.options.map((o,i)=><button type="button" key={i} disabled={currentAnswer!==undefined} className={`answer-option ${currentAnswer!==undefined&&currentAnswer===i?(currentAnswer===question.answer?'correct':'wrong'):currentAnswer!==undefined&&i===question.answer?'reveal-correct':''}`} onClick={()=>chooseAnswer(i)}><span className="option-letter">{String.fromCharCode(65+i)}</span><span className={/[\u0600-\u06FF]/.test(o)?'arabic':''}>{o}</span>{currentAnswer===i?(currentAnswer===question.answer?<Check size={19}/>:<X size={19}/>):currentAnswer!==undefined&&i===question.answer?<Check size={19}/>:null}</button>)}</div>
+   {currentAnswer!==undefined&&<motion.div initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className={`answer-feedback ${currentAnswer===question.answer?'good':'bad'}`}>
+    <div className="feedback-icon">{currentAnswer===question.answer?<Check/>:<CircleHelp/>}</div>
+    <div>
+     <b>{currentAnswer===question.answer
+       ? 'BENAR! Jawaban kamu tepat. +10 XP'
+       : <>BELUM TEPAT. Jawaban yang benar: {String.fromCharCode(65+question.answer)}. <span className={/[؀-ۿ]/.test(question.options[question.answer])?'arabic':''}>{question.options[question.answer]}</span></>}
+     </b>
+     <p>{question.explanation}</p>
+    </div>
+   </motion.div>}
+   <div className="quiz-guidance-note">{currentAnswer===undefined
+     ? 'Pilih satu jawaban dengan teliti.'
+     : questionIndex===questions.length-1&&answeredQuestionCount<questions.length
+       ? `Masih ada ${questions.length-answeredQuestionCount} soal yang belum dijawab. Gunakan navigasi nomor soal untuk melengkapinya.`
+       : 'Pelajari analisis jawaban yang benar sebelum melanjutkan.'}
+   </div>
+   <div className="quiz-actions">
+    <button type="button" className="btn btn-outline" onClick={prevQuestion} disabled={questionIndex===0}><ArrowLeft size={16}/> Sebelumnya</button>
+    <span className="quiz-action-counter">SOAL {questionIndex+1} DARI {questions.length}</span>
+    <button type="button" className="btn btn-primary" onClick={nextQuestion} disabled={currentAnswer===undefined||(questionIndex===questions.length-1&&answeredQuestionCount<questions.length)}>{questionIndex===questions.length-1?'Selesaikan evaluasi':'Lanjut'} <ArrowRight size={16}/></button>
+   </div>
+  </div>
+ </div>}
  {page==='result'&&<div className="result-wrap"><div className="result-icon"><Trophy size={48}/></div><div className="eyebrow">EVALUASI SELESAI</div><h1>Kerja bagus!</h1><p>Kamu telah menyelesaikan evaluasi Bab {themeId}: {activeTheme.title}.</p><div className="result-stats"><div><b>+25</b><small>XP penyelesaian</small></div><div><b>{questions.filter(q=>progress.answers[`${themeId}-${q.id}`]===q.answer).length}/20</b><small>Jawaban benar</small></div></div><button className="btn btn-primary btn-lg" onClick={()=>go('curriculum')}>Kembali ke kurikulum <ArrowRight size={17}/></button></div>}
  {page==='game'&&<MiniGames mascot={<NouriMascot/>} gameProgress={progress.gameProgress} onProgressChange={(id,next,reward)=>updateProgress(p=>({...p,gameProgress:{...p.gameProgress,[id]:next},xp:p.xp+reward}))}/>}
  {page==='istima'&&<Istima
