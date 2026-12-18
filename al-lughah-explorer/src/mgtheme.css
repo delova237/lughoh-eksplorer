@@ -3,9 +3,6 @@
 .minigames-page{padding-bottom:72px}
 @media(max-width:1100px){.mg-modal-backdrop{left:236px!important}}
 @media(max-width:900px){.mg-modal-backdrop{left:0!important}}
-.lg-music{position:fixed;right:12px;bottom:10px;z-index:9999;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #cdeafa;border-radius:999px;padding:5px 12px 5px 6px;box-shadow:0 6px 18px #0b4a5e2e;font-weight:800;font-size:13px;color:#126b80}
-.lg-music button{font-size:18px;border:0;border-radius:50%;width:34px;height:34px;background:#e6f6fb;cursor:pointer}.lg-music input{width:100px;accent-color:#0e7490}.lg-music b{min-width:36px;text-align:right}
-@media(max-width:600px){.lg-music input{width:70px}}
 .mg-penalty{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;background:#fff3bf;color:#c92a2a;border:2px solid #ffa94d;border-radius:20px;padding:6px 16px;font-size:18px;font-weight:900;animation:lgpen 1.4s ease-out forwards;pointer-events:none}
 @keyframes lgpen{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
 .mg-rebus-card{position:relative}
@@ -18,3 +15,27 @@
 .minigames-page .mg-game-card .mg-card-progress{margin-top:auto}
 .mg-snake-illustrated-wrap:before,.mg-snake-illustrated-wrap:after{content:none!important}
 .mg-snake99-board{aspect-ratio:1/1}
+
+/* Tombol suara: kecil, tidak mengganggu */
+.lg-music{position:fixed;right:12px;bottom:12px;z-index:9999;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#ffffffd9;box-shadow:0 2px 8px #0b4a5e33;font-size:16px;line-height:1;cursor:pointer;opacity:.85}.lg-music:hover{opacity:1}.lg-music.off{background:#f1f3f5}
+/* Kartu game bergambar imut */
+.mg-game-card .mg-card-top{align-items:center}
+.mg-game-art{display:inline-flex!important;align-items:center;justify-content:center;width:104px;height:104px;border-radius:26px;background:linear-gradient(145deg,#ffffff4d,#ffffff1f);border:2px solid #ffffff66;box-shadow:inset 0 2px 0 #ffffff66,0 4px 10px #0002;font-size:0!important}
+.mg-game-art .ga-art{width:92px;height:92px;display:block}
+/* Tampilan di dalam game: warna & bentuk imut per game */
+.mg-modal{--g1:#58c96a;--g2:#33a24a;--gbg:#eaf9e6;border-radius:26px!important;overflow:hidden}
+.mg-modal[data-game=snakes]{--g1:#4ccf94;--g2:#1f9f6a;--gbg:#e6f9ef}
+.mg-modal[data-game=match]{--g1:#a770ff;--g2:#7a45d8;--gbg:#f3ecff}
+.mg-modal[data-game=sentence-builder]{--g1:#ffb340;--g2:#ee8a14;--gbg:#fff3de}
+.mg-modal[data-game=world]{--g1:#58c96a;--g2:#33a24a;--gbg:#eaf9e6}
+.mg-modal[data-game=memory]{--g1:#c866ff;--g2:#8a3fd8;--gbg:#f7ebff}
+.mg-modal[data-game=hunt]{--g1:#42c8ec;--g2:#1f8fc4;--gbg:#e4f6fd}
+.mg-modal-head{background:linear-gradient(135deg,var(--g1),var(--g2))!important;color:#fff;border-bottom:0!important;position:relative;box-shadow:0 5px 0 #0002}
+.mg-modal-head h2{display:flex;align-items:center;gap:10px;color:#fff!important;text-shadow:0 2px 0 #0003;margin:0}
+.mg-modal-head h2 .ga-art{flex:0 0 auto;background:#ffffff33;border-radius:14px;padding:3px;box-sizing:content-box}
+.mg-modal-head .mg-kicker{color:#ffffffe6!important}
+.mg-modal-head>button{background:#fff!important;color:var(--g2)!important;border-radius:50%!important;box-shadow:0 3px 0 #0003}
+.mg-modal-content{background:radial-gradient(circle at 12px 12px,#ffffffcc 0 2px,transparent 3px) 0 0/42px 42px,linear-gradient(180deg,var(--gbg),#fff)!important}
+.mg-modal .mg-primary,.mg-modal .mg-secondary{border-radius:16px!important;font-weight:900!important;box-shadow:0 4px 0 #0002}
+.mg-modal .mg-primary{background:linear-gradient(var(--g1),var(--g2))!important;color:#fff!important;border:0!important}
+.mg-modal-foot{background:#ffffffcc!important}
