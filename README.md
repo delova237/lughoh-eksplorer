@@ -22,20 +22,16 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 7. Mudhaf dan Mudhaf Ilaih
 8. Tawaabi
 
-## Sepuluh Mini Games
+## Enam Mini Games
 
-1. **Ular Tangga Arab (Board Adventure)** — satu papan pastel 9×9 bernomor 1–81 tanpa level. Pilih 1–4 pemain dan nama; mode satu pemain menambahkan Bot AI. Setiap giliran wajib menjawab satu kuis sebelum dadu terbuka. Jawaban salah melewatkan giliran; tangga menaikkan bidak dan ular menurunkannya.
-2. **Explorer Map (Treasure Map)** — tiga peta voxel yang terhubung dan terbuka bertahap: Easy rumah ke sekolah, Medium sekolah ke perpustakaan/pasar, Hard kompleks kota. Jelajahi objek, buka area berkabut, dan kumpulkan mufradat dengan tombol panah/WASD atau joystick HP.
-3. **Word Match (Pair the Words)** — cocokkan dua kolom kartu Arab dan arti Indonesia. Pasangan benar berubah hijau dan menambah poin; pasangan salah berkedip merah lalu permainan berlanjut tanpa game over atau timer.
-4. **Stickman Dash (Party Challenge)** — stickman berlari pada lintasan, pertanyaan tampil di atas, dan tiga platform dengan opsi jawaban berada pada ketinggian berbeda. Pemain berpindah jalur lalu melompat untuk memilih jawaban; jawaban salah mengurangi nyawa.
-5. **Block Blast (Block Puzzle)** — papan grid 8×8 berisi balok kata Arab. Drag/drop atau pilih balok lalu tempatkan pada satu baris dari kanan ke kiri untuk membentuk kalimat; baris yang membentuk target akan meledak dan menambah skor.
-6. **Tebak Gambar (Picture Guess)** — teka-teki gabungan ikon/gambar yang menjadi petunjuk satu kalimat Arab. Pemain memilih kalimat berharakat yang tepat; setelah benar tampil arti dan penjelasan singkat.
-7. **Obby Quest (Obstacle Course)** — setiap level memiliki lima map parkour berbeda. Lewati jurang, platform bergerak, rintangan rendah, dan bounce pad; setelah menyelesaikan tiap map, jawab satu kuis untuk membuka map berikutnya.
-8. **Memory Cards (Memory Match)** — flip dua kartu untuk memasangkan mufradat Arab dengan arti Indonesia. Pasangan benar tetap terbuka dan menambah poin; pasangan salah tertutup kembali. Tidak ada batas waktu.
-9. **Word Hunt (Word Search)** — kotak huruf Arab acak dengan petunjuk arti dan kalimat rumpang. Tarik garis mendatar, menurun, atau diagonal untuk menemukan mufradat; kata yang ditemukan di-highlight dan dicoret dari daftar.
-10. **Sentence Builder (Build a Sentence)** — susun balok kata dari kanan ke kiri dengan tap/drag, undo, dan clear. Easy memiliki tiga ronde pemula: أَذْهَبُ إِلَى الْمَدْرَسَةِ, قَرَأَ الْوَلَدُ الْكِتَابَ, dan الْبَيْتُ كَبِيرٌ; level berikutnya meningkatkan struktur dan pengecoh.
+1. **Ular Tangga Arab** — papan petualangan dengan visual ular membulat/ramah anak, dukungan pemain/bot, serta kuis sebelum lempar dadu.
+2. **Sentence Builder** — menyusun balok kata Arab dari kanan ke kiri (*RTL*) sesuai terjemahan target pada papan yang ringkas agar teks lebih mudah dibaca.
+3. **Word Hunt** — mencari mufradat pada kotak huruf Arab dengan *timer*, kalibrasi tahap *Easy*, dan animasi jawaban terbang ke kalimat rumpang.
 
-Delapan Mini Games memakai level 1–20 dengan tingkat Easy, Normal, Hard, dan Expert. Explorer Map memiliki tiga peta Easy, Medium, dan Hard yang terbuka setelah peta sebelumnya selesai. Ular Tangga Arab hanya memiliki satu papan utama. +20 XP diberikan saat tantangan selesai untuk pertama kali; mengulang tantangan yang sudah selesai tidak memberi XP ganda.
+Baris bawah (3 game):
+4. **Word Match** — mencocokkan pasangan mufradat Arab dan arti Indonesia.
+5. **Memory Cards** — membalik kartu untuk memasangkan mufradat Arab dengan arti Indonesia.
+6. **Tebak Gambar** — menebak kalimat Arab berharakat dari petunjuk visual/ikon beserta penjelasan singkat.
 
 ## Jalankan di komputer
 
