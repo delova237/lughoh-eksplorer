@@ -429,21 +429,21 @@ const huntBank:HuntWord[]=[
 const arabicLetters=Array.from('ابتثجحخدذرزسشصضطظعغفقكلمنهوي')
 const stripHarakat=(s:string)=>s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي')
 function makeWordSearch(level:number){
- const easy=level<=5,size=easy?(level<=2?6:7):15+Math.floor((level-1)/10)
+ const easy=level<=5,size=easy?5:15+Math.floor((level-1)/10)
  const pool=easy?huntBank.filter(w=>Array.from(stripHarakat(w.word)).length<=5).slice(0,12):level<=10?huntBank.slice(3,15):level<=15?huntBank.slice(6,18):huntBank.slice(10)
  const eligible=pool.filter(w=>Array.from(stripHarakat(w.word)).length<=size)
  const dirs:[number,number][]=easy?[[0,1],[1,0]]:[[0,1],[1,0],[1,1],[0,-1],[-1,1]]
  const build=(attempt:number)=>{
-  const chosen=seededShuffle(eligible,`word-hunt-five-${level}-${attempt}`).slice(0,5)
+  const chosen=seededShuffle(eligible,`word-hunt-five-${level}-${attempt}`).slice(0,easy?3:5)
   const grid:string[][]=Array.from({length:size},()=>Array(size).fill(''));const placed:HuntWord[]=[]
   for(const target of chosen){const chars=Array.from(stripHarakat(target.word)),cand:{r:number;c:number;dr:number;dc:number}[]=[]
    for(const [dr,dc] of dirs)for(let r=0;r<size;r++)for(let c=0;c<size;c++){const er=r+dr*(chars.length-1),ec=c+dc*(chars.length-1);if(er>=0&&er<size&&ec>=0&&ec<size)cand.push({r,c,dr,dc})}
    const spot=seededShuffle(cand,`wh-${level}-${attempt}-${target.word}`).find(({r,c,dr,dc})=>chars.every((ch,i)=>!grid[r+dr*i][c+dc*i]||grid[r+dr*i][c+dc*i]===ch))
    if(!spot)return null
    chars.forEach((ch,i)=>{grid[spot.r+spot.dr*i][spot.c+spot.dc*i]=ch});placed.push({...target,path:chars.map((_,i)=>`${spot.r+spot.dr*i}-${spot.c+spot.dc*i}`)})}
-  return placed.length===5?{grid,placed}:null}
+  return placed.length===(easy?3:5)?{grid,placed}:null}
  let res=null as ReturnType<typeof build>;for(let a=0;a<40&&!res;a++)res=build(a)
- if(!res){const grid:string[][]=Array.from({length:size},()=>Array(size).fill('')),placed:HuntWord[]=[];eligible.slice(0,5).forEach((t,row)=>{const chars=Array.from(stripHarakat(t.word));chars.forEach((ch,i)=>{grid[row][i]=ch});placed.push({...t,path:chars.map((_,i)=>`${row}-${i}`)})});res={grid,placed}}
+ if(!res){const grid:string[][]=Array.from({length:size},()=>Array(size).fill('')),placed:HuntWord[]=[];eligible.slice(0,easy?3:5).forEach((t,row)=>{const chars=Array.from(stripHarakat(t.word));chars.forEach((ch,i)=>{grid[row][i]=ch});placed.push({...t,path:chars.map((_,i)=>`${row}-${i}`)})});res={grid,placed}}
  const {grid,placed}=res,fill=seededRandom(`word-hunt-fill-fixed-${level}`)
  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!grid[r][c])grid[r][c]=arabicLetters[Math.floor(fill()*arabicLetters.length)]
  return {grid,targets:placed}
@@ -651,11 +651,11 @@ function WordMatchPairsGame({level,onWin}:GameProps){
 type SentenceBlock={id:string;word:string;tokenIndex:number|null}
 function buildSentenceBlocks(spec:SentenceSpec,round:number,level:number):SentenceBlock[]{
  const pool=[...vocabPairs.map(p=>p.ar),...sentenceBank.flatMap(s=>s.tokens)].filter(w=>!spec.tokens.includes(w)&&!w.includes(' ')).filter((w,i,a)=>a.indexOf(w)===i)
- const decoys=seededShuffle(pool,`sentence-builder-decoys-${level}-${round}`).slice(0,level<=5?2:level<=10?3:4)
+ const decoys=seededShuffle(pool,`sentence-builder-decoys-${level}-${round}`).slice(0,level<=5?0:level<=10?3:4)
  return seededShuffle([...spec.tokens.map((word,i)=>({id:`r${round}-t${i}`,word,tokenIndex:i})),...decoys.map((word,i)=>({id:`r${round}-d${i}`,word,tokenIndex:null}))],`sentence-builder-tray-${level}-${round}`)
 }
 function sentenceBoardSize(spec:SentenceSpec,level:number){
- return {cols:Math.max(level<=5?4:5,spec.tokens.length+1),rows:level<=5?3:4}
+ return level<=5?{cols:spec.tokens.length,rows:1}:{cols:Math.max(5,spec.tokens.length+1),rows:4}
 }
 function emptySentenceBoard(spec:SentenceSpec,level:number):(SentenceBlock|null)[][]{
  const {rows,cols}=sentenceBoardSize(spec,level)
@@ -674,8 +674,8 @@ function validateSentencePlacement(board:(SentenceBlock|null)[][],block:Sentence
 function SentenceBuilderGame({level,onWin}:GameProps){
  const {loseLife}=useGameSession()
  const later=useGameTimers()
- const group=Math.floor((level-1)/5),roundCount=group===0?2:group===1?3:group===2?4:5
- const specs=useMemo(()=>Array.from({length:roundCount},(_,i)=>sentenceBank[group*5+(((level-1)%5+i)%5)]),[level])
+ const group=Math.floor((level-1)/5),roundCount=group===0?1:group===1?3:group===2?4:5
+ const specs=useMemo(()=>group===0?[sentenceBank[2]]:Array.from({length:roundCount},(_,i)=>sentenceBank[group*5+(((level-1)%5+i)%5)]),[level])
  const [round,setRound]=useState(0)
  const [board,setBoard]=useState<(SentenceBlock|null)[][]>(()=>emptySentenceBoard(specs[0],level))
  const [tray,setTray]=useState<SentenceBlock[]>(()=>buildSentenceBlocks(specs[0],0,level))
@@ -767,7 +767,7 @@ function PictureSentenceGame({level,onWin}:GameProps){
 function MemoryPairsGame({level,onWin}:GameProps){
  const {loseLife,restart}=useGameSession()
  const later=useGameTimers()
- const pairCount=Math.min(10,4+Math.floor((level-1)/2))
+ const pairCount=level<=5?3:Math.min(10,4+Math.floor((level-1)/2))
  const pool=level>=11?[...vocabPairs,...grammarPairs]:vocabPairs
  const fixedPairs=useMemo(()=>seededShuffle(pool,`memory-pairs-${level}`).slice(0,pairCount),[level])
  const fixedCards=useMemo(()=>seededShuffle(fixedPairs.flatMap((p,i)=>[{id:i*2,pair:i,label:p.ar,kind:'arabic' as const},{id:i*2+1,pair:i,label:p.id,kind:'meaning' as const}]),`memory-cards-${level}`),[level])
@@ -820,7 +820,7 @@ function WordHuntGridGame({level,onWin}:GameProps){
  const [highlighted,setHighlighted]=useState<string[]>([])
  const [hinted,setHinted]=useState<string[]>([])
  const [score,setScore]=useState(0)
- const [toast,setToast]=useState('Baca lima petunjuk dan kalimat rumpang, lalu tarik garis melewati huruf Arab yang membentuk mufradat.')
+ const [toast,setToast]=useState(level<=5?'Cari 3 kata Arab sederhana. Cocokkan arti bahasa Indonesia, lalu tarik garis pada hurufnya.':'Baca petunjuk dan tarik garis pada kotak huruf untuk membentuk mufradat.')
  const [floating,setFloating]=useState('')
  const pointerStart=useRef<[number,number]|null>(null)
  const useHint=()=>{const target=puzzle.targets.find(t=>!found.includes(t.word));if(!target?.path)return;setHinted([target.path[0]]);setToast(`Petunjuk: huruf awal kata “${target.meaning}” disorot pada papan.`);playFx('click');later(()=>setHinted([]),1800)}
@@ -838,9 +838,9 @@ function WordHuntGridGame({level,onWin}:GameProps){
  const onPointerDown=(e:ReactPointerEvent<HTMLDivElement>)=>{const target=(e.target as HTMLElement).closest('[data-hunt-cell]') as HTMLElement|null;if(!target)return;e.currentTarget.setPointerCapture(e.pointerId);pointerStart.current=[Number(target.dataset.row),Number(target.dataset.col)]}
  const onPointerUp=(e:ReactPointerEvent<HTMLDivElement>)=>{const from=pointerStart.current;pointerStart.current=null;if(!from)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-hunt-cell]') as HTMLElement|null;if(!target)return;const to:[number,number]=[Number(target.dataset.row),Number(target.dataset.col)];if(from[0]!==to[0]||from[1]!==to[1])completeSelection(from,to);else choose(to[0],to[1])}
  const retry=restart
- return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`WORD SEARCH • 5 petunjuk tetap • kotak huruf Arab ${puzzle.grid.length}×${puzzle.grid.length} • ${level<=5?'cukup tarik mendatar atau menurun':'drag mendatar, menurun, atau diagonal'}`}/>
+ return <div className="mg-game-stage"><GameStageHeading level={level} subtitle={`WORD SEARCH • ${puzzle.targets.length} kata • kotak huruf Arab ${puzzle.grid.length}×${puzzle.grid.length} • ${level<=5?'tarik mendatar saja':'drag mendatar, menurun, atau diagonal'}`}/>
   <div className="mg-hunt-stats"><StatChip label="KATA DITEMUKAN" value={`${found.length}/${puzzle.targets.length}`} icon="🔎"/><StatChip label="SKOR" value={String(score)} icon="⭐"/><StatChip label="PETUNJUK TERSISA" value={String(puzzle.targets.length-found.length)} icon="📚"/></div>
-  <div className="mg-hunt-powerups"><button onClick={useHint} disabled={found.length===puzzle.targets.length}>💡 Hint huruf awal</button><span className="mg-hunt-clue-count">5 PETUNJUK • SEMUA JAWABAN ADA DI PAPAN</span></div><div className="mg-hunt-layout"><div className="mg-word-grid" style={{gridTemplateColumns:`repeat(${puzzle.grid.length},minmax(0,1fr))`}} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointerStart.current=null}}>{puzzle.grid.map((row,r)=>row.map((letter,c)=><button key={`${r}-${c}`} data-hunt-cell="true" data-row={r} data-col={c} className={`mg-word-cell ${highlighted.includes(`${r}-${c}`)?'found-letter':''} ${hinted.includes(`${r}-${c}`)?'hint-letter':''} ${start?.[0]===r&&start?.[1]===c?'selected':''}`} onClick={e=>{if(e.detail===0)choose(r,c)}}>{letter}</button>))}</div><aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><b className="mg-side-label">PETUNJUK KALIMAT</b><div className="mg-hunt-clues">{puzzle.targets.map(t=><div key={t.word} className={found.includes(t.word)?'found':''}><span>{found.includes(t.word)?'✓':'◇'}</span><p><b>{t.clue}</b><small className="mg-hunt-sentence" dir="rtl">{t.sentence}</small><small>{found.includes(t.word)?t.word:'Temukan kata yang melengkapi kalimat'}</small></p></div>)}</div><div className="mg-hint-box">Tarik huruf dari awal ke akhir kata. {level<=5?'Arah baca RTL: tarik dari kanan ke kiri (mendatar) atau dari atas ke bawah (menurun).':'Kata dapat tersusun mendatar, menurun, atau diagonal.'} Setelah ditemukan, petunjuk akan dicoret.</div></aside></div>
+  <div className="mg-hunt-powerups"><button onClick={useHint} disabled={found.length===puzzle.targets.length}>💡 Hint huruf awal</button><span className="mg-hunt-clue-count">{level<=5?'3 KATA • ARTI SUDAH JELAS':'5 PETUNJUK • SEMUA JAWABAN ADA DI PAPAN'}</span></div><div className="mg-hunt-layout"><div className="mg-word-grid" style={{gridTemplateColumns:`repeat(${puzzle.grid.length},minmax(0,1fr))`}} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{pointerStart.current=null}}>{puzzle.grid.map((row,r)=>row.map((letter,c)=><button key={`${r}-${c}`} data-hunt-cell="true" data-row={r} data-col={c} className={`mg-word-cell ${highlighted.includes(`${r}-${c}`)?'found-letter':''} ${hinted.includes(`${r}-${c}`)?'hint-letter':''} ${start?.[0]===r&&start?.[1]===c?'selected':''}`} onClick={e=>{if(e.detail===0)choose(r,c)}}>{letter}</button>))}</div><aside className="mg-game-side"><p className="mg-game-instruction">{toast}</p><b className="mg-side-label">{level<=5?'ARTI KATA':'PETUNJUK KALIMAT'}</b><div className="mg-hunt-clues">{puzzle.targets.map(t=><div key={t.word} className={found.includes(t.word)?'found':''}><span>{found.includes(t.word)?'✓':'◇'}</span><p><b>{level<=5?t.meaning:t.clue}</b>{level>5&&<small className="mg-hunt-sentence" dir="rtl">{t.sentence}</small>}<small>{found.includes(t.word)?t.word:level<=5?`${Array.from(stripHarakat(t.word)).length} huruf · cari kata ini`:'Temukan kata yang melengkapi kalimat'}</small></p></div>)}</div><div className="mg-hint-box">{level<=5?'Easy: hanya 3 kata. Baca artinya, lalu tarik huruf secara mendatar dari kanan ke kiri.':'Tarik huruf dari awal ke akhir kata. Kata dapat tersusun mendatar, menurun, atau diagonal.'} Setelah ditemukan, petunjuk akan dicoret.</div></aside></div>
   {floating&&<div className="mg-floating-reward">{floating}</div>}<button className="mg-text-button" onClick={retry}>Ulangi pencarian</button>
  </div>
 }

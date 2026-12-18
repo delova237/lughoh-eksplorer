@@ -35,3 +35,10 @@ Tes regresi: `node tests/minigames-check.cjs`.
 - Pemeriksaan render statis enam kartu, migrasi progres, pemasangan hook nyawa dan validasi 70 ronde: berhasil.
 - Pengujian visual/interaktif browser belum dijalankan karena executable Chromium tidak tersedia di lingkungan pemeriksaan.
 - Folder proyek bersarang yang sudah ada dalam ZIP sumber diselaraskan dengan versi utama; tidak dibuat salinan baru tambahan selain struktur semula.
+
+
+## Penyesuaian tingkat Easy (revisi 19 Desember 2026)
+- **Word Hunt:** level 1–5 memakai papan 5×5, hanya 3 kata, susunan mendatar, dan petunjuk berupa arti bahasa Indonesia secara langsung.
+- **Sentence Builder:** level 1–5 hanya satu ronde dengan kalimat sederhana **تَقْرَأُ فَاطِمَةُ الْكِتَابَ** (fi'il–fa'il–maf'ul bih), tanpa balok pengecoh.
+- **Memory Cards:** level 1–5 hanya 3 pasangan (6 kartu).
+- Tingkat Normal, Hard, dan Expert tetap menggunakan pengaturan progresi sebelumnya.
