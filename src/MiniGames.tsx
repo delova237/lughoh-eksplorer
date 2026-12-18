@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clock3, RotateCcw, Star, X } from 'lucide-react'
 import { getQuestions, type Question } from './data'
-import { LapanganGame, EscapeGame } from './NewGames'
+import { EscapeGame } from './NewGames'
 import { MusicControl } from './Music'
 import './mgtheme.css'
 
@@ -10,7 +10,7 @@ export type GameProgress = {
   completedLevels: number[]
   bestScore: number
 }
-export const MINI_GAME_IDS = ['snakes','map','match','stickman','blast','world','obby','memory','hunt','builder'] as const
+export const MINI_GAME_IDS = ['snakes','match','blast','world','obby','memory','hunt','builder'] as const
 export const createGameProgress = ():GameProgress => ({unlockedLevel:1,completedLevels:[],bestScore:0})
 type Props = { mascot:ReactNode; gameProgress:Record<string,GameProgress>; onProgressChange:(id:string,next:GameProgress,reward:number)=>void }
 type GameProps = { level:number; onWin:(score:number)=>void; onExit:()=>void; onEnterFullscreen?:()=>void }
@@ -19,9 +19,7 @@ type GameMeta = {id:string;name:string;tag:string;emoji:string;desc:string;color
 
 const games:GameMeta[] = [
  {id:'snakes',name:'Ular Tangga Arab',tag:'BOARD ADVENTURE',emoji:'🐍',desc:'Satu papan pastel 10×10 berisi 100 petak. Jawab kuis, lempar dadu 3D, naiki tangga, dan hindari ular.',color:'mint',genre:'Board game'},
- {id:'map',name:'Explorer Map',tag:'TREASURE MAP',emoji:'🗺️',desc:'Jelajahi lapangan bertema: Rumah, Sekolah, Pasar, Rumah Sakit, Masjid & Taman. Cari dan kumpulkan mufradat!',color:'blue',genre:'Exploration'},
  {id:'match',name:'Word Match',tag:'PAIR THE WORDS',emoji:'🧩',desc:'Cocokkan mufradat dan arti. Salah merah sebentar, benar menambah poin tanpa game over.',color:'lavender',genre:'Puzzle'},
- {id:'stickman',name:'Stickman Dash',tag:'PARTY CHALLENGE',emoji:'🏃',desc:'Terbang dan arahkan stickman untuk menyentuh tombol jawaban A, B, C, atau D.',color:'coral',genre:'Educational runner'},
  {id:'blast',name:'Block Blast',tag:'BLOCK PUZZLE',emoji:'🧱',desc:'Tarik balok kata Arab ke papan 8×8 untuk membentuk kalimat dari kanan ke kiri.',color:'yellow',genre:'Sentence puzzle'},
  {id:'world',name:'Tebak Gambar',tag:'PICTURE GUESS',emoji:'🖼️',desc:'Gabungkan petunjuk gambar dan tebak kalimat Arab berharakat yang tepat.',color:'green',genre:'Picture quiz'},
  {id:'obby',name:'Arabic Escape Room',tag:'ESCAPE THE ROOM',emoji:'🗝️',desc:'Periksa benda di ruangan, pecahkan teka-teki Arab, temukan kode, lalu buka pintu sebelum waktu habis.',color:'pink',genre:'Vocabulary adventure'},
@@ -137,9 +135,7 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
   const props:GameProps={level,onWin:finishLevel,onExit:close,onEnterFullscreen:enterGameFullscreen}
   switch(id){
    case 'snakes':return <SnakesAdventureGame {...props}/>
-   case 'map':return <LapanganGame {...props} unlocked={saved.unlockedLevel}/>
    case 'match':return <WordMatchPairsGame {...props}/>
-   case 'stickman':return <StickmanJumpRunnerGame {...props}/>
    case 'blast':return <BlockBlastArabicGame {...props}/>
    case 'world':return <PictureSentenceGame {...props}/>
    case 'obby':return <EscapeGame {...props}/>
@@ -150,7 +146,7 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
   }
  }
  return <div className="minigames-page"><MusicControl/>
-  <div className="mg-hub-hero"><div><span className="mg-hub-kicker">🎮 PLAY • LEARN • LEVEL UP</span><h1>Mini Games <span>Adventure!</span></h1><p>Bersama Nouri si kunang-kunang, mainkan sepuluh permainan belajar bahasa Arab dengan tantangan dan progres yang tersimpan.</p><div className="mg-hub-count"><b>10</b> permainan <span>•</span> <b>5</b> bilik eksplorasi <span>•</span> <b>+20 XP</b> setiap tantangan selesai</div></div><div className="mg-hub-mascot">{mascot}<span>Nouri siap bermain!</span></div></div>
+  <div className="mg-hub-hero"><div><span className="mg-hub-kicker">🎮 PLAY • LEARN • LEVEL UP</span><h1>Mini Games <span>Adventure!</span></h1><p>Bersama Nouri si kunang-kunang, mainkan delapan permainan belajar bahasa Arab dengan tantangan dan progres yang tersimpan.</p><div className="mg-hub-count"><b>8</b> permainan <span>•</span> <b>5</b> bilik eksplorasi <span>•</span> <b>+20 XP</b> setiap tantangan selesai</div></div><div className="mg-hub-mascot">{mascot}<span>Nouri siap bermain!</span></div></div>
   <div className="mg-hub-section"><div><span className="mg-kicker">PILIH PETUALANGAN</span><h2>Game zone</h2><p>Progres setiap permainan tersimpan secara terpisah.</p></div><div className="mg-level-legend"><span className="legend-dot easy"/> Easy <span className="legend-dot normal"/> Medium <span className="legend-dot hard"/> Hard <span className="legend-dot expert"/> Expert</div></div>
   <div className="mg-games-grid">{games.map((g,i)=>{const p0=gameProgress[g.id]||createGameProgress(),max=g.id==='snakes'?1:g.id==='map'?5:20,p={...p0,unlockedLevel:Math.max(1,Math.min(max,p0.unlockedLevel)),completedLevels:p0.completedLevels.filter(n=>n<=max)},percent=Math.round(p.completedLevels.length/max*100);return <button key={g.id} className={`mg-game-card ${g.color}`} onClick={()=>openGame(g.id)}><div className="mg-card-top"><span className="mg-game-emoji">{g.emoji}</span><span className="mg-game-index">{String(i+1).padStart(2,'0')}</span></div><small>{g.tag}</small><h3>{g.name}</h3><p>{g.desc}</p><div className="mg-card-progress"><div><b>{g.id==='snakes'?'Papan utama':g.id==='map'?`Bilik ${p.unlockedLevel}/5`:`Level ${p.unlockedLevel}/20`}</b><span>{p.completedLevels.length}/{max} {g.id==='snakes'?'papan':g.id==='map'?'peta':'selesai'} · Rekor {p.bestScore}</span></div><div className="mg-card-track"><i style={{width:`${percent}%`}}/></div></div><span className="mg-play-link">{g.id==='snakes'?'Mainkan papan':g.id==='map'?'Pilih peta':'Pilih level'} <ArrowRight size={14}/></span></button>})}</div>
   {selected&&<div className="mg-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section ref={modalRef} className={`mg-modal ${fullscreenFallback?'fullscreen-fallback':''}`} role="dialog" aria-modal="true" aria-label={selected.name}>
