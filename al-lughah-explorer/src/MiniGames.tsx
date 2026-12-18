@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clock3, RotateCcw, Star, X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { getQuestions, type Question } from './data'
 import { GameSessionContext, MAX_LIVES, useGameSession, useGameTimers } from './GameSession'
 import { SnakeArtwork } from './SnakeArtwork'
@@ -113,6 +114,8 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
  const [fullscreenFallback,setFullscreenFallback]=useState(false)
  const [isFullscreen,setIsFullscreen]=useState(false)
  const selected=games.find(g=>g.id===selectedGame)
+ useEffect(()=>{if(!selected)return;const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}},[selected])
+ useEffect(()=>{const content=modalRef.current?.querySelector('.mg-modal-content') as HTMLDivElement|null;if(content)content.scrollTop=0},[selectedGame,playingLevel,result])
  const rawSaved=selectedGame?(gameProgress[selectedGame]||createGameProgress()):createGameProgress()
  const selectedMax=selectedGame==='snakes'?1:20
  const saved:GameProgress={...rawSaved,unlockedLevel:Math.max(1,Math.min(selectedMax,rawSaved.unlockedLevel)),completedLevels:rawSaved.completedLevels.filter(n=>n<=selectedMax)}
@@ -159,18 +162,18 @@ export default function MiniGames({mascot,gameProgress,onProgressChange}:Props){
    default:return null
   }
  }
- return <div className="minigames-page"><MusicControl/>
+ return <><div className="minigames-page"><MusicControl/>
   <div className="mg-hub-hero"><div><span className="mg-hub-kicker">🎮 PLAY • LEARN • LEVEL UP</span><h1>Mini Games <span>Adventure!</span></h1><p>Bersama Nouri si kunang-kunang, mainkan enam permainan belajar bahasa Arab dengan tantangan dan progres yang tersimpan.</p><div className="mg-hub-count"><b>6</b> permainan <span>•</span> <b>5</b> nyawa per sesi <span>•</span> <b>+20 XP</b> setiap tantangan selesai</div></div><div className="mg-hub-mascot">{mascot}<span>Nouri siap bermain!</span></div></div>
   <div className="mg-hub-section"><div><span className="mg-kicker">PILIH PETUALANGAN</span><h2>Game zone</h2><p>Progres setiap permainan tersimpan secara terpisah.</p></div><div className="mg-level-legend"><span className="legend-dot easy"/> Easy <span className="legend-dot normal"/> Medium <span className="legend-dot hard"/> Hard <span className="legend-dot expert"/> Expert</div></div>
   <div className="mg-games-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">{games.map((g,i)=>{const p0=gameProgress[g.id]||createGameProgress(),max=g.id==='snakes'?1:20,p={...p0,unlockedLevel:Math.max(1,Math.min(max,p0.unlockedLevel)),completedLevels:p0.completedLevels.filter(n=>n<=max)},percent=Math.round(p.completedLevels.length/max*100);return <button key={g.id} className={`mg-game-card ${g.color}`} onClick={()=>openGame(g.id)}><div className="mg-card-top"><span className="mg-game-emoji mg-game-art"><GameArt id={g.id} size={92}/></span><span className="mg-game-index">{String(i+1).padStart(2,'0')}</span></div><small>{g.tag}</small><h3>{g.name}</h3><p>{g.desc}</p><div className="mg-card-progress"><div><b>{g.id==='snakes'?'Papan utama':`Level ${p.unlockedLevel}/20`}</b><span>{p.completedLevels.length}/{max} {g.id==='snakes'?'papan':'selesai'} · Rekor {p.bestScore}</span></div><div className="mg-card-track"><i style={{width:`${percent}%`}}/></div></div><span className="mg-play-link">{g.id==='snakes'?'Mainkan papan':'Pilih level'} <ArrowRight size={14}/></span></button>})}</div>
-  {selected&&<div className="mg-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section ref={modalRef} data-game={selected.id} className={`mg-modal ${selected.id==='sentence-builder'&&playingLevel!==null?'mg-sentence-modal':''} ${fullscreenFallback?'fullscreen-fallback':''}`} role="dialog" aria-modal="true" aria-label={selected.name}>
+ </div>{selected&&createPortal(<div className="mg-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><section ref={modalRef} data-game={selected.id} className={`mg-modal ${selected.id==='sentence-builder'&&playingLevel!==null?'mg-sentence-modal':''} ${fullscreenFallback?'fullscreen-fallback':''}`} role="dialog" aria-modal="true" aria-label={selected.name}>
    <header className="mg-modal-head"><div><span className="mg-kicker">{selected.tag} • {selected.genre.toUpperCase()}</span><h2><GameArt id={selected.id} size={44}/><span>{selected.name}</span></h2></div>{playingLevel!==null&&<div key={hit} className={`mg-global-lives ${hit?'mg-life-hit':''}`} role="status" aria-live="polite" aria-label={`Nyawa ${lives} dari ${MAX_LIVES}`}><span className="mg-life-label">NYAWA</span><span className="mg-life-hearts">{Array.from({length:MAX_LIVES},(_,i)=><span key={i} className={i<lives?'full':'empty'} aria-hidden="true">{i<lives?'♥':'♡'}</span>)}</span>{hit>0&&<span className="mg-life-loss" aria-hidden="true">−1</span>}</div>}<button onClick={close} aria-label="Tutup permainan"><X size={18}/></button></header>
    <div className="mg-modal-content">
     {playingLevel===null?<LevelPicker game={selected} progress={saved} onSelect={startLevel}/>:result?<LevelResult level={result.level} score={result.score} reward={result.reward} total={selected.id==='snakes'?1:20} unit={selected.id==='snakes'?'PAPAN':'LEVEL'} finishedText={selected.id==='snakes'?'🏆 Papan utama selesai!':undefined} onNext={nextLevel} onRetry={retry} onLevels={backToLevels}/>:lives===0?<div className="mg-global-gameover" role="alertdialog" aria-modal="true" aria-labelledby="mg-gameover-title"><div className="mg-gameover-card"><span className="mg-gameover-heart" aria-hidden="true">💔</span><h3 id="mg-gameover-title">Game Over</h3><p>Kelima nyawa habis. Mulai kembali tantangan ini dengan 5 nyawa baru!</p><button autoFocus className="mg-primary" onClick={retry}><RotateCcw size={16}/> Ulang dari Awal</button><button className="mg-secondary" onClick={close}>Kembali ke Mini Games</button></div></div>:<GameSessionContext.Provider value={{lives,maxLives:MAX_LIVES,loseLife,restart:retry}}><div key={`${selected.id}-${playingLevel}-${attempt}`} className="mg-session-stage">{renderGame(selected.id,playingLevel)}</div></GameSessionContext.Provider>}
    </div>
    <footer className="mg-modal-foot"><button className="mg-secondary" onClick={()=>{if(selected.id==='snakes')close();else if(playingLevel!==null||result)backToLevels();else close()}}><ArrowLeft size={15}/>{selected.id==='snakes'?'Semua permainan':playingLevel!==null||result?'Daftar level':'Semua permainan'}</button>{playingLevel!==null&&<><span className="mg-footer-level">{selected.id==='snakes'?'PAPAN UTAMA':`LEVEL ${playingLevel} / 20`}</span><button className="mg-fullscreen-button" onClick={toggleGameFullscreen} aria-label={isFullscreen||fullscreenFallback?'Keluar layar penuh':'Masuk layar penuh'}>{isFullscreen||fullscreenFallback?'⤢ Keluar layar penuh':'⛶ Layar penuh'}</button></>}<button className="mg-secondary" onClick={close}>Tutup <X size={14}/></button></footer>
-  </section></div>}
- </div>
+  </section></div>,document.body)}
+ </>
 }
 
 function LevelPicker({game,progress,onSelect}:{game:GameMeta;progress:GameProgress;onSelect:(level:number)=>void}){

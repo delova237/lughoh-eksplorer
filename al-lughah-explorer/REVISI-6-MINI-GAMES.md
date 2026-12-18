@@ -42,3 +42,12 @@ Tes regresi: `node tests/minigames-check.cjs`.
 - **Sentence Builder:** level 1–5 hanya satu ronde dengan kalimat sederhana **تَقْرَأُ فَاطِمَةُ الْكِتَابَ** (fi'il–fa'il–maf'ul bih), tanpa balok pengecoh.
 - **Memory Cards:** level 1–5 hanya 3 pasangan (6 kartu).
 - Tingkat Normal, Hard, dan Expert tetap menggunakan pengaturan progresi sebelumnya.
+
+
+## Perombakan layout global Mini Games (19 Desember 2026)
+- Dialog semua enam permainan dipindahkan ke `document.body` melalui React portal agar tidak terperangkap stacking context halaman, header sticky, atau sidebar.
+- Dialog menggunakan satu area gulir pada konten; header permainan dan footer navigasi tetap terlihat.
+- Latar belakang halaman dikunci saat dialog terbuka dan dipulihkan saat dialog ditutup.
+- Posisi gulir konten direset ke atas ketika game, level, atau hasil berubah.
+- Ukuran dialog, papan, panel instruksi, tombol, dan kelompok level disesuaikan untuk desktop, tablet, ponsel, serta layar pendek.
+- Overlay menutup seluruh viewport, bukan hanya area setelah sidebar. Tidak ada lagi offset kiri khusus yang membuat header aplikasi berada di atas dialog.

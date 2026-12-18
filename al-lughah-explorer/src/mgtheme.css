@@ -39,3 +39,139 @@
 .mg-modal .mg-primary,.mg-modal .mg-secondary{border-radius:16px!important;font-weight:900!important;box-shadow:0 4px 0 #0002}
 .mg-modal .mg-primary{background:linear-gradient(var(--g1),var(--g2))!important;color:#fff!important;border:0!important}
 .mg-modal-foot{background:#ffffffcc!important}
+
+
+/* V36 — MINI GAMES GLOBAL LAYOUT REBUILD
+   Dialog is portalled to document.body: app sticky headers/sidebar cannot overlap it.
+   One scroll container only; game header and footer remain visible. */
+.mg-modal-backdrop{
+  position:fixed!important;
+  inset:0!important;
+  left:0!important;
+  z-index:100000!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:auto!important;
+  padding:clamp(8px,2vw,22px)!important;
+  box-sizing:border-box!important;
+  background:rgba(7,39,62,.74)!important;
+  backdrop-filter:blur(8px);
+  isolation:isolate;
+}
+.mg-modal-backdrop>.mg-modal{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(1120px,100%)!important;
+  max-width:1120px!important;
+  height:min(92dvh,900px,calc(100dvh - 24px))!important;
+  max-height:calc(100dvh - 24px)!important;
+  min-height:0!important;
+  margin:auto!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+  border-radius:22px!important;
+}
+.mg-modal-backdrop .mg-modal-head{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  z-index:2!important;
+  flex:0 0 auto!important;
+  min-height:68px;
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:12px clamp(14px,2vw,24px)!important;
+  box-sizing:border-box!important;
+}
+.mg-modal-backdrop .mg-modal-head>div:first-child{flex:1 1 auto;min-width:0}
+.mg-modal-backdrop .mg-modal-head h2{display:flex;align-items:center;gap:9px;min-width:0;flex-wrap:wrap}
+.mg-modal-backdrop .mg-modal-head h2>span{overflow-wrap:anywhere}
+.mg-modal-backdrop .mg-modal-content{
+  position:relative!important;
+  display:block!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:clamp(12px,2vw,24px)!important;
+  box-sizing:border-box!important;
+}
+.mg-modal-backdrop .mg-modal-foot{
+  position:relative!important;
+  flex:0 0 auto!important;
+  min-height:58px;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+  padding:9px clamp(12px,2vw,22px)!important;
+  box-sizing:border-box!important;
+}
+.mg-modal-backdrop .mg-modal-foot button{min-height:38px;white-space:normal}
+.mg-modal-backdrop .mg-level-picker{width:100%;max-width:100%;min-width:0}
+.mg-modal-backdrop .mg-level-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mg-modal-backdrop .mg-game-stage,
+.mg-modal-backdrop .mg-session-stage{width:100%;max-width:1500px;min-width:0;margin-inline:auto;box-sizing:border-box}
+.mg-modal-backdrop .mg-session-stage>*{max-width:100%;min-width:0}
+.mg-modal-backdrop .mg-hunt-layout,
+.mg-modal-backdrop .mg-snakes-layout,
+.mg-modal-backdrop .mg-sb-layout,
+.mg-modal-backdrop .mg-match-arena,
+.mg-modal-backdrop .mg-memory-grid-level{min-width:0;max-width:100%}
+.mg-modal-backdrop .mg-game-side,
+.mg-modal-backdrop aside{min-width:0;overflow-wrap:anywhere}
+.mg-modal-backdrop .mg-word-grid,
+.mg-modal-backdrop .mg-snake99-board,
+.mg-modal-backdrop .mg-sb-board{max-width:100%}
+.mg-modal-backdrop .mg-word-cell,
+.mg-modal-backdrop .mg-sb-cell{min-width:0}
+.mg-modal-backdrop .mg-game-stage img,
+.mg-modal-backdrop .mg-game-stage svg{max-width:100%}
+.mg-modal-backdrop .mg-modal-content :focus-visible{outline-offset:3px}
+.mg-modal-backdrop .mg-modal-content table{max-width:100%}
+.mg-modal-backdrop .mg-result-screen,
+.mg-modal-backdrop .mg-failure-panel,
+.mg-modal-backdrop .mg-global-gameover{max-width:100%;box-sizing:border-box}
+.mg-modal-backdrop .mg-result-actions{flex-wrap:wrap}
+.mg-modal-backdrop .mg-result-actions button{min-width:120px}
+
+.mg-modal:fullscreen,
+.mg-modal.fullscreen-fallback{
+  width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+  border:0!important;border-radius:0!important;margin:0!important;
+}
+.mg-modal:fullscreen .mg-modal-content,
+.mg-modal.fullscreen-fallback .mg-modal-content{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+.mg-modal:fullscreen .mg-modal-head,
+.mg-modal.fullscreen-fallback .mg-modal-head{position:relative!important;top:auto!important}
+.mg-modal:fullscreen .mg-modal-foot,
+.mg-modal.fullscreen-fallback .mg-modal-foot{flex:0 0 auto!important}
+
+@media(max-width:760px){
+  .mg-modal-backdrop{padding:7px!important;align-items:center!important}
+  .mg-modal-backdrop>.mg-modal{width:100%!important;height:calc(100dvh - 14px)!important;max-height:calc(100dvh - 14px)!important;border-radius:16px!important}
+  .mg-modal-backdrop .mg-modal-head{min-height:60px;padding:9px 11px!important;gap:7px!important}
+  .mg-modal-backdrop .mg-modal-head h2{font-size:16px!important}
+  .mg-modal-backdrop .mg-modal-head h2 .ga-art{width:34px!important;height:34px!important}
+  .mg-modal-backdrop .mg-global-lives{max-width:100%;flex-wrap:wrap}
+  .mg-modal-backdrop .mg-modal-content{padding:10px!important}
+  .mg-modal-backdrop .mg-modal-foot{justify-content:space-between;padding:8px 10px!important}
+  .mg-modal-backdrop .mg-footer-level{display:none}
+  .mg-modal-backdrop .mg-level-groups{grid-template-columns:1fr}
+  .mg-modal-backdrop .mg-level-intro{align-items:flex-start}
+  .mg-modal-backdrop .mg-hunt-layout,
+  .mg-modal-backdrop .mg-snakes-layout,
+  .mg-modal-backdrop .mg-sb-layout{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-height:620px) and (min-width:761px){
+  .mg-modal-backdrop>.mg-modal{height:calc(100dvh - 12px)!important;max-height:calc(100dvh - 12px)!important}
+  .mg-modal-backdrop .mg-modal-head{min-height:54px;padding-block:7px!important}
+  .mg-modal-backdrop .mg-modal-foot{min-height:48px;padding-block:6px!important}
+}
