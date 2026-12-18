@@ -5,4 +5,3 @@
 
 ## Autentikasi (username + nama + password)
 - src/auth.ts: register/login lokal, SHA-256 (murid: salt+password), sesi divalidasi ulang saat dimuat.
-- Akun guru: isi VITE_TEACHER_USERNAME & VITE_TEACHER_PASSWORD_HASH (lihat .env.example), lalu build ulang.

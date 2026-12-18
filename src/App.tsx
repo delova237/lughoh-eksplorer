@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import {registerStudent,signIn,validateSession,touchActivity,listStudentRows,progressKeyFor,isLocalId} from './auth'
+import {registerStudent,signIn,validateSession,touchActivity,listStudentRows,progressKeyFor,isLocalId,cloudLoadProgress,cloudSaveProgress,clearCred} from './auth'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Activity, ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, ChevronRight, CircleHelp, Clock3, Compass, Crown, Flame, GraduationCap, Headphones, Home, LogOut, Menu, Play, Presentation, RotateCcw, ShieldCheck, Sparkles, Star, Trophy, Volume2, X, Zap } from 'lucide-react'
 import { getQuestions, themes } from './data'
@@ -28,9 +28,9 @@ export default function App(){
  const [themeId,setThemeId]=useState(1); const [questionIndex,setQuestionIndex]=useState(0); const [selected,setSelected]=useState<number|null>(null); const [gamePick,setGamePick]=useState<string[]>([]); const [gameFeedback,setGameFeedback]=useState(''); const [listening,setListening]=useState(false); const [teacherRows,setTeacherRows]=useState<TeacherStudentRow[]>([]); const [teacherLoading,setTeacherLoading]=useState(false); const [teacherError,setTeacherError]=useState(''); const [cloudReady,setCloudReady]=useState(!isCloudEnabled||!user||user.role!=='student');
  useEffect(()=>{if(user?.role==='teacher'||user?.id.startsWith('demo-'))return;saveProgress(progress)},[progress,user?.role,user?.id]); useEffect(()=>{if(user&&!user.id.startsWith('demo-'))localStorage.setItem('al-lughah-user',JSON.stringify(user));else localStorage.removeItem('al-lughah-user')},[user]);
  useEffect(()=>{if(user?.role!=='student')return;setProgress(p=>touchStreak(p))},[user?.id]);
- useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='student'||isLocalId(user.id)){setCloudReady(true);return}let alive=true;setCloudReady(false);client.from('student_progress').select('progress').eq('user_id',user.id).maybeSingle().then(({data,error})=>{if(!alive)return;if(!error){if(data?.progress?.schemaVersion===2)setProgress(touchStreak({...defaultProgress,...data.progress,istimaCompleted:data.progress.istimaCompleted||[],gameProgress:data.progress.gameProgress||{}}));else setProgress(touchStreak(defaultProgress))}setCloudReady(true)});return()=>{alive=false}},[user?.id]);
- useEffect(()=>{const client=supabase;if(!client||!user||user.role!=='student'||isLocalId(user.id)||!cloudReady)return;const timer=window.setTimeout(()=>{client.from('student_progress').upsert({user_id:user.id,progress,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.warn('Progress sync:',error.message)})},500);return()=>window.clearTimeout(timer)},[progress,user,cloudReady]);
- useEffect(()=>{if(user?.role!=='teacher'){setTeacherRows([]);return}setTeacherLoading(false);setTeacherError('');const load=()=>setTeacherRows(listStudentRows() as unknown as TeacherStudentRow[]);load();const t=window.setInterval(load,4000);return()=>clearInterval(t)},[user?.role,user?.id]);
+ useEffect(()=>{if(!isCloudEnabled||user?.role!=='student'||user.id.startsWith('demo-')){setCloudReady(true);return}let alive=true;setCloudReady(false);cloudLoadProgress().then(r=>{if(alive&&r&&r.schemaVersion===2)setProgress(local=>(r.xp||0)>=local.xp?{...defaultProgress,...r}:local)}).finally(()=>{if(alive)setCloudReady(true)});return()=>{alive=false}},[user?.id]);
+ useEffect(()=>{if(!isCloudEnabled||user?.role!=='student'||user.id.startsWith('demo-')||!cloudReady)return;const t=window.setTimeout(()=>{void cloudSaveProgress(progress)},1200);return()=>clearTimeout(t)},[progress,cloudReady,user?.id]);
+ useEffect(()=>{if(user?.role!=='teacher'){setTeacherRows([]);return}setTeacherLoading(false);setTeacherError('');const load=()=>{setTeacherRows((listStudentRows()) as unknown as TeacherStudentRow[])};load();const t=window.setInterval(load,8000);return()=>clearInterval(t)},[user?.role,user?.id]);
  const activeTheme=themes.find(t=>t.id===themeId)!; const qiraahLesson=qiraahLessons.find(t=>t.id===themeId)!; const qiraahDeep=qiraahDeepContent.find(t=>t.id===themeId)!; const questions=useMemo(()=>getQuestions(themeId),[themeId]); const question=questions[questionIndex]; const answeredQuestionCount=questions.filter(item=>progress.answers[`${themeId}-${item.id}`]!==undefined).length;
  const updateProgress=(fn:(p:Progress)=>Progress)=>setProgress(p=>fn(p))
  const enterQuiz=(id:number)=>{const answered=Array.from({length:20},(_,i)=>progress.answers[`${id}-${i+1}`]!==undefined);const firstOpen=answered.findIndex(v=>!v);const next=firstOpen<0?19:firstOpen;setThemeId(id);setQuestionIndex(next);setSelected(progress.answers[`${id}-${next+1}`]??null);setPage('quiz')}
@@ -38,7 +38,7 @@ export default function App(){
  const enter=(u:User)=>{progressKey=progressKeyFor(u);setProgress(u.role==='student'?readProgress():defaultProgress);setCloudReady(true);setUser(u);setPage(u.role==='teacher'?'teacher':'dashboard');setAuthOpen(false)}
  const login=async(e:FormEvent)=>{e.preventDefault();setAuthError('');setBusy(true);try{const uname=email.trim().toLowerCase();enter(authMode==='register'?await registerStudent(uname,fullName,password):await signIn(uname,password));setFullName('')}catch(err){setAuthError(err instanceof Error?err.message:'Terjadi kesalahan.')}finally{setBusy(false);setPassword('')}}
  const startDemo=()=>{setAuthOpen(false);setAuthError('');setTeacherPin('');setProgress(defaultProgress);setCloudReady(true);setUser({id:'demo-student-session',name:'Murid Demo',email:'demo-session@local',role:'student'});setPage('dashboard')}
- const logout=()=>{progressKey=STORE;setUser(null);setProgress(defaultProgress);setCloudReady(true);setPage('home');setPassword('')}
+ const logout=()=>{clearCred();progressKey=STORE;setUser(null);setProgress(defaultProgress);setCloudReady(true);setPage('home');setPassword('')}
  const chooseAnswer=(idx:number)=>{const key=`${themeId}-${question.id}`;if(progress.answers[key]!==undefined)return;setSelected(idx);updateProgress(p=>{if(p.answers[key]!==undefined)return p;const answers={...p.answers,[key]:idx};const earned=[...p.earned];let xp=p.xp;if(idx===question.answer&&!earned.includes(key)){earned.push(key);xp+=10}return {...p,answers,earned,xp,activeTheme:themeId,activeQuestion:questionIndex}})}
  const goToQuestion=(index:number)=>{const target=questions[index];if(!target)return;setQuestionIndex(index);setSelected(progress.answers[`${themeId}-${target.id}`]??null);updateProgress(p=>({...p,activeTheme:themeId,activeQuestion:index}))}
  const nextQuestion=()=>{if(questionIndex<questions.length-1){goToQuestion(questionIndex+1)}else{if(answeredQuestionCount<questions.length)return;updateProgress(p=>({...p,completed:p.completed.includes(themeId)?p.completed:[...p.completed,themeId],activeTheme:null,activeQuestion:0,xp:p.xp+(p.completed.includes(themeId)?0:25)}));setPage('result')}}
@@ -351,3 +351,21 @@ function AuthModal(props:{setAuthOpen:(v:boolean)=>void;authRole:'student'|'teac
 }
 
 function TeacherContent(){return <div className="teacher-dashboard"><div className="teacher-dashboard-hero"><div><span className="teacher-eyebrow">RUANG PENDIDIK • AL-LUGHAH EXPLORER</span><h1>Kuis & Materi</h1><p>Daftar tema materi dan kuis yang diikuti murid (20 soal per tema).</p></div></div><section className="teacher-students-panel">{themes.map(t=><details key={t.id} className="teacher-student-detail"><summary className="teacher-student-grid"><span className="teacher-student-name"><i>{t.icon}</i><span><b>Bab {t.id}: {t.title}</b><small>{t.subtitle}</small></span></span><span>{t.arabic}</span><span>20 soal</span></summary><div style={{padding:'10px 16px'}}><p>{t.description}</p></div></details>)}</section></div>}
+
+const CUTE_SNAKES=[{b:'#7bd88f',e:'#2f9d5a',s:'#b9f0c3'},{b:'#ff9fc1',e:'#d9608c',s:'#ffd3e3'},{b:'#b79cff',e:'#7a58d6',s:'#dccfff'},{b:'#ffc857',e:'#e09412',s:'#ffe6a3'},{b:'#6ec6ff',e:'#2f8bd0',s:'#bfe5ff'},{b:'#ff9a8a',e:'#d9604f',s:'#ffd0c7'}]
+function CuteSnake({p,q,i}:{p:{x:number;y:number};q:{x:number;y:number};i:number}){
+ const c=CUTE_SNAKES[i%CUTE_SNAKES.length],dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,waves=Math.max(2,Math.round(len/11)),amp=Math.min(3.4,len*.1),N=44
+ const pts=Array.from({length:N+1},(_,k)=>{const t=k/N,o=amp*Math.sin(t*Math.PI*waves)*Math.min(1,t*5);return {x:p.x+dx*t+nx*o,y:p.y+dy*t+ny*o,w:3.5-t*2.3}})
+ const segs=pts.slice(1).map((b,k)=>({a:pts[k],b}))
+ return <g className="mg-cute-snake" filter="url(#snakeSoftShadow)">
+  {segs.map((s,k)=><line key={`o${k}`} x1={s.a.x} y1={s.a.y} x2={s.b.x} y2={s.b.y} stroke={c.e} strokeWidth={s.b.w+.9} strokeLinecap="round"/>)}
+  {segs.map((s,k)=><line key={`b${k}`} x1={s.a.x} y1={s.a.y} x2={s.b.x} y2={s.b.y} stroke={c.b} strokeWidth={s.b.w} strokeLinecap="round"/>)}
+  {pts.filter((_,k)=>k>5&&k%6===0&&k<N-2).map((s,k)=><circle key={`d${k}`} cx={s.x} cy={s.y} r={s.w*.2} fill={c.s}/>)}
+  <g transform={`translate(${p.x} ${p.y})`}>
+   <ellipse rx="3.4" ry="3.1" fill={c.b} stroke={c.e} strokeWidth=".6"/>
+   <circle cx="-1.45" cy="-.7" r="1.05" fill="#fff"/><circle cx="1.45" cy="-.7" r="1.05" fill="#fff"/>
+   <circle cx="-1.35" cy="-.6" r=".6" fill="#2b2140"/><circle cx="1.55" cy="-.6" r=".6" fill="#2b2140"/><circle cx="-1.15" cy="-.85" r=".22" fill="#fff"/><circle cx="1.75" cy="-.85" r=".22" fill="#fff"/>
+   <circle cx="-2.4" cy=".9" r=".6" fill="#ff8fb0" opacity=".75"/><circle cx="2.4" cy=".9" r=".6" fill="#ff8fb0" opacity=".75"/>
+   <path d="M-.9 1.1 Q0 2 .9 1.1" fill="none" stroke="#2b2140" strokeWidth=".35" strokeLinecap="round"/>
+   <path d="M0 1.9 L0 2.9 M0 2.9 L-.5 3.4 M0 2.9 L.5 3.4" stroke="#ff4f6d" strokeWidth=".3" strokeLinecap="round" fill="none"/>
+  </g></g>}
