@@ -27,8 +27,6 @@ LMS gamifikasi pembelajaran bahasa Arab. Dibangun dengan React, TypeScript, Vite
 1. **Ular Tangga Arab** — papan petualangan dengan visual ular membulat/ramah anak, dukungan pemain/bot, serta kuis sebelum lempar dadu.
 2. **Sentence Builder** — menyusun balok kata Arab dari kanan ke kiri (*RTL*) sesuai terjemahan target pada papan yang ringkas agar teks lebih mudah dibaca.
 3. **Word Hunt** — mencari mufradat pada kotak huruf Arab dengan *timer*, kalibrasi tahap *Easy*, dan animasi jawaban terbang ke kalimat rumpang.
-
-Baris bawah (3 game):
 4. **Word Match** — mencocokkan pasangan mufradat Arab dan arti Indonesia.
 5. **Memory Cards** — membalik kartu untuk memasangkan mufradat Arab dengan arti Indonesia.
 6. **Tebak Gambar** — menebak kalimat Arab berharakat dari petunjuk visual/ikon beserta penjelasan singkat.
