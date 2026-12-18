@@ -827,7 +827,7 @@ function SnakesAdventureGame({level,onWin,onEnterFullscreen}:GameProps){
  return <div className="mg-game-stage mg-snake81-stage"><div className="mg-snake81-heading"><div><small>BOARD ADVENTURE</small><h3>Ular Tangga Arab</h3><p>100 petak · jawab kuis → lempar dadu → naik tangga atau turun ular</p></div><span className="mg-snake81-finish-pill">🏁 PETAK 100</span></div>
   <div className="mg-snake99-stats"><StatChip label="PAPAN" value="100 PETAK" icon="🎲"/><StatChip label="GILIRAN" value={current?.name||'—'} icon="👣"/><StatChip label="DADU" value={String(dice)} icon="🎲"/><StatChip label="POIN" value={String(score)} icon="⭐"/></div>
   <div className="mg-snake99-layout"><div className="mg-snake99-board-wrap mg-snake-illustrated-wrap">
-   <img className="mg-nouri-fly" src="/nouri-mascot.webp" alt="" aria-hidden="true"/><div className="mg-snake-board-ribbon"><span>🐍 ULAR TANGGA</span><small>Petualangan kosakata Arab</small></div>
+   <div className="mg-snake-board-ribbon"><span>🐍 ULAR TANGGA</span><small>Petualangan kosakata Arab</small></div>
    <div className="mg-snake99-board-top"><b>🌱 START · 1</b><b>FINISH · 100 🏆</b></div>
    <div className="mg-snake99-board"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <defs>
