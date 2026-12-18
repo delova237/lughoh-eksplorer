@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './newgames.css'
+import { useGameSession, useGameTimers } from './GameSession'
 type P={level:number;onWin:(score:number)=>void;unlocked?:number}
 const strip=(s:string)=>s.replace(/[\u064B-\u065F\u0670]/g,'')
 const rnd=(seed:number)=>()=>{seed|=0;seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}
@@ -19,6 +20,7 @@ const CLUE:Record<string,string>={'Pintu':'Dibuka dan ditutup untuk masuk atau k
 const ALLOBJ=ZONES.flatMap(z=>z.items)
 const VW=1.8
 export function LapanganGame({level,onWin,unlocked=1}:P){
+ const {loseLife}=useGameSession()
  const z=ZONES[Math.max(0,Math.min(4,level-1))]
  const pos=useMemo(()=>{const r=rnd(level*977);return z.items.map((_,i)=>({x:12+(i%3)*30+r()*12,y:16+Math.floor(i/3)*32+r()*14}))},[level])
  const decor=useMemo(()=>{const r=rnd(level*31);return Array.from({length:16},(_,i)=>({d:z.decor[i%z.decor.length],x:3+r()*94,y:5+r()*90}))},[level])
@@ -28,10 +30,11 @@ export function LapanganGame({level,onWin,unlocked=1}:P){
  const near=(i:number,d:number)=>Math.hypot(pRef.current.x-pos[i].x,(pRef.current.y-pos[i].y)*.62)<d
  const openQuiz=(i:number)=>{if(gotRef.current.includes(i)||busy.current)return;busy.current=true;setWrong([]);setFb('');setQuiz(i)}
  const options=useMemo(()=>quiz===null?[]:shuf([z.items[quiz],...shuf(ALLOBJ.filter(o=>o[0]!==z.items[quiz][0]),quiz*17+level).slice(0,3)],quiz*5+level),[quiz,level])
- const answer=(o:Obj)=>{if(quiz===null)return;if(o[0]===z.items[quiz][0]){fx(true);setGot(g=>[...g,quiz]);setScore(v=>v+(wrong.length?60:100));setCard(quiz);setQuiz(null);say(strip(o[0]))}else{fx(false);setWrong(w=>[...w,o[0]]);setFb('Hampir! Coba pilih jawaban lain 💪')}}
+ const answer=(o:Obj)=>{if(quiz===null||wrong.includes(o[0]))return;if(o[0]===z.items[quiz][0]){fx(true);setGot(g=>[...g,quiz]);setScore(v=>v+(wrong.length?60:100));setCard(quiz);setQuiz(null);say(strip(o[0]))}else{loseLife();setWrong(w=>[...w,o[0]]);setFb('Belum tepat. −1 nyawa. Coba pilih jawaban lain 💪')}}
  const closeQuiz=()=>{skip.current=quiz;setQuiz(null)}
- const action=()=>{const i=z.items.findIndex((_,k)=>!gotRef.current.includes(k)&&near(k,8));if(i>=0)openQuiz(i)}
- useEffect(()=>{const dn=(e:KeyboardEvent)=>{if(e.key.startsWith('Arrow')){e.preventDefault();keys.current[e.key]=true}else if(e.key===' '||e.key==='Enter'){e.preventDefault();action()}};const up=(e:KeyboardEvent)=>{keys.current[e.key]=false}
+ const lossRef=useRef(loseLife);lossRef.current=loseLife
+ const action=()=>{if(busy.current||gotRef.current.length===z.items.length)return;const i=z.items.findIndex((_,k)=>!gotRef.current.includes(k)&&near(k,8));if(i>=0)openQuiz(i);else{lossRef.current();setFb('Belum dekat benda. −1 nyawa. Dekati target dahulu.')}}
+ useEffect(()=>{const dn=(e:KeyboardEvent)=>{if(e.key.startsWith('Arrow')){e.preventDefault();keys.current[e.key]=true}else if(e.key===' '||e.key==='Enter'){if(e.target instanceof HTMLButtonElement)return;e.preventDefault();if(!e.repeat)action()}};const up=(e:KeyboardEvent)=>{keys.current[e.key]=false}
   window.addEventListener('keydown',dn);window.addEventListener('keyup',up);let last=performance.now(),raf=0
   const loop=(t:number)=>{const dt=Math.min(40,t-last)/16;last=t;if(!busy.current){const k=keys.current;let dx=(k.ArrowRight?1:0)-(k.ArrowLeft?1:0)+joy.current.x,dy=(k.ArrowDown?1:0)-(k.ArrowUp?1:0)+joy.current.y;const m=Math.hypot(dx,dy);if(m>.05){if(m>1){dx/=m;dy/=m}const p=pRef.current,nx=Math.max(2,Math.min(98,p.x+dx*.3*dt)),ny=Math.max(5,Math.min(96,p.y+dy*.3*dt));pRef.current={x:nx,y:ny};setPl({x:nx,y:ny});if(skip.current!==null&&!near(skip.current,10))skip.current=null;const i=z.items.findIndex((_,j)=>!gotRef.current.includes(j)&&j!==skip.current&&near(j,4));if(i>=0)openQuiz(i)}}raf=requestAnimationFrame(loop)}
   raf=requestAnimationFrame(loop);return()=>{window.removeEventListener('keydown',dn);window.removeEventListener('keyup',up);cancelAnimationFrame(raf)}},[level])
@@ -45,7 +48,7 @@ export function LapanganGame({level,onWin,unlocked=1}:P){
   <div className="ng-arena" style={{background:c2}}><div className="ng-banner">{z.emoji} {z.name} <small>{z.lvl}</small></div>
    <div className="ng-world" style={{width:`${VW*100}%`,height:`${VW*100}%`,background:`radial-gradient(circle at 30% 20%,${c1},${c2})`,transform:`translate(${-camX}%,${-camY}%)`}}><div className="ng-path"/>
    {decor.map((d,i)=><i key={i} className="ng-decor" style={{left:`${d.x}%`,top:`${d.y}%`}}>{d.d}</i>)}
-   {z.items.map((o,i)=><button key={i} className={`ng-obj ${got.includes(i)?'got':''}`} style={{left:`${pos[i].x}%`,top:`${pos[i].y}%`}} onClick={()=>near(i,8)?openQuiz(i):setFb('Dekati benda ini dulu 🚶')} aria-label="objek mufradat">{got.includes(i)?'✅':o[3]}</button>)}
+   {z.items.map((o,i)=><button key={i} className={`ng-obj ${got.includes(i)?'got':''}`} style={{left:`${pos[i].x}%`,top:`${pos[i].y}%`}} onClick={()=>{if(gotRef.current.includes(i)||busy.current)return;if(near(i,8))openQuiz(i);else{loseLife();setFb('Dekati benda ini dulu. −1 nyawa.')}}} aria-label="objek mufradat">{got.includes(i)?'✅':o[3]}</button>)}
    <div className="ng-hero" style={{left:`${pl.x}%`,top:`${pl.y}%`}}>🧒</div></div></div>
   <div className="ng-controls"><div className="ng-joy" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);moveJoy(e)}} onPointerMove={e=>{if(e.buttons)moveJoy(e)}} onPointerUp={endJoy} onPointerCancel={endJoy}><div className="ng-knob" style={{transform:`translate(${knob.x}px,${knob.y}px)`}}/></div><p>{fb||'⌨️ Panah untuk berjalan • Dekati benda → jawab tantangan • Spasi/Enter = aksi'}</p><button className="ng-btn" onClick={action}>✋ AKSI</button></div>
   {qi&&<div className="ng-overlay"><div className="ng-card"><small>TANTANGAN MUFRADAT</small><div className="ng-cardemoji">{qi[3]}</div><div className="ng-rd"><b>{CLUE[qi[2]]||'Benda apa ini?'}</b></div><div className="ng-rd">Pilih mufradat Arab yang tepat:</div><div className="ng-opts">{options.map(o=><button key={o[0]} dir="rtl" className="ar" disabled={wrong.includes(o[0])} onClick={()=>answer(o)}>{o[0]}</button>)}</div><div className="ng-fb">{fb}</div><button className="ng-btn" onClick={closeQuiz}>Nanti dulu</button></div></div>}
@@ -55,16 +58,19 @@ const ROOMS=[{n:'Perpustakaan',bg:'#f6e7c8,#e0c28a',o:['📚','🕰️','🪟','
 const POOL:[string,string][]=[['كِتَابٌ','Buku'],['قَلَمٌ','Pulpen'],['مَدْرَسَةٌ','Sekolah'],['مُعَلِّمٌ','Guru'],['بَيْتٌ','Rumah'],['مَسْجِدٌ','Masjid'],['بَابٌ','Pintu'],['نَافِذَةٌ','Jendela'],['حَدِيقَةٌ','Taman'],['سَيَّارَةٌ','Mobil'],['كَبِيرٌ','Besar'],['صَغِيرٌ','Kecil'],['جَمِيلٌ','Indah'],['قَرِيبٌ','Dekat'],['بَعِيدٌ','Jauh'],['أَمَامَ','Di depan'],['خَلْفَ','Di belakang'],['فَوْقَ','Di atas'],['تَحْتَ','Di bawah'],['طَبِيبٌ','Dokter']]
 const GRAM:[string,string][]=[['فَاعِلٌ','Pelaku pekerjaan'],['مَفْعُولٌ بِهِ','Objek pekerjaan'],['مُبْتَدَأٌ','Pokok pembicaraan'],['خَبَرٌ','Informasi tentang mubtada'],['نَعْتٌ','Kata sifat'],['فِعْلٌ مَاضٍ','Kata kerja lampau'],['مَجْرُورٌ','I’rab jar']]
 export function EscapeGame({level,onWin}:P){
+ const {loseLife,restart}=useGameSession()
+ const later=useGameTimers()
  const room=ROOMS[(level-1)%5],total=240-Math.floor((level-1)/5)*30
  const [run,setRun]=useState(0)
  const qs=useMemo(()=>{const pool=level>10?[...POOL,...GRAM]:POOL,pick=shuf(pool,level*13+run*0).slice(0,4),digs=shuf([1,2,3,4,5,6,7,8,9],level*7).slice(0,4);return pick.map((p,i)=>{const rev=i%2===1,wrong=shuf(pool.filter(x=>x[0]!==p[0]),level*5+i).slice(0,3),opts=shuf([p,...wrong],level+i*3);return{q:rev?p[1]:p[0],rev,ans:p,opts,digit:digs[i]}})},[level,run])
  const [open,setOpen]=useState<number|null>(null),[solved,setSolved]=useState<number[]>([]),[time,setTime]=useState(total),[hints,setHints]=useState(3),[elim,setElim]=useState<string[]>([]),[nudge,setNudge]=useState<number|null>(null),[input,setInput]=useState(''),[msg,setMsg]=useState('Periksa 4 benda di ruangan untuk mendapat kode pintu!'),[shake,setShake]=useState(false),[won,setWon]=useState(false)
- useEffect(()=>{if(won||time<=0)return;const t=setTimeout(()=>setTime(v=>v-1),1000);return()=>clearTimeout(t)},[time,won])
- const retry=()=>{setRun(r=>r+1);setOpen(null);setSolved([]);setTime(total);setHints(3);setElim([]);setInput('');setWon(false);setMsg('Coba lagi!')}
- const hint=()=>{if(hints<=0)return;setHints(h=>h-1);setTime(t=>Math.max(1,t-15));if(open!==null){const q=qs[open],w=q.opts.find(o=>o[0]!==q.ans[0]&&!elim.includes(o[0]));if(w)setElim(e=>[...e,w[0]])}else{const n=qs.findIndex((_,i)=>!solved.includes(i));setNudge(n);setMsg(`Petunjuk: periksa benda bernomor ${n+1}! (−15 detik)`);setTimeout(()=>setNudge(null),2500)}}
- const answer=(o:[string,string])=>{const q=qs[open!];if(o[0]===q.ans[0]){fx(true);setSolved(s=>[...s,open!]);setMsg(`Benar! Digit petunjuk ${open!+1} = ${q.digit}`);setOpen(null);setElim([])}else{fx(false);setTime(t=>Math.max(1,t-5));setMsg('Kurang tepat, waktu −5 detik.')}}
+ useEffect(()=>{if(won||time<=0)return;const t=later(()=>setTime(v=>v-1),1000);return()=>clearTimeout(t)},[time,won])
+ const retry=restart
+ useEffect(()=>{if(time===0&&!won&&loseLife()>0){setTime(total);setMsg('Waktu habis. −1 nyawa; timer dimulai kembali.')}},[time,won])
+ const hint=()=>{if(hints<=0)return;setHints(h=>h-1);setTime(t=>Math.max(1,t-15));if(open!==null){const q=qs[open],w=q.opts.find(o=>o[0]!==q.ans[0]&&!elim.includes(o[0]));if(w)setElim(e=>[...e,w[0]])}else{const n=qs.findIndex((_,i)=>!solved.includes(i));setNudge(n);setMsg(`Petunjuk: periksa benda bernomor ${n+1}! (−15 detik)`);later(()=>setNudge(null),2500)}}
+ const answer=(o:[string,string])=>{if(open===null||won||time<=0)return;const q=qs[open];if(o[0]===q.ans[0]){fx(true);setSolved(s=>[...s,open!]);setMsg(`Benar! Digit petunjuk ${open!+1} = ${q.digit}`);setOpen(null);setElim([])}else{loseLife();setTime(t=>Math.max(1,t-5));setMsg('Kurang tepat. −1 nyawa dan −5 detik.')}}
  const code=qs.map(q=>q.digit).join(''),ready=solved.length===4
- const press=(d:string)=>{const n=(input+d).slice(0,4);setInput(n);if(n.length===4){if(n===code&&ready){fx(true);setWon(true);setMsg('🔓 Pintu terbuka!');setTimeout(()=>onWin(100+time),1200)}else{fx(false);setShake(true);setInput('');setMsg(ready?'Kode salah, cek urutan digit 1-4.':'Kumpulkan dulu semua digit petunjuk!');setTimeout(()=>setShake(false),400)}}}
+ const press=(d:string)=>{if(won||time<=0)return;const n=(input+d).slice(0,4);setInput(n);if(n.length===4){if(n===code&&ready){fx(true);setWon(true);setMsg('🔓 Pintu terbuka!');later(()=>onWin(100+time),1200)}else{loseLife();setShake(true);setInput('');setMsg(ready?'Kode salah. −1 nyawa. Cek urutan digit 1-4.':'Kumpulkan dulu semua digit petunjuk! −1 nyawa.');later(()=>setShake(false),400)}}}
  const [c1,c2]=room.bg.split(',')
  if(time<=0&&!won)return <div className="ng-wrap"><div className="ng-summary"><h2>⏰ Waktu habis!</h2><p className="ng-big">Pintu masih terkunci.</p><button className="ng-btn" onClick={retry}>🔁 Coba lagi</button></div></div>
  return <div className="ng-wrap"><div className="ng-top"><div className="ng-prog">🗝️ {room.n}</div><div className={`ng-timer ${time<30?'low':''}`}>⏱ {Math.floor(time/60)}:{String(time%60).padStart(2,'0')}</div><button className="ng-btn" onClick={hint} disabled={hints<=0}>💡 Hint ({hints})</button></div>
@@ -72,4 +78,4 @@ export function EscapeGame({level,onWin}:P){
    {qs.map((_,i)=><button key={i} className={`ng-clue ${solved.includes(i)?'got':''} ${nudge===i?'nudge':''}`} style={{left:`${room.pos[i][0]}%`,top:`${room.pos[i][1]}%`}} onClick={()=>!solved.includes(i)&&(setOpen(i),setElim([]))}>{solved.includes(i)?'✅':room.o[i]}<em>{i+1}</em></button>)}
    <div className={`ng-door ${won?'open':''} ${shake?'shake':''}`}><div className="ng-codebar">{qs.map((q,i)=><b key={i}>{solved.includes(i)?q.digit:'?'}</b>)}</div><div className="ng-pad">{[1,2,3,4,5,6,7,8,9].map(d=><button key={d} onClick={()=>press(String(d))}>{d}</button>)}<button onClick={()=>setInput('')}>⌫</button></div><div className="ng-input">{input.padEnd(4,'•').split('').join(' ')}</div></div></div>
   <p className="ng-msg">{msg}</p>
-  {open!==null&&<div className="ng-overlay"><div className="ng-card"><small>PETUNJUK {open+1} • {qs[open].rev?'Pilih kata Arab untuk arti ini:':'Apa arti kata ini?'}</small><div className={qs[open].rev?'ng-rd':'ng-ar'} dir={qs[open].rev?'ltr':'rtl'}>{qs[open].q}</div><div className="ng-opts">{qs[open].opts.map(o=><button key={o[0]} disabled={elim.includes(o[0])} dir={qs[open].rev?'rtl':'ltr'} className={qs[open].rev?'ar':''} onClick={()=>answer(o)}>{qs[open].rev?o[0]:o[1]}</button>)}</div><button className="ng-btn" onClick={()=>setOpen(null)}>Tutup</button></div></div>}</div>}
+  {open!==null&&<div className="ng-overlay"><div className="ng-card"><small>PETUNJUK {open+1} • {qs[open].rev?'Pilih kata Arab untuk arti ini:':'Apa arti kata ini?'}</small><div className={qs[open].rev?'ng-rd':'ng-ar'} dir={qs[open].rev?'ltr':'rtl'}>{qs[open].q}</div><div className="ng-opts">{qs[open].opts.map(o=><button key={o[0]} disabled={elim.includes(o[0])} dir={qs[open].rev?'rtl':'ltr'} className={qs[open].rev?'ar':''} onClick={()=>answer(o)}>{qs[open].rev?o[0]:o[1]}</button>)}</div><p className="ng-fb" role="status">{msg}</p><button className="ng-btn" onClick={()=>setOpen(null)}>Tutup</button></div></div>}</div>}
