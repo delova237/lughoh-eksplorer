@@ -1,0 +1,35 @@
+/* Tema petualangan Nouri: langit biru-mint, kartu gradasi, tombol 3D */
+.minigames-page{position:relative;padding:18px;border-radius:26px;background:radial-gradient(circle at 12% 8%,#fff 0 3px,transparent 4px),linear-gradient(180deg,#bfe9ff 0%,#d9f7ee 55%,#effcf4 100%);background-size:160px 160px,auto;overflow:hidden}
+.minigames-page:before{content:"✦  ✧  ⭐  ✦  ✧  ⭐  ✦";position:absolute;top:6px;left:0;right:0;text-align:center;color:#ffd43b;opacity:.7;letter-spacing:34px;pointer-events:none;font-size:15px}
+.minigames-page:after{content:"أ  ب  ت  ث  ج  ح  خ  د";position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#2b8aa733;font-size:40px;letter-spacing:40px;pointer-events:none;font-family:'Amiri',serif}
+.minigames-page>*{position:relative;z-index:1}
+.mg-hub-hero{background:linear-gradient(135deg,#fff8d6,#e6fbff)!important;border:3px dashed #7cc7e8!important;border-radius:26px!important}
+.mg-hub-mascot img,.mg-hub-mascot .nouri-mascot-image{animation:lgfly 2.6s ease-in-out infinite;filter:drop-shadow(0 0 14px #ffd43bcc)}
+.mg-games-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:16px!important}
+.mg-game-card{color:#fff!important;border:0!important;border-radius:22px!important;background:linear-gradient(160deg,var(--a),var(--b))!important;box-shadow:0 7px 0 var(--c),0 14px 22px #0002!important;transition:transform .15s}
+.mg-game-card:hover{transform:translateY(-4px) rotate(-.6deg)}
+.mg-game-card.mint{--a:#4cd9a0;--b:#12a971;--c:#0b7a52}.mg-game-card.blue{--a:#5db9ff;--b:#2a7de1;--c:#1c57a8}.mg-game-card.lavender{--a:#c29bff;--b:#8a55e0;--c:#5f34a8}.mg-game-card.coral{--a:#ff9a76;--b:#f2563c;--c:#b13a26}.mg-game-card.yellow{--a:#ffd75e;--b:#f4a010;--c:#b87408}.mg-game-card.green{--a:#a3e04f;--b:#5fb523;--c:#3f8416}.mg-game-card.pink{--a:#ff8fc4;--b:#e0408f;--c:#a52a67}
+.mg-game-card h3,.mg-game-card p,.mg-game-card>small,.mg-game-card b,.mg-game-card span{color:#fff!important}
+.mg-game-card h3{font-size:20px!important;text-shadow:0 2px 0 #0003}.mg-game-card p{font-size:13px!important;opacity:.95}.mg-game-card>small{font-size:10px!important;opacity:.9}
+.mg-game-emoji{font-size:54px!important;filter:drop-shadow(0 4px 4px #0003);animation:lgfly 3s ease-in-out infinite}
+.mg-game-card .mg-play-link{align-self:stretch;justify-content:center;background:#fff;color:var(--c)!important;border-radius:14px;padding:9px;font-weight:900;font-size:14px;box-shadow:0 4px 0 #0003;display:flex;gap:6px;align-items:center}.mg-game-card .mg-play-link{color:var(--c)!important}
+.mg-game-card .mg-card-progress{background:#0002;border-radius:12px;padding:6px 8px}
+.lg-music{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid #7cc7e8;border-radius:30px;padding:6px 14px;box-shadow:0 6px 0 #2a7de155,0 10px 20px #0003;font-weight:800;color:#1c57a8}
+.lg-music button{font-size:22px;border:0;border-radius:50%;width:40px;height:40px;background:linear-gradient(#ffe066,#f4a010);box-shadow:0 3px 0 #b87408;cursor:pointer}.lg-music input{width:110px;accent-color:#2a7de1}.lg-music b{min-width:42px;text-align:right}.lg-music-title{font-size:13px}
+@media(max-width:600px){.lg-music-title{display:none}.lg-music input{width:80px}}
+/* Ular Tangga */
+.mg-snake81-stage{position:relative;padding:14px;border-radius:26px;background:radial-gradient(ellipse at 20% 100%,#b8e6a8 0 22%,transparent 23%),radial-gradient(ellipse at 85% 105%,#c8f0d8 0 25%,transparent 26%),linear-gradient(180deg,#a9dcff,#d5f6ea)}
+.mg-snake81-stage:before{content:"🏮  ⭐  ☁️  ⭐  🏮";position:absolute;top:4px;left:0;right:0;text-align:center;letter-spacing:14px;opacity:.75;pointer-events:none;font-size:20px}
+.mg-snake81-stage .mg-snake99-board-wrap{border:8px solid #c08a52!important;border-radius:26px!important;background:linear-gradient(#f7e2b8,#e9c88e)!important;box-shadow:0 8px 0 #8e5e2c,0 16px 26px #0003!important}
+.mg-snake81-stage .mg-snake99-cell{background:linear-gradient(145deg,#d6f2ff,#b9e4fb)!important;color:#27506b!important;font-weight:900}.mg-snake81-stage .mg-snake99-cell:nth-child(3n){background:linear-gradient(145deg,#ffe0ec,#ffc7dc)!important}.mg-snake81-stage .mg-snake99-cell:nth-child(3n+1){background:linear-gradient(145deg,#e2ffd9,#c5f2b3)!important}.mg-snake81-stage .mg-snake99-cell.alt{background:linear-gradient(145deg,#fff9d9,#ffefb7)!important}
+.mg-snake81-stage .mg-snake99-cell small{font-size:clamp(11px,1.6vw,16px)!important;font-weight:900}
+.mg-nouri-fly{position:absolute;right:-6px;top:-26px;width:clamp(64px,10vw,104px);z-index:6;pointer-events:none;animation:lgfly 2.4s ease-in-out infinite;filter:drop-shadow(0 0 16px #ffd43b)}
+.mg-snake99-side,.mg-snake99-stats>*,.mg-snake-dice-panel,.mg-snake99-turn,.mg-snake99-player-list>div{border-radius:20px!important;box-shadow:0 5px 0 #7cc7e8,0 10px 16px #0002!important;border:3px solid #fff!important}
+.mg-snake99-roll,.mg-snake81-stage .mg-primary{border-radius:18px!important;font-size:18px!important;font-weight:900!important;background:linear-gradient(#ffd75e,#f4a010)!important;color:#5a3500!important;box-shadow:0 6px 0 #b87408!important}
+.mg-snake99-roll:active{transform:translateY(4px);box-shadow:0 2px 0 #b87408!important}
+.mg-snake99-layout{align-items:start!important}
+/* Tebak Gambar: penalti skor */
+.mg-penalty{position:fixed;left:50%;top:32%;transform:translateX(-50%);z-index:9999;background:#fff3bf;color:#c92a2a;border:4px solid #ffa94d;border-radius:30px;padding:10px 24px;font-size:28px;font-weight:900;animation:lgpen 1.3s ease-out forwards;pointer-events:none;box-shadow:0 8px 0 #f08c0055}
+@keyframes lgpen{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50px)}}
+@keyframes lgfly{50%{transform:translateY(-8px) rotate(3deg)}}
+.mg-snake99-board-wrap{position:relative}
