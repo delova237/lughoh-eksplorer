@@ -156,3 +156,10 @@ Ilustrasi ular klasik bersisik telah diintegrasikan langsung ke papan 81 petak m
 - Favicon, Apple touch icon, dan identitas tab browser menggunakan Nouri.
 - Autentikasi Guru V31, mode demo, progres murid, data materi, kuis, dan mekanik mini games dipertahankan.
 - Rincian: `docs/V32-ADVENTURE-UI-NOURI-BEE.md`.
+
+
+## V33 — Nouri Kunang-Kunang dan Navigasi Peta Kuis
+- Maskot Nouri kini berupa kunang-kunang imut yang digunakan konsisten pada semua area aplikasi dan favicon.
+- Heading Beranda dirapikan, stiker bohlam dihapus, dan kartu bab Peta Kuis mendapat stiker Nouri kecil.
+- Menu dan breadcrumb Peta Kuis tetap aktif selama pengerjaan kuis maupun halaman hasil evaluasi.
+- Rincian: `docs/V33-FIREFLY-MASCOT-AND-QUIZ-NAVIGATION.md`.

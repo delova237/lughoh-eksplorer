@@ -1766,7 +1766,7 @@ body,.app-shell{background:#f1faff}
 .login-demo .demo-start-btn{justify-self:start;margin-top:5px;border:1px solid #cfe7f4;background:#fff;color:#2877a4;border-radius:8px;padding:8px 11px;display:inline-flex;align-items:center;gap:7px;font-size:9px;font-weight:800;cursor:pointer;transition:background .2s,transform .2s}.login-demo .demo-start-btn:hover{background:#f5fcff;transform:translateY(-1px)}.demo-box .btn{grid-column:1/-1;justify-self:start;font-size:9px;padding:9px 12px}
 
 /* ======================================================================
-   V32 — NOURI BEE ADVENTURE UI
+   V32 — ADVENTURE UI FOUNDATION
    Cohesive playful game-world visual system across every learning page.
    ====================================================================== */
 :root{
@@ -2609,3 +2609,26 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #65c7
  .quiz-adventure-page .quiz-actions .btn-outline{grid-column:1;grid-row:2}
  .quiz-adventure-page .quiz-actions .btn-primary{grid-column:2;grid-row:2}
 }
+
+
+/* ===== V33 — Nouri Firefly, clean chapter heading, and Peta Kuis route ===== */
+.home-section-heading{display:flex;align-items:flex-start;justify-content:flex-start;gap:0;margin-top:2px}
+.home-section-heading>div{min-width:0;max-width:100%}
+.home-section-heading h2{display:block;width:fit-content;max-width:100%;min-height:0;margin:7px 0 6px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#174f70;font-size:clamp(20px,2.1vw,27px);line-height:1.25;letter-spacing:-.65px;white-space:normal}
+.home-section-heading h2:after{content:"";display:block;width:62px;height:4px;margin-top:8px;border-radius:99px;background:linear-gradient(90deg,#159bd3,#39c99a)}
+.home-section-heading p{margin:0;color:#648b96;font-size:11px;line-height:1.65}
+.home-heading-sticker{display:none!important}
+.atlas-chapter{position:relative}
+.atlas-firefly-sticker{position:absolute;z-index:2;top:48px;right:10px;width:54px;height:54px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(10,63,78,.2));animation:nouriFloat 3.7s ease-in-out infinite}
+@keyframes nouriFloat{0%,100%{transform:translate3d(0,0,0) rotate(-2deg) scale(1)}50%{transform:translate3d(0,-9px,0) rotate(2deg) scale(1.025)}}
+@media(max-width:760px){
+ .home-section-heading{margin-top:0}
+ .home-section-heading h2{font-size:clamp(17px,4vw,21px);line-height:1.3;margin:6px 0}
+ .home-section-heading p{font-size:10px;line-height:1.6}
+ .atlas-firefly-sticker{top:45px;right:8px;width:45px;height:45px}
+}
+@media(max-width:480px){
+ .home-section-heading h2{font-size:16px}
+ .atlas-firefly-sticker{top:43px;right:7px;width:39px;height:39px}
+}
+@media(prefers-reduced-motion:reduce){.atlas-firefly-sticker{animation:none!important}}
