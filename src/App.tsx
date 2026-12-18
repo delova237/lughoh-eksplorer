@@ -5,7 +5,7 @@ import { Activity, ArrowLeft, ArrowRight, BookOpen, BookOpenCheck, Check, Chevro
 import { getQuestions, themes } from './data'
 import { qiraahLessons } from './qiraahData'
 import { qiraahDeepContent } from './qiraahDeepData'
-import MiniGames, { type GameProgress } from './MiniGames'
+import MiniGames, { normalizeGameProgress, type GameProgress } from './MiniGames'
 import Istima from './Istima'
 import { isCloudEnabled, supabase } from './supabase'
 
@@ -14,7 +14,7 @@ type Progress={schemaVersion:number;lastActiveDate:string;xp:number;completed:nu
 const defaultProgress:Progress={schemaVersion:2,lastActiveDate:'',xp:0,completed:[],istimaCompleted:[],answers:{},earned:[],activeTheme:null,activeQuestion:0,gameLevel:0,gameDone:[],streak:1,gameProgress:{}}
 const STORE='al-lughah-explorer-v2'
 const TEACHER_EMAIL=''
-const readProgress=():Progress=>{try{const saved=JSON.parse(localStorage.getItem(progressKey)||'null');return saved?.schemaVersion===2?{...defaultProgress,...saved,istimaCompleted:saved.istimaCompleted||[],gameProgress:saved.gameProgress||{}}:defaultProgress}catch{return defaultProgress}}
+const readProgress=():Progress=>{try{const saved=JSON.parse(localStorage.getItem(progressKey)||'null');return saved?.schemaVersion===2?{...defaultProgress,...saved,istimaCompleted:saved.istimaCompleted||[],gameProgress:normalizeGameProgress(saved.gameProgress)}:defaultProgress}catch{return defaultProgress}}
 const saveProgress=(p:Progress)=>{localStorage.setItem(progressKey,JSON.stringify(p));touchActivity(progressKey)}
 const localDateKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
 const touchStreak=(p:Progress):Progress=>{const today=localDateKey();if(p.lastActiveDate===today)return p;const yesterday=localDateKey(new Date(Date.now()-86400000));return {...p,lastActiveDate:today,streak:p.lastActiveDate===yesterday?p.streak+1:1}}
@@ -28,7 +28,7 @@ export default function App(){
  const [themeId,setThemeId]=useState(1); const [questionIndex,setQuestionIndex]=useState(0); const [selected,setSelected]=useState<number|null>(null); const [gamePick,setGamePick]=useState<string[]>([]); const [gameFeedback,setGameFeedback]=useState(''); const [listening,setListening]=useState(false); const [teacherRows,setTeacherRows]=useState<TeacherStudentRow[]>([]); const [teacherLoading,setTeacherLoading]=useState(false); const [teacherError,setTeacherError]=useState(''); const [cloudReady,setCloudReady]=useState(!isCloudEnabled||!user||user.role!=='student');
  useEffect(()=>{if(user?.role==='teacher'||user?.id.startsWith('demo-'))return;saveProgress(progress)},[progress,user?.role,user?.id]); useEffect(()=>{if(user&&!user.id.startsWith('demo-'))localStorage.setItem('al-lughah-user',JSON.stringify(user));else localStorage.removeItem('al-lughah-user')},[user]);
  useEffect(()=>{if(user?.role!=='student')return;setProgress(p=>touchStreak(p))},[user?.id]);
- useEffect(()=>{if(!isCloudEnabled||user?.role!=='student'||user.id.startsWith('demo-')){setCloudReady(true);return}let alive=true;setCloudReady(false);cloudLoadProgress().then(r=>{if(alive&&r&&r.schemaVersion===2)setProgress(local=>(r.xp||0)>=local.xp?{...defaultProgress,...r}:local)}).finally(()=>{if(alive)setCloudReady(true)});return()=>{alive=false}},[user?.id]);
+ useEffect(()=>{if(!isCloudEnabled||user?.role!=='student'||user.id.startsWith('demo-')){setCloudReady(true);return}let alive=true;setCloudReady(false);cloudLoadProgress().then(r=>{if(alive&&r&&r.schemaVersion===2)setProgress(local=>(r.xp||0)>=local.xp?{...defaultProgress,...r,gameProgress:normalizeGameProgress(r.gameProgress)}:local)}).finally(()=>{if(alive)setCloudReady(true)});return()=>{alive=false}},[user?.id]);
  useEffect(()=>{if(!isCloudEnabled||user?.role!=='student'||user.id.startsWith('demo-')||!cloudReady)return;const t=window.setTimeout(()=>{void cloudSaveProgress(progress)},1200);return()=>clearTimeout(t)},[progress,cloudReady,user?.id]);
  useEffect(()=>{if(user?.role!=='teacher'){setTeacherRows([]);return}setTeacherLoading(false);setTeacherError('');const load=()=>{setTeacherRows((listStudentRows()) as unknown as TeacherStudentRow[])};load();const t=window.setInterval(load,8000);return()=>clearInterval(t)},[user?.role,user?.id]);
  const activeTheme=themes.find(t=>t.id===themeId)!; const qiraahLesson=qiraahLessons.find(t=>t.id===themeId)!; const qiraahDeep=qiraahDeepContent.find(t=>t.id===themeId)!; const questions=useMemo(()=>getQuestions(themeId),[themeId]); const question=questions[questionIndex]; const answeredQuestionCount=questions.filter(item=>progress.answers[`${themeId}-${item.id}`]!==undefined).length;
