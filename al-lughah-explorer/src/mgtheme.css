@@ -9,9 +9,12 @@
 .mg-penalty{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:5;background:#fff3bf;color:#c92a2a;border:2px solid #ffa94d;border-radius:20px;padding:6px 16px;font-size:18px;font-weight:900;animation:lgpen 1.4s ease-out forwards;pointer-events:none}
 @keyframes lgpen{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
 .mg-rebus-card{position:relative}
-/* Grid game: 4 kolom (atas 4, bawah 4) */
-.mg-games-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-@media(max-width:1150px){.mg-games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:520px){.mg-games-grid{grid-template-columns:1fr!important}}
+/* Exactly six responsive cards, equivalent to grid-cols-1 sm:grid-cols-2 lg:grid-cols-3. */
+.minigames-page .mg-games-grid{grid-template-columns:1fr!important;gap:16px!important;grid-auto-rows:1fr;align-items:stretch}
+@media(min-width:640px){.minigames-page .mg-games-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(min-width:1024px){.minigames-page .mg-games-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.minigames-page .mg-game-card{display:flex;flex-direction:column;align-items:stretch;height:100%;min-height:220px;padding:16px}
+.minigames-page .mg-game-card>p{flex:1;min-height:0}
+.minigames-page .mg-game-card .mg-card-progress{margin-top:auto}
 .mg-snake-illustrated-wrap:before,.mg-snake-illustrated-wrap:after{content:none!important}
 .mg-snake99-board{aspect-ratio:1/1}
