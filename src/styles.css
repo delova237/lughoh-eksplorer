@@ -2632,3 +2632,65 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #65c7
  .atlas-firefly-sticker{top:43px;right:7px;width:39px;height:39px}
 }
 @media(prefers-reduced-motion:reduce){.atlas-firefly-sticker{animation:none!important}}
+
+/* V34 — five lives shared by every active mini game */
+.mg-global-lives{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;flex-shrink:0;min-width:0;padding:7px 14px;border:2px solid #f29a9a;border-radius:16px;background:linear-gradient(145deg,#fff8ef,#fff0e6);box-shadow:0 3px 0 #e4a29b,0 5px 12px #d87b7022}
+.mg-life-label{font-size:11px;font-weight:900;letter-spacing:1px;color:#8d4539}
+.mg-life-hearts{display:flex;align-items:center;gap:4px;line-height:1}
+.mg-life-hearts>span{font-size:clamp(22px,2.7vw,34px);font-family:Arial,sans-serif;line-height:1;display:inline-block}
+.mg-life-hearts .full{color:#ed545c;text-shadow:0 1px #ba3949,0 -1px #ffb5b8,1px 0 #c34b50,-1px 0 #c34b50,0 3px 3px #d96c6c55}
+.mg-life-hearts .empty{color:#cdb2b0;text-shadow:0 1px #fff;opacity:.8}
+.mg-life-hit{animation:mg-life-shake .35s ease-in-out}
+.mg-life-loss{position:absolute;right:-5px;top:-8px;border:1px solid #e75655;background:#fff;color:#b72832;font-size:12px;font-weight:900;padding:2px 6px;border-radius:9px;animation:mg-life-pop 1.1s ease-out forwards;pointer-events:none}
+@keyframes mg-life-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes mg-life-pop{0%,72%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-14px)}}
+.mg-modal-head{gap:10px}
+.mg-modal-head>button{flex:0 0 34px}
+.mg-global-gameover{min-height:clamp(300px,56vh,620px);display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at center,#fff1e6,#effbf7 72%);border-radius:18px}
+.mg-gameover-card{width:min(380px,100%);display:grid;justify-items:center;gap:14px;text-align:center;padding:30px 24px;border:2px solid #f0b5a3;border-radius:25px;background:#fffaf2;box-shadow:0 8px 0 #e9c3af,0 18px 35px #926b4e25}
+.mg-gameover-heart{font-size:60px;line-height:1}.mg-gameover-card h3{font-size:32px;color:#9f3b3b;margin:0}.mg-gameover-card p{font-size:14px;line-height:1.6;color:#725a4a;margin:0 0 5px}.mg-gameover-card button{width:100%;justify-content:center;min-height:44px;font-size:13px}
+@media(max-width:540px){.mg-modal-head{flex-wrap:wrap;gap:8px}.mg-modal-head>div:first-child{flex:1;min-width:0}.mg-global-lives{order:3;width:100%;padding:5px 10px}.mg-life-hearts>span{font-size:27px}.mg-life-label{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.mg-life-hit{animation:none}.mg-life-loss{animation:none;opacity:1}}
+
+/* V34 — crisp square SVG overlay, cell numbers and pawns stay legible above it. */
+.mg-snake81-stage .mg-snake99-board{box-sizing:border-box;overflow:visible;isolation:isolate;aspect-ratio:1;background:#e7d4b0;border-color:#c9a877;box-shadow:0 5px 0 #a58254,0 10px 18px #795e382c}
+.mg-snake81-stage .mg-snake99-board>.mg-snake-artwork{display:block;position:absolute;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 1px #543f3a50);overflow:visible}
+.mg-snake81-stage .mg-snake99-cell{z-index:auto;transform:none;filter:none;isolation:auto}
+.mg-snake81-stage .mg-snake99-cell>small{z-index:3;text-shadow:0 0 2px #fff,0 0 4px #fff;font-weight:900;line-height:1.1}
+.mg-snake81-stage .mg-snake99-cell>div{z-index:4}
+.mg-snake81-stage .mg-snake99-cell>span{z-index:1;font-size:clamp(9px,1vw,13px);opacity:.7}
+.mg-snake81-stage .mg-snake99-cell.finish>strong{z-index:3}
+.mg-snake81-stage .mg-snake99-cell:nth-of-type(5n+1):not(.start):not(.finish){background:linear-gradient(145deg,#ffd5be,#f7a99d);box-shadow:inset 0 -3px #d99084}
+.mg-snake81-stage .mg-snake99-cell:nth-of-type(5n+3):not(.start):not(.finish){background:linear-gradient(145deg,#d1edff,#a4cee9);box-shadow:inset 0 -3px #87b5cf}
+.mg-snake81-stage .mg-snake99-cell:nth-of-type(5n+4):not(.start):not(.finish){background:linear-gradient(145deg,#fffaf0,#f9ebcd);box-shadow:inset 0 -3px #dfcba9}
+/* Keep all 100 squares in view on landscape/desktop fullscreen. */
+@media(min-width:821px){
+ .mg-modal:fullscreen .mg-snake81-stage .mg-snake81-heading,.mg-modal.fullscreen-fallback .mg-snake81-stage .mg-snake81-heading{display:none}
+ .mg-modal:fullscreen .mg-snake81-stage .mg-snake99-stats,.mg-modal.fullscreen-fallback .mg-snake81-stage .mg-snake99-stats{max-width:1200px;margin:0 auto 12px}
+ .mg-modal:fullscreen .mg-snake81-stage .mg-snake99-layout,.mg-modal.fullscreen-fallback .mg-snake81-stage .mg-snake99-layout{max-width:1200px;margin:auto;grid-template-columns:minmax(0,min(58vw,calc(100dvh - 305px))) minmax(270px,1fr);justify-content:center}
+ .mg-modal:fullscreen .mg-snake-board-ribbon,.mg-modal.fullscreen-fallback .mg-snake-board-ribbon{display:none}
+ .mg-modal:fullscreen .mg-snake81-stage .mg-snake99-board-wrap,.mg-modal.fullscreen-fallback .mg-snake81-stage .mg-snake99-board-wrap{padding:10px}
+}
+.mg-snake81-stage .mg-snake99-board{container-type:inline-size}
+.mg-snake81-stage .mg-snake99-cell>small{font-size:clamp(6px,1.7cqw,11px);top:2px;left:3px}
+.mg-snake81-stage .mg-snake99-cell .mg-snake81-tile-mark{display:none}
+@media(min-width:821px) and (max-height:900px){
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-stats{margin-bottom:8px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-side{gap:7px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-player-list>div{padding:6px 8px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-turn{padding:7px 11px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake-dice-panel{padding:7px 12px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-quiz{padding:11px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-quiz>.arabic{line-height:1.3;padding:3px 0}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-quiz button{min-height:44px;padding:5px}
+}
+@media(max-width:540px){
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake81-heading{display:none}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake-board-ribbon{display:none}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-stats{margin:0 0 10px;gap:6px}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-stats .mg-stat-chip{padding:6px 8px;min-height:0}
+ .mg-modal:is(:fullscreen,.fullscreen-fallback) .mg-snake81-stage .mg-snake99-board-wrap{padding:8px}
+ .mg-modal:has(.mg-snake81-stage) .mg-modal-foot .mg-footer-level,.mg-modal:has(.mg-snake81-stage) .mg-modal-foot>button:last-child{display:none}
+ .mg-modal:has(.mg-snake81-stage) .mg-modal-foot{flex-wrap:nowrap;justify-content:space-between}
+}
